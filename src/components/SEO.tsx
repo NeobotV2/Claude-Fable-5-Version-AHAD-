@@ -7,6 +7,7 @@ import routeManifest from '@/route-manifest.json';
 interface SEOProps {
   title: string;
   description: string;
+  /** Wird nicht mehr ausgegeben: Suchmaschinen und KI-Systeme ignorieren Meta-Keywords. */
   keywords?: string;
   schema?: object | object[];
   noindex?: boolean;
@@ -14,7 +15,7 @@ interface SEOProps {
   ogType?: 'website' | 'article';
 }
 
-export default function SEO({ title, description, keywords, schema, noindex, ogType = 'website' }: SEOProps) {
+export default function SEO({ title, description, schema, noindex, ogType = 'website' }: SEOProps) {
   const location = useLocation();
   const canonicalPath = location.pathname === '/' ? '/' : location.pathname.replace(/\/+$/, '');
   const canonicalUrl = `${SITE.url}${canonicalPath}`;
@@ -30,7 +31,6 @@ export default function SEO({ title, description, keywords, schema, noindex, ogT
     <Helmet>
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
-      {keywords && <meta name="keywords" content={keywords} />}
       {/* Nur registrierte Routen tragen ein Canonical. Die 404-Seite (jeder
           unbekannte Pfad) bekäme sonst ein Canonical auf sich selbst, z. B.
           auf /__not-found__ – ein widersprüchliches Signal für Crawler. */}

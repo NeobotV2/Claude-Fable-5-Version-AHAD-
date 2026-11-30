@@ -23,6 +23,8 @@
     "test:unit": "node --experimental-strip-types --test \"tests/*.test.ts\"",
     "test:e2e": "playwright test",
     "check:dist": "node scripts/check-performance-budget.mjs",
+    "check:sitemap-dates": "node scripts/sitemap-dates.mjs --check",
+    "sitemap:dates": "SITEMAP_SYNC=1 npm run build && node scripts/sitemap-dates.mjs --update",
     "firebase:deploy": "npx --yes firebase-tools@15.23.0 deploy --only firestore:rules,firestore:indexes",
     "social:banner": "node scripts/build-social-banner.mjs",
     "signaturen": "node scripts/build-signaturen.mjs",

@@ -2,4 +2,8 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
+# Bytespider (ByteDance) liest für KI-Training mit, bringt aber keine Anfragen.
+User-agent: Bytespider
+Disallow: /
+
 Sitemap: https://www.ahad-cleaning.de/sitemap.xml

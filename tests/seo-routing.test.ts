@@ -17,21 +17,45 @@ test('route manifest has unique canonical paths without trailing slashes', () =>
   }
 });
 
-test('committed sitemap is generated exactly from indexable manifest pages', () => {
+test('committed sitemap is generated exactly from the manifest and the recorded change dates', () => {
+  const dates = JSON.parse(read('src/sitemap-dates.json')) as Record<string, { lastmod: string; hash: string }>;
+  const indexable = manifest.pages.filter((page: { index: boolean }) => page.index);
+  const today = new Date().toISOString().slice(0, 10);
+
+  // Jede indexierbare Seite hat genau einen Eintrag mit echtem Datum, das nicht in der Zukunft liegt.
+  assert.deepEqual(Object.keys(dates).sort(), indexable.map((page: { path: string }) => page.path).sort());
+  for (const [pagePath, entry] of Object.entries(dates)) {
+    assert.match(entry.lastmod, /^\d{4}-\d{2}-\d{2}$/, pagePath);
+    assert.ok(entry.lastmod <= today, `${pagePath}: Datum liegt in der Zukunft`);
+    assert.match(entry.hash, /^[0-9a-f]{16}$/, pagePath);
+  }
+
   const sitemap =
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-    manifest.pages
-      .filter((page: { index: boolean }) => page.index)
+    indexable
       .map(
         (page: { path: string; priority: string }) =>
-          `  <url><loc>${siteConfig.canonicalOrigin}${page.path}</loc><priority>${page.priority}</priority></url>`,
+          `  <url><loc>${siteConfig.canonicalOrigin}${page.path}</loc><lastmod>${dates[page.path].lastmod}</lastmod><priority>${page.priority}</priority></url>`,
       )
       .join('\n') +
     '\n</urlset>\n';
 
   assert.equal(read('public/sitemap.xml'), sitemap);
   assert.equal(siteConfig.canonicalOrigin, 'https://www.ahad-cleaning.de');
+});
+
+test('robots.txt keeps the site open for search and AI crawlers and only shuts out Bytespider', () => {
+  const groups = read('public/robots.txt')
+    .split(/\n\s*\n/)
+    .map((block) => block.split('\n').filter((line) => line && !line.startsWith('#')));
+  const rulesFor = (agent: string) => groups.find((lines) => lines.includes(`User-agent: ${agent}`)) ?? [];
+
+  assert.deepEqual(rulesFor('*'), ['User-agent: *', 'Allow: /', 'Disallow: /admin']);
+  assert.deepEqual(rulesFor('Bytespider'), ['User-agent: Bytespider', 'Disallow: /']);
+  // Kein anderer Crawler wird ausgesperrt (GPTBot, ClaudeBot, PerplexityBot, Google-Extended …).
+  assert.equal(groups.filter((lines) => lines.includes('Disallow: /')).length, 1);
+  assert.ok(read('public/robots.txt').includes(`Sitemap: ${siteConfig.canonicalOrigin}/sitemap.xml`));
 });
 
 test('funnels are prerendered but explicitly excluded from indexing', () => {

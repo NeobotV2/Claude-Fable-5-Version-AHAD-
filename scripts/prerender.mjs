@@ -5,6 +5,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { buildSitemap, readSitemapDates } from './sitemap-dates.mjs';
 
 const dist = path.resolve('dist');
 const manifest = JSON.parse(await readFile(path.resolve('src/route-manifest.json'), 'utf8'));
@@ -122,20 +123,15 @@ try {
 }
 
 const indexableRoutes = routes.filter((route) => route.index);
-const sitemap =
-  '<?xml version="1.0" encoding="UTF-8"?>\n' +
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  indexableRoutes
-    .map((route) => {
-      const suffix = route.path === '/' ? '/' : route.path;
-      return `  <url><loc>${canonicalOrigin}${suffix}</loc><priority>${route.priority}</priority></url>`;
-    })
-    .join('\n') +
-  '\n</urlset>\n';
+// lastmod kommt aus src/sitemap-dates.json (siehe scripts/sitemap-dates.mjs).
+const sitemap = buildSitemap(routes, canonicalOrigin, await readSitemapDates().catch(() => ({})));
 
 const committedSitemap = await readFile(path.resolve('public/sitemap.xml'), 'utf8');
-if (committedSitemap.replace(/\r\n/g, '\n') !== sitemap) {
-  throw new Error('public/sitemap.xml weicht vom Routenmanifest ab und muss synchronisiert werden.');
+// SITEMAP_SYNC=1 setzt „npm run sitemap:dates“, das beide Dateien danach neu schreibt.
+if (process.env.SITEMAP_SYNC !== '1' && committedSitemap.replace(/\r\n/g, '\n') !== sitemap) {
+  throw new Error(
+    'public/sitemap.xml weicht von Routenmanifest und src/sitemap-dates.json ab. Bitte „npm run sitemap:dates“ ausführen.',
+  );
 }
 
 await writeFile(path.join(dist, 'sitemap.xml'), sitemap);
