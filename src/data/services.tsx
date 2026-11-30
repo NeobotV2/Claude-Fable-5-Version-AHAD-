@@ -65,7 +65,7 @@ export const SERVICES: ServiceData[] = [
     tag: 'Laufende Reinigung',
     heroTitle: 'Unterhaltsreinigung für Büros, Verwaltung und Gewerbe',
     heroLead:
-      'Wir reinigen Ihre Räume in festen Intervallen: mit eingespieltem Team, eigener Objektleitung und dokumentierten Kontrollen. Intern muss sich niemand darum kümmern.',
+      'Unterhaltsreinigung ist die regelmäßige Reinigung von Büros, Verwaltungs- und Gewerbeflächen in festen Intervallen, zum Beispiel täglich oder zweimal pro Woche. AHAD Cleaning übernimmt sie für Unternehmen in Villingen-Schwenningen, am Bodensee und im Raum Stuttgart: mit festem Team, eigener Objektleitung und dokumentierten Kontrollen.',
     seoTitle: 'Unterhaltsreinigung & Büroreinigung für Firmen | AHAD',
     seoDescription:
       'Unterhaltsreinigung und Büroreinigung für Unternehmen in Villingen-Schwenningen und Region: feste Teams, eigene Objektleitung, dokumentierte Kontrollen.',
@@ -110,7 +110,7 @@ export const SERVICES: ServiceData[] = [
       {
         question: 'Was passiert bei Reklamationen?',
         answer:
-          'Ihre Objektleitung nimmt die Meldung auf, klärt die Zuständigkeit und dokumentiert die vereinbarte Nachbesserung.',
+          'Reklamationen melden Sie Ihrer festen Objektleitung oder unserer Zentrale, per Telefon unter +49 7721 944 79 15 oder per E-Mail. Die Objektleitung nimmt die Meldung auf, klärt die Ursache und vereinbart mit Ihnen die Nachbesserung. Jede Reklamation wird mit Datum, Maßnahme und Erledigung dokumentiert.',
       },
       {
         question: 'Können Sie unser bestehendes Reinigungsteam übernehmen?',
@@ -129,7 +129,7 @@ export const SERVICES: ServiceData[] = [
     tag: 'Schichtbetrieb',
     heroTitle: 'Industriereinigung ohne Produktionsstillstand',
     heroLead:
-      'Wir reinigen nach Ihrem Schichtplan: UVV-konform, auditfähig dokumentiert und mit festen Eskalationswegen. Ihre Produktion läuft weiter, während wir arbeiten.',
+      'Industriereinigung ist die Reinigung von Produktionshallen, Maschinen, Anlagen und Logistikflächen. AHAD Cleaning arbeitet dabei nach Ihrem Schichtplan, sodass die Produktion weiterläuft: UVV-konform, auditfähig dokumentiert und mit festen Eskalationswegen.',
     seoTitle: 'Industriereinigung im laufenden Betrieb | AHAD Cleaning',
     seoDescription:
       'Industriereinigung im laufenden Betrieb: Produktionshallen, Hallenböden und Logistikflächen schichtbegleitend, UVV-konform und für Audits dokumentiert.',
@@ -197,7 +197,7 @@ export const SERVICES: ServiceData[] = [
     tag: 'Werterhalt',
     heroTitle: 'Fensterreinigung, Glas- und Fassadenreinigung für Gewerbe',
     heroLead:
-      'Wir reinigen Glasflächen streifenfrei und erhalten den Wert Ihrer Fassade: mit Osmose-Technik und geeigneten Höhenzugängen.',
+      'Glas- und Fassadenreinigung umfasst Fenster, Glasfronten, Glasdächer und Fassaden von Gewerbeobjekten. AHAD Cleaning reinigt sie streifenfrei mit Osmose-Technik und geeigneten Höhenzugängen; das Verfahren richtet sich nach dem Material der Fassade.',
     seoTitle: 'Fensterreinigung & Glasreinigung für Gewerbe | AHAD',
     seoDescription:
       'Fensterreinigung und Glasreinigung für Büros und Gewerbe in Villingen-Schwenningen und Region: Fenster, Rahmen, Glasfronten und Fassaden, mit Osmose-Technik.',
@@ -261,7 +261,7 @@ export const SERVICES: ServiceData[] = [
     tag: 'Zum Abnahmetermin',
     heroTitle: 'Baureinigung und Bauendreinigung zum Abnahmetermin',
     heroLead:
-      'Von der Baugrob- bis zur Baufeinreinigung: Wir übergeben besenrein oder bezugsfertig zum vereinbarten Termin, auch wenn es auf der Baustelle eng wird.',
+      'Baureinigung ist die Reinigung während und nach Bauarbeiten, von der Baugrob- bis zur Baufeinreinigung. AHAD Cleaning übernimmt alle Phasen bei Neubau, Umbau und Sanierung und übergibt besenrein oder bezugsfertig zum vereinbarten Termin.',
     seoTitle: 'Baureinigung & Bauendreinigung für Gewerbe | AHAD',
     seoDescription:
       'Baureinigung und Bauendreinigung in Baden-Württemberg: Baugrob-, Baufein- und Endreinigung vor der Übergabe, abgestimmt mit Bauleitung und Bauzeitenplan.',
@@ -325,7 +325,7 @@ export const SERVICES: ServiceData[] = [
     tag: 'Dokumentiert',
     heroTitle: 'Reinigung für Medizintechnik und sensible Bereiche',
     heroLead:
-      'Wo Hygiene über die Produktqualität entscheidet, braucht es geschultes Personal und vollständige Nachweise. Wir reinigen nach Ihren Standards und SOPs: mit festem Team und dokumentierter Ausführung.',
+      'Reinigung für Medizintechnik betrifft Produktion, Labore und sensible Fertigungsbereiche, in denen Hygiene über die Produktqualität entscheidet. AHAD Cleaning reinigt dort nach Ihren Standards und SOPs: mit geschultem, festem Team und dokumentierter Ausführung.',
     seoTitle: 'Reinraumreinigung & Medizintechnik-Reinigung | AHAD',
     seoDescription:
       'Reinraumreinigung und Reinigung für Medizintechnik in Tuttlingen, Villingen-Schwenningen und Region: nach Ihren SOPs und QM-Vorgaben, mit Nachweisen für Audits.',
@@ -390,7 +390,7 @@ export const SERVICES: ServiceData[] = [
     tag: 'Außer der Reihe',
     heroTitle: 'Sonderreinigung und Stillstandsservice',
     heroLead:
-      'Grundreinigung, Teppich- und Polsterreinigung oder geplanter Stillstandsservice: Wir übernehmen die Arbeiten, die über die laufende Reinigung hinausgehen.',
+      'Sonderreinigung umfasst alle Arbeiten, die über die laufende Reinigung hinausgehen: Grundreinigung, Teppich- und Polsterreinigung oder Reinigung während eines geplanten Betriebsstillstands. AHAD Cleaning wählt das Verfahren nach der Aufgabe und setzt dafür geschulte Kräfte ein.',
     seoTitle: 'Sonderreinigung & Stillstandsservice | AHAD Cleaning',
     seoDescription:
       'Sonderreinigungen für Gewerbe und Industrie: Grundreinigung, Teppich- und Polsterreinigung, Stillstandsservice in Betriebsferien. Kalkuliert zum Festpreis.',
@@ -455,7 +455,7 @@ export const SERVICES: ServiceData[] = [
     tag: 'Verkehrssicher',
     heroTitle: 'Winterdienst und Hausmeisterservice in Villingen-Schwenningen',
     heroLead:
-      'Wir räumen und streuen Ihre Flächen und dokumentieren jeden Einsatz: So erfüllen Sie Ihre Verkehrssicherungspflicht. Das ganze Jahr über übernimmt unser Hausmeisterservice die technische Objektbetreuung.',
+      'Winterdienst bedeutet Räumen und Streuen Ihrer Flächen, damit Sie Ihre Verkehrssicherungspflicht erfüllen. AHAD Cleaning übernimmt das für Unternehmen in Villingen-Schwenningen und dokumentiert jeden Einsatz. Das ganze Jahr über übernimmt der Hausmeisterservice die technische Objektbetreuung.',
     seoTitle: 'Winterdienst Villingen-Schwenningen für Gewerbe | AHAD',
     seoDescription:
       'Winterdienst für Gewerbe in Villingen-Schwenningen, Bad Dürrheim, Donaueschingen und Umgebung: Räumen und Streuen ab 4 Uhr, jeder Einsatz protokolliert.',
@@ -524,7 +524,7 @@ export const SERVICES: ServiceData[] = [
     tag: 'Brandschutz & Hygiene',
     heroTitle: 'Küchenabluftreinigung nach VDI 2052 mit prüffähigem Nachweis',
     heroLead:
-      'Fett in Hauben, Kanälen und Ventilatoren ist Brandlast und Hygienerisiko. Wir reinigen die gesamte Abluftanlage nach VDI 2052: mit Protokoll und Fotos als Nachweis für Versicherung und Behörde.',
+      'Küchenabluftreinigung nach VDI 2052 ist die Reinigung der gesamten Abluftanlage einer gewerblichen Küche: Hauben, Kanäle und Ventilatoren. Fett darin ist Brandlast und Hygienerisiko. AHAD Cleaning reinigt die Anlage außerhalb Ihrer Betriebszeiten, mit Protokoll und Fotos als Nachweis für Versicherung und Behörde.',
     seoTitle: 'Küchenabluft- & Lüftungsreinigung VDI 2052 | AHAD',
     seoDescription:
       'Küchenabluft- und Lüftungsreinigung für Gewerbeküchen nach VDI 2052: Hauben, Filter, Kanäle und Ventilatoren, mit prüffähigem Protokoll für die Versicherung.',
@@ -597,7 +597,7 @@ export const DETAIL_SERVICES: ServiceData[] = [
     tag: 'Industrie',
     heroTitle: 'Maschinen- und Anlagenreinigung für die Produktion',
     heroLead:
-      'Wir reinigen Bearbeitungszentren, Fertigungslinien, Förderanlagen und Maschinenumfelder nach den Vorgaben des Herstellers und Ihrer Arbeitssicherheit. Je nach Anlage im laufenden Betrieb, im Teilstillstand oder während der Betriebsruhe.',
+      'Maschinenreinigung entfernt Späne, Kühlschmierstoff, Öl und Staub von Bearbeitungszentren, Fertigungslinien, Förderanlagen und Maschinenumfeldern. AHAD Cleaning arbeitet nach den Vorgaben des Herstellers und Ihrer Arbeitssicherheit: je nach Anlage im laufenden Betrieb, im Teilstillstand oder während der Betriebsruhe.',
     seoTitle: 'Maschinenreinigung für Industrie & Produktion | AHAD',
     seoDescription:
       'Maschinen- und Anlagenreinigung im laufenden Betrieb oder im Stillstand: nach Herstellervorgaben, mit Freigabe und Protokoll, für Produktionsbetriebe.',
@@ -670,7 +670,7 @@ export const DETAIL_SERVICES: ServiceData[] = [
     tag: 'Für Büro & Gewerbe',
     heroTitle: 'Teppichreinigung für Büros und Gewerbe in Villingen-Schwenningen',
     heroLead:
-      'Wir reinigen Teppichböden, Polstermöbel und Bürostühle in Büros, Hotels, Praxen und Verkaufsräumen. Die Arbeiten legen wir außerhalb Ihrer Betriebszeiten, damit die Flächen am nächsten Morgen wieder nutzbar sind.',
+      'Gewerbliche Teppichreinigung umfasst Teppichböden, Polstermöbel und Bürostühle in Büros, Hotels, Praxen und Verkaufsräumen. AHAD Cleaning reinigt sie in Villingen-Schwenningen außerhalb Ihrer Betriebszeiten, damit die Flächen am nächsten Morgen wieder nutzbar sind.',
     seoTitle: 'Teppichreinigung für Büro & Gewerbe in VS | AHAD',
     seoDescription:
       'Teppichreinigung für Büros, Hotels und Gewerbe in Villingen-Schwenningen: Teppichboden, Polster und Bürostühle, gereinigt außerhalb Ihrer Betriebszeit.',

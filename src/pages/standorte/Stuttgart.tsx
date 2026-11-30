@@ -128,7 +128,7 @@ export default function StandortStuttgart() {
       <PageHero
         eyebrow="Einsatzgebiet · Landeshauptstadt & Umland"
         title="Gebäudereinigung in Stuttgart"
-        lead="Wir bieten Gebäudedienstleistungen in Stuttgart, Ludwigsburg, Esslingen, Böblingen, Sindelfingen, Waiblingen, Leonberg und im weiteren Großraum an."
+        lead="AHAD Cleaning reinigt Büros, Produktionshallen und Gewerbeobjekte im Großraum Stuttgart, von Ludwigsburg und Waiblingen über Esslingen bis Böblingen, Sindelfingen und Leonberg. Zum Angebot gehören Unterhalts-, Industrie-, Glas-, Bau- und Sonderreinigung, betreut von einer festen Objektleitung."
         image={IMG.stuttgart}
         imageAlt="Stuttgart — Schlossplatz mit Neuem Schloss"
         crumbs={[{ label: 'Standorte', href: '/standorte' }, { label: 'Stuttgart' }]}

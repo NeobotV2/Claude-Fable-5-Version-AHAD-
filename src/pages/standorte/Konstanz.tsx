@@ -161,7 +161,7 @@ export default function StandortKonstanz() {
       <PageHero
         eyebrow="Einsatzgebiet · Bodenseeregion"
         title="Gebäudereinigung in Konstanz"
-        lead="Wir bieten Gebäudedienstleistungen in der Bodenseeregion an und betreuen Objekte in Radolfzell, Singen, Kreuzlingen, Meersburg, Überlingen, Stockach und Umgebung."
+        lead="AHAD Cleaning reinigt Büros, Gewerbe- und Industrieobjekte in Konstanz und der Bodenseeregion, von Radolfzell und Singen über Stockach und Überlingen bis Meersburg und Kreuzlingen. Zum Angebot gehören Büro- und Unterhaltsreinigung sowie Fenster-, Industrie-, Bauend- und Sonderreinigung."
         image={IMG.bodensee}
         imageAlt="Konstanz am Bodensee — Luftaufnahme der Stadt"
         crumbs={[{ label: 'Standorte', href: '/standorte' }, { label: 'Konstanz' }]}

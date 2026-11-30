@@ -184,7 +184,7 @@ export default function StandortVS() {
       <PageHero
         eyebrow="Zentrale · Schwarzwald-Baar-Kreis"
         title="Reinigungsfirma für Villingen-Schwenningen und Umgebung"
-        lead="Von unserer Zentrale in Villingen-Schwenningen aus betreuen wir Unternehmen im Schwarzwald-Baar-Kreis und in den Nachbarkreisen: von St. Georgen und Königsfeld über Bad Dürrheim und Donaueschingen bis Rottweil und Tuttlingen."
+        lead="AHAD Cleaning ist eine Reinigungsfirma mit Sitz in Villingen-Schwenningen. Von hier aus betreuen wir Unternehmen im Schwarzwald-Baar-Kreis und in den Nachbarkreisen: von St. Georgen und Königsfeld über Bad Dürrheim und Donaueschingen bis Rottweil und Tuttlingen."
         image={IMG.heroArchitecture}
         imageAlt="AHAD Cleaning Zentrale in Villingen-Schwenningen"
         crumbs={[{ label: 'Standorte', href: '/standorte' }, { label: 'Villingen-Schwenningen' }]}
