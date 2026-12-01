@@ -55,6 +55,9 @@ jobs:
 
       # `postbuild` runs the fail-closed route, schema, no-JS and gzip budgets.
 
+      - name: Sitemap dates match the rendered content
+        run: npm run check:sitemap-dates
+
   browser-smoke:
     name: Chromium accessibility and no-JS smoke
     runs-on: ubuntu-latest

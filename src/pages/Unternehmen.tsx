@@ -10,7 +10,7 @@ import RuleColumns from '@/components/ui/RuleColumns';
 import ClientLogos from '@/components/ClientLogos';
 import CTABand from '@/components/CTABand';
 import { IMG } from '@/lib/images';
-import { CLIENT_REFERENCES, STATS } from '@/lib/site';
+import { CLAIM_VERIFICATIONS, CLIENT_REFERENCES, EMPLOYEE_COUNT, SITE, STATS, canPublishVerification } from '@/lib/site';
 
 const values = [
   {
@@ -39,7 +39,24 @@ const milestones = [
     year: 'September 2026',
     text: 'Übernahme des Geschäftsbetriebs von Güntzel Objekt-Service aus Villingen-Schwenningen. Alle rund 25 Mitarbeitenden wurden übernommen, der Name Güntzel bleibt.',
   },
-  { year: 'Heute', text: 'Rund 90 Mitarbeiterinnen und Mitarbeiter in der Region Schwarzwald-Baar-Heuberg, zertifiziert nach ISO 9001 und ISO 14001.' },
+  { year: 'Heute', text: `Rund ${EMPLOYEE_COUNT} Mitarbeiterinnen und Mitarbeiter in der Region Schwarzwald-Baar-Heuberg, zertifiziert nach ISO 9001 und ISO 14001.` },
+];
+
+const isoCertified =
+  canPublishVerification(CLAIM_VERIFICATIONS.iso9001) && canPublishVerification(CLAIM_VERIFICATIONS.iso14001);
+
+/** Feste Unternehmensangaben an einer Stelle: dieselben Werte wie Impressum und strukturierte Daten. */
+const companyFacts: { label: string; value: string }[] = [
+  { label: 'Firma', value: SITE.legalName },
+  { label: 'Sitz', value: `${SITE.address.street}, ${SITE.address.zip} ${SITE.address.city}` },
+  { label: SITE.management.role, value: SITE.management.name },
+  { label: 'Gegründet', value: String(SITE.foundingYear) },
+  { label: 'Mitarbeitende', value: `rund ${EMPLOYEE_COUNT}` },
+  ...(isoCertified
+    ? [{ label: 'Zertifizierungen', value: 'ISO 9001 (Qualitätsmanagement) und ISO 14001 (Umweltmanagement)' }]
+    : []),
+  { label: 'Handelsregister', value: `${SITE.register.court}, ${SITE.register.number}` },
+  { label: 'USt-IdNr.', value: SITE.vatId },
 ];
 
 export default function Unternehmen() {
@@ -123,6 +140,26 @@ export default function Unternehmen() {
             className="mb-12 max-w-3xl"
           />
           <RuleColumns cols={4} items={values} />
+        </div>
+      </section>
+
+      {/* Unternehmensdaten: eine Stelle mit festen Angaben, die sich wörtlich zitieren lässt */}
+      <section className="section-y bg-white border-t border-line" aria-labelledby="unternehmensdaten">
+        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-8">
+          <div className="lg:col-span-4">
+            <p className="eyebrow text-brand mb-3">Auf einen Blick</p>
+            <h2 id="unternehmensdaten" className="display-md text-navy">
+              Die AHAD Cleaning Company GmbH
+            </h2>
+          </div>
+          <dl className="lg:col-span-8 border-t border-navy">
+            {companyFacts.map((fact) => (
+              <div key={fact.label} className="grid sm:grid-cols-[12rem_1fr] gap-x-8 gap-y-1 py-3.5 border-b border-line">
+                <dt className="font-semibold text-navy">{fact.label}</dt>
+                <dd className="text-slate leading-relaxed">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 

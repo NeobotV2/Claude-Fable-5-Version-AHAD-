@@ -4,6 +4,19 @@
 
 AHAD beschreibt einen vierstufigen Ablauf: **A**nalyse der Objekt- und Nutzungsanforderungen, **H**andling mit geklärten Zuständigkeiten, **A**udit über vereinbarte Kontrollpunkte und **D**okumentation der erbrachten Leistungen. Konkreter Leistungsumfang, Reaktionsfristen und Nachweise werden objektspezifisch vereinbart.
 
+## Unternehmensdaten
+
+- Firma: AHAD Cleaning Company GmbH
+- Sitz: Max-Planck-Straße 11, 78052 Villingen-Schwenningen
+- Geschäftsführerin: Nurhan Yerlikaya
+- Gegründet: 2015
+- Mitarbeitende: rund 90 (seit der Übernahme des Geschäftsbetriebs von Güntzel Objekt-Service im September 2026)
+- Zertifizierungen: ISO 9001 (Qualitätsmanagement) und ISO 14001 (Umweltmanagement)
+- Handelsregister: Amtsgericht Freiburg im Breisgau, HRB 712961
+- USt-IdNr.: DE301347274
+- Telefon: +49 7721 944 79 15, E-Mail: info@ahad-cleaning.de
+- Erreichbarkeit: Montag bis Freitag, 08:00 bis 17:00 Uhr
+
 ## Leistungen
 
 - [Alle Leistungen im Überblick](https://www.ahad-cleaning.de/leistungen)

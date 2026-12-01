@@ -20,6 +20,11 @@ export const SITE = {
     city: 'Villingen-Schwenningen',
     country: 'DE',
   },
+  /** Wie im Impressum. Änderungen immer an beiden Stellen (ein Test vergleicht sie). */
+  management: { name: 'Nurhan Yerlikaya', role: 'Geschäftsführerin' },
+  register: { court: 'Amtsgericht Freiburg im Breisgau', number: 'HRB 712961' },
+  vatId: 'DE301347274',
+  foundingYear: 2015,
   hours: 'Mo–Fr · 08:00–17:00 Uhr',
   /** Dieselben Zeiten maschinenlesbar (Unternehmenseintrag) — muss zu `hours` passen. */
   openingHours: {
@@ -214,13 +219,16 @@ export const PROMISES = canPublishVerification(CLAIM_VERIFICATIONS.serviceLevels
   ? PROMISE_CANDIDATES
   : [];
 
+/** Eine Zahl für alle Stellen: Kennzahlen, Unternehmensseite, strukturierte Daten, llms.txt. */
+export const EMPLOYEE_COUNT = 90;
+
 const STAT_CANDIDATES = [
   // Werte gemäß Pressemitteilung vom 31.08.2026 (Schultze & Braun): „Seit 2015
   // am Markt" und „rund 90 Mitarbeiterinnen und Mitarbeiter" nach der Übernahme
   // von Güntzel Objekt-Service. Vorher standen hier 15+ Jahre und 80+ — die
   // Jahresangabe widersprach der eigenen Pressemitteilung. 10+ bleibt richtig,
   // ohne jedes Jahr nachgepflegt werden zu müssen.
-  { value: 90, suffix: '', label: 'Mitarbeitende' },
+  { value: EMPLOYEE_COUNT, suffix: '', label: 'Mitarbeitende' },
   { value: 10, suffix: '+', label: 'Jahre am Markt' },
   { value: 8, suffix: '', label: 'Leistungsbereiche' },
   { value: 3, suffix: '', label: 'Standorte in Süddeutschland' },
@@ -455,12 +463,6 @@ const REVIEW_CANDIDATES: Review[] = [
     text:
       'Bin mega zufrieden, und der Mann, der unsere Fenster gereinigt hat, war so sympathisch, lieb und nett. Wir waren begeistert! Wir werden im Frühjahr den nächsten Auftrag an Sie weitergeben.',
   },
-  {
-    author: 'Karl-Heinz Maaß',
-    rating: 5,
-    text:
-      'Sehr angenehmer Chef, die erste Reinigungsfirma mit Ambiente und positiver Stimmung vom ganzen Team — gut gelaunt und sehr ansprechendes Büro. 6 von 5 Sternen! 👍',
-  },
 ];
 
 /** Einzelstimmen nur mit dokumentierter Wiedergabe- und Namensfreigabe. */
@@ -500,6 +502,9 @@ export const WEBSITE_SCHEMA = {
 export const AREA_SERVED = [
   { '@type': 'City', name: 'Villingen-Schwenningen' },
   { '@type': 'AdministrativeArea', name: 'Schwarzwald-Baar-Kreis' },
+  { '@type': 'City', name: 'Donaueschingen' },
+  { '@type': 'City', name: 'Tuttlingen' },
+  { '@type': 'City', name: 'Rottweil' },
   { '@type': 'City', name: 'Stuttgart' },
   { '@type': 'City', name: 'Konstanz' },
   { '@type': 'State', name: 'Baden-Württemberg' },
@@ -541,9 +546,16 @@ export const ORGANIZATION_SCHEMA = {
   alternateName: ['AHAD Cleaning', 'AHAD'],
   url: `${SITE.url}/`,
   logo: `${SITE.url}/logo.png`,
-  vatID: 'DE301347274',
-  foundingDate: '2015',
-  numberOfEmployees: { '@type': 'QuantitativeValue', value: 90 },
+  vatID: SITE.vatId,
+  foundingDate: String(SITE.foundingYear),
+  // Geschäftsführung wie im Impressum; schema.org kennt dafür kein eigenes Feld.
+  employee: {
+    '@type': 'Person',
+    name: SITE.management.name,
+    jobTitle: SITE.management.role,
+    worksFor: { '@id': `${SITE.url}/#organization` },
+  },
+  numberOfEmployees: { '@type': 'QuantitativeValue', value: EMPLOYEE_COUNT },
   image: `${SITE.url}/og-image.jpg`,
   description:
     'Gebäudereinigung, Industriereinigung und Unterhaltsreinigung für Unternehmen in Villingen-Schwenningen, Stuttgart, Konstanz und Süddeutschland.',
@@ -595,12 +607,17 @@ export const HQ_LOCAL_BUSINESS_SCHEMA = HQ.publishAsLocalBusiness
       '@type': 'LocalBusiness',
       '@id': `${SITE.url}/#hauptsitz`,
       name: SITE.legalName,
+      alternateName: 'AHAD Cleaning',
+      description:
+        'Gebäudereinigung, Industriereinigung, Glasreinigung und Winterdienst für Firmen in Villingen-Schwenningen, am Bodensee und im Raum Stuttgart.',
       url: `${SITE.url}${HQ.path}`,
       image: `${SITE.url}/og-image.jpg`,
       logo: `${SITE.url}/logo.png`,
       telephone: SITE.phone,
       email: SITE.email,
+      vatID: ORGANIZATION_SCHEMA.vatID,
       parentOrganization: { '@id': `${SITE.url}/#organization` },
+      sameAs: [SITE.social.instagram, SITE.social.linkedin],
       address: ORGANIZATION_SCHEMA.address,
       openingHoursSpecification: [
         {
