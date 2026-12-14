@@ -61,6 +61,7 @@ export default function ServicePage({ service }: { service: ServiceData }) {
     to: getEditorialArticlePath(slug),
   }));
 
+  const offerUrl = `/angebot?service=${encodeURIComponent(service.slug)}`;
   const serviceUrl = `${SITE.url}/leistungen/${service.slug}`;
   const serviceSchema = {
     '@context': 'https://schema.org',
@@ -90,7 +91,7 @@ export default function ServicePage({ service }: { service: ServiceData }) {
         image={service.image}
         imageAlt={service.name}
         crumbs={[{ label: 'Leistungen', href: '/leistungen' }, { label: service.name }]}
-        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot' }}
+        cta={{ label: 'Kostenlose Besichtigung anfragen', to: offerUrl }}
         secondaryCta={{ label: SITE.phone, href: SITE.phoneHref }}
       />
 
@@ -161,7 +162,7 @@ export default function ServicePage({ service }: { service: ServiceData }) {
               </p>
             )}
             <div className="mt-9 flex flex-wrap items-center gap-x-4 gap-y-3">
-              <ButtonLink to="/angebot" arrow>
+              <ButtonLink to={offerUrl} arrow>
                 Kostenlose Besichtigung anfragen
               </ButtonLink>
               <ButtonLink to="/ahad-system" variant="outline">
@@ -224,6 +225,9 @@ export default function ServicePage({ service }: { service: ServiceData }) {
               </Link>
             ))}
           </div>
+          <Link to="/leistungen" className="text-link mt-8 sm:hidden">
+            Alle Leistungen <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
       </section>
 
@@ -240,7 +244,7 @@ export default function ServicePage({ service }: { service: ServiceData }) {
         </section>
       )}
 
-      <CTABand title={service.ctaTitle} lead={service.ctaLead} />
+      <CTABand title={service.ctaTitle} lead={service.ctaLead} ctaTo={offerUrl} />
     </div>
   );
 }

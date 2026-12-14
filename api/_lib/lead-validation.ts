@@ -267,7 +267,7 @@ export function validateLeadPayload(payload: unknown): ValidationResult {
 
   if (type === 'contact') {
     const contactPerson = text(data, 'contactPerson', issues, { max: 120 });
-    const company = text(data, 'company', issues, { max: 160 });
+    const company = text(data, 'company', issues, { max: 160, optional: true });
     const email = text(data, 'email', issues, { max: 254, optional: true }).toLowerCase();
     const phone = text(data, 'phone', issues, { max: 40, optional: true });
     const serviceType = member(text(data, 'serviceType', issues, { max: 80 }), CONTACT_SERVICES, 'serviceType', issues);

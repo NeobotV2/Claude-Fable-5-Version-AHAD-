@@ -39,10 +39,10 @@ export function render(url: string): Promise<RenderResult> {
   const location = `${BASENAME}${url}`;
   return new Promise((resolve, reject) => {
     const helmetContext: HelmetCtx = {};
-    let html = '';
+    const chunks: Buffer[] = [];
     const writable = new Writable({
       write(chunk, _enc, cb) {
-        html += chunk.toString();
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
         cb();
       },
       final(cb) {
@@ -65,7 +65,9 @@ export function render(url: string): Promise<RenderResult> {
         onAllReady() {
           pipe(writable);
           writable.on('finish', () => {
+            clearTimeout(safetyTimer);
             if (didError) return;
+            const html = Buffer.concat(chunks).toString('utf8');
             const { helmet } = helmetContext;
             const head = helmet
               ? [
@@ -79,10 +81,12 @@ export function render(url: string): Promise<RenderResult> {
           });
         },
         onShellError(err) {
+          clearTimeout(safetyTimer);
           didError = true;
           reject(err);
         },
         onError(err) {
+          clearTimeout(safetyTimer);
           didError = true;
           reject(err);
         },
@@ -90,6 +94,6 @@ export function render(url: string): Promise<RenderResult> {
     );
 
     // Sicherheitsnetz gegen hängende Renders.
-    setTimeout(() => abort(), 12000);
+    const safetyTimer = setTimeout(() => abort(), 12000);
   });
 }
