@@ -554,7 +554,7 @@ export default function Admin() {
                   <div className="flex flex-col md:flex-row justify-between gap-6">
                     <div className="space-y-4">
                       <div className="flex items-center gap-3">
-                        <h3 className="text-xl font-black text-[#0B2341]">{lead.companyName}</h3>
+                        <h3 className="text-xl font-black text-[#0B2341]">{lead.companyName || lead.contactPerson}</h3>
                         <span className="px-3 py-1 bg-blue-100 text-[#0B2341] text-xs font-bold rounded-full uppercase">
                           {lead.objectType}
                         </span>
@@ -608,7 +608,7 @@ export default function Admin() {
                       </select>
                       <button
                         type="button"
-                        onClick={() => deleteRecord('offer_leads', lead.id, lead.companyName)}
+                        onClick={() => deleteRecord('offer_leads', lead.id, lead.companyName || lead.contactPerson)}
                         disabled={deletingKey === `offer_leads/${lead.id}`}
                         className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-50"
                       >

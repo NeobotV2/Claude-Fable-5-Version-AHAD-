@@ -47,7 +47,9 @@ export default function Branchen() {
                     <h2 className="text-2xl font-bold text-navy group-hover:text-accent transition-colors">
                       {branche.name}
                     </h2>
-                    <p className="mt-2 text-slate leading-relaxed max-w-2xl">{branche.heroLead.split(':')[0]}.</p>
+                    <p className="mt-2 text-slate leading-relaxed max-w-2xl">
+                      {`${branche.heroLead.split(':')[0].trim().replace(/[.!?]+$/, '')}.`}
+                    </p>
                   </div>
                   <ArrowRight
                     size={20}

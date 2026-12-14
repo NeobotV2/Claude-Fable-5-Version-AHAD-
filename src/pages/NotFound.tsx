@@ -5,12 +5,14 @@ import ButtonLink from '@/components/ui/Button';
 
 const quickLinks = [
   { label: 'Unsere Leistungen', href: '/leistungen' },
+  { label: 'Einsatzgebiete', href: '/standorte' },
+  { label: 'Karriere', href: '/karriere' },
   { label: 'Kontakt', href: '/kontakt' },
 ];
 
 export default function NotFound() {
   return (
-    <div className="relative min-h-[100svh] flex items-center bg-navy text-white overflow-hidden">
+    <div className="relative min-h-[100svh] flex items-center bg-navy text-white overflow-hidden pt-16">
       <SEO
         title="Seite nicht gefunden (404) | AHAD Cleaning"
         description="Diese Seite existiert nicht mehr oder wurde verschoben."
@@ -29,7 +31,7 @@ export default function NotFound() {
           Diese Seite existiert nicht mehr oder wurde verschoben. Über die folgenden Links kommen Sie weiter.
         </p>
         <div className="flex flex-col sm:flex-row justify-center gap-4 mb-10">
-          <ButtonLink to="/" size="lg" arrow>
+          <ButtonLink to="/" variant="mint" size="lg" arrow>
             <span className="inline-flex items-center gap-2">
               <Home size={17} aria-hidden="true" />
               Zur Startseite

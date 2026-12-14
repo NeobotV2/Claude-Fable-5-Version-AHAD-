@@ -33,7 +33,6 @@ import {
   type AttributionContext,
 } from '@/lib/analytics';
 import { describeFieldErrors, submitLead } from '@/lib/submit-lead';
-import { prefersReducedMotion } from '@/lib/a11y';
 
 type Step = 1 | 2 | 3 | 4;
 
@@ -123,7 +122,11 @@ const SERVICES = [
   { id: 'sonstiges', title: 'Sonstige Leistung', subtitle: 'Anforderung gemeinsam klären', icon: MessageCircle },
 ];
 
-const SERVICE_BY_SLUG = Object.fromEntries(SERVICES.map((service) => [service.id, service.title]));
+const SERVICE_BY_SLUG: Record<string, string> = {
+  ...Object.fromEntries(SERVICES.map((service) => [service.id, service.title])),
+  maschinenreinigung: 'Industrie- & Produktionsreinigung',
+  teppichreinigung: 'Sonderreinigung & Stillstandsservice',
+};
 const AREA_SIZES = ['Unter 500 m²', '500–2.000 m²', 'Über 2.000 m²', 'Noch unbekannt'];
 const FREQUENCIES = ['Täglich', 'Mehrmals wöchentlich', 'Wöchentlich', 'Einmalig / nach Bedarf', 'Noch offen'];
 const REQUIREMENTS = [
@@ -213,6 +216,7 @@ export default function AngebotsFunnel() {
   const successRef = useRef<HTMLHeadingElement>(null);
   const idempotencyRef = useRef('');
   const formStartedAtRef = useRef(Date.now());
+  const isFirstStepRenderRef = useRef(true);
 
   // Höchster Schritt, für den die Angaben vorliegen: Ein Sprung per Verlauf oder
   // Neuladen landet nie auf einem Schritt, dem die Grundlage fehlt.
@@ -265,7 +269,13 @@ export default function AngebotsFunnel() {
   useEffect(() => {
     if (!isReady) return;
     trackEvent('Offer Funnel Step', { step, label: STEP_LABELS[step - 1] });
-    if (step > 1) window.setTimeout(() => cardRef.current?.focus(), 0);
+    if (isFirstStepRenderRef.current) {
+      isFirstStepRenderRef.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    const timer = window.setTimeout(() => cardRef.current?.focus({ preventScroll: true }), 40);
+    return () => window.clearTimeout(timer);
   }, [step, isReady]);
 
   useEffect(() => {
@@ -328,7 +338,7 @@ export default function AngebotsFunnel() {
         entryService: formData.attribution.entryService,
         services: formData.services.length,
       });
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       return;
     }
     if (result.kind === 'validation') {
@@ -395,12 +405,32 @@ export default function AngebotsFunnel() {
       <div className="mb-8">
         {/* Die progressbar-Rolle liegt nur auf dem Balken – auf dem Wrapper würde sie
             die Schrittliste (inkl. aria-current) aus dem Accessibility-Tree entfernen. */}
-        <ol className="flex justify-between items-end mb-3">
-          {STEP_LABELS.map((label, index) => (
-            <li key={label} aria-current={index + 1 === step ? 'step' : undefined} className={cn('text-caption font-semibold', index + 1 <= step ? 'text-mint' : 'text-white/70')}>
-              {index + 1}. {label}
-            </li>
-          ))}
+        <ol className="flex justify-between items-end gap-2 mb-3">
+          {STEP_LABELS.map((label, index) => {
+            const targetStep = (index + 1) as Step;
+            const canJump = targetStep < step && targetStep <= reachable;
+            return (
+              <li
+                key={label}
+                aria-current={targetStep === step ? 'step' : undefined}
+                className={cn('text-caption font-semibold', targetStep <= step ? 'text-mint' : 'text-white/70')}
+              >
+                {canJump ? (
+                  <button
+                    type="button"
+                    onClick={() => goTo(targetStep)}
+                    className="hover:text-white underline decoration-mint/45 underline-offset-4 transition-colors cursor-pointer"
+                  >
+                    {targetStep}. {label}
+                  </button>
+                ) : (
+                  <span>
+                    {targetStep}. {label}
+                  </span>
+                )}
+              </li>
+            );
+          })}
         </ol>
         <div className="h-1.5 bg-white/20 rounded-full overflow-hidden" role="progressbar" aria-label="Fortschritt der Angebotsanfrage" aria-valuemin={1} aria-valuemax={4} aria-valuenow={step} aria-valuetext={`Schritt ${step} von 4: ${STEP_LABELS[step - 1]}`}>
           <div className="h-full bg-mint transition-[width] duration-200" style={{ width: `${step * 25}%` }} />
@@ -415,13 +445,27 @@ export default function AngebotsFunnel() {
               <h2 id="offer-step-1" className="font-headline text-2xl md:text-3xl font-bold text-navy mb-2">Um welches Objekt geht es?</h2>
               <p className="text-slate mb-6">Wählen Sie den Objekttyp, der am besten passt. Details klären wir gemeinsam.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {OBJECT_TYPES.map((type) => (
-                  <button key={type.id} type="button" aria-pressed={formData.objectType === type.title} onClick={() => { setFormData((current) => ({ ...current, objectType: type.title })); next(); }} className={cn('p-5 group', selectableCard(formData.objectType === type.title))}>
-                    <type.icon size={20} className="text-accent mb-3" aria-hidden />
-                    <span className="block text-body-sm font-bold text-navy mb-1">{type.title}</span>
-                    <span className="block text-xs text-slate">{type.desc}</span>
-                  </button>
-                ))}
+                {OBJECT_TYPES.map((type) => {
+                  const active = formData.objectType === type.title;
+                  return (
+                    <button key={type.id} type="button" aria-pressed={active} onClick={() => { setFormData((current) => ({ ...current, objectType: type.title })); next(); }} className={cn('p-5 group relative', selectableCard(active))}>
+                      <div className="flex items-start justify-between gap-3 mb-3">
+                        <type.icon size={20} className="text-accent" aria-hidden="true" />
+                        <span
+                          className={cn(
+                            'w-5 h-5 rounded-full border grid place-items-center transition-colors',
+                            active ? 'bg-accent border-accent text-white' : 'border-line text-transparent group-hover:border-brand/40',
+                          )}
+                          aria-hidden="true"
+                        >
+                          <Check size={12} />
+                        </span>
+                      </div>
+                      <span className="block text-body-sm font-bold text-navy mb-1">{type.title}</span>
+                      <span className="block text-xs text-slate">{type.desc}</span>
+                    </button>
+                  );
+                })}
               </div>
             </section>
           )}
@@ -434,14 +478,33 @@ export default function AngebotsFunnel() {
                 {SERVICES.map((service) => {
                   const active = formData.services.includes(service.title);
                   return (
-                    <button key={service.id} type="button" aria-pressed={active} onClick={() => toggleService(service.title)} className={cn('flex items-start gap-3 p-4', selectableCard(active))}>
-                      <service.icon size={19} className="mt-0.5 text-accent shrink-0" aria-hidden />
-                      <span><span className="block text-sm font-bold text-navy">{service.title}</span><span className="block text-xs text-slate mt-0.5">{service.subtitle}</span></span>
+                    <button key={service.id} type="button" aria-pressed={active} onClick={() => toggleService(service.title)} className={cn('flex items-start justify-between gap-3 p-4', selectableCard(active))}>
+                      <span className="flex items-start gap-3 min-w-0">
+                        <service.icon size={19} className="mt-0.5 text-accent shrink-0" aria-hidden="true" />
+                        <span className="min-w-0">
+                          <span className="block text-sm font-bold text-navy">{service.title}</span>
+                          <span className="block text-xs text-slate mt-0.5">{service.subtitle}</span>
+                        </span>
+                      </span>
+                      <span
+                        className={cn(
+                          'mt-0.5 w-5 h-5 rounded border grid place-items-center shrink-0 transition-colors',
+                          active ? 'bg-accent border-accent text-white' : 'border-field/60 text-transparent',
+                        )}
+                        aria-hidden="true"
+                      >
+                        <Check size={12} />
+                      </span>
                     </button>
                   );
                 })}
               </div>
-              <Navigation back={back} next={next} nextDisabled={formData.services.length === 0} />
+              <Navigation
+                back={back}
+                next={next}
+                nextDisabled={formData.services.length === 0}
+                hint={formData.services.length === 0 ? 'Bitte wählen Sie mindestens eine Leistung aus.' : undefined}
+              />
             </section>
           )}
 
@@ -467,25 +530,76 @@ export default function AngebotsFunnel() {
                   })}
                 </div>
               </fieldset>
-              <Navigation back={back} next={next} nextDisabled={!formData.areaSize || !formData.frequency} />
+              <Navigation
+                back={back}
+                next={next}
+                nextDisabled={!formData.areaSize || !formData.frequency}
+                hint={!formData.areaSize || !formData.frequency ? 'Bitte wählen Sie ungefähre Fläche und gewünschten Turnus.' : undefined}
+              />
             </section>
           )}
 
           {step === 4 && (
             <section key="step-4" aria-labelledby="offer-step-4">
               <h2 id="offer-step-4" className="font-headline text-2xl md:text-3xl font-bold text-navy mb-2">Wie dürfen wir Sie erreichen?</h2>
-              <p className="text-slate mb-6">Ansprechperson und ein Kontaktweg genügen. Unternehmen und Einsatzort können Sie optional ergänzen.</p>
+              <p className="text-slate mb-5">Ansprechperson und ein Kontaktweg genügen. Unternehmen und Einsatzort können Sie optional ergänzen.</p>
+
+              <div className="mb-6 bg-paper border border-line rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-body-sm">
+                <div className="min-w-0 text-slate">
+                  <span className="font-semibold text-navy">{formData.objectType}</span>
+                  {' · '}
+                  <span>{formData.services.join(', ')}</span>
+                  {' · '}
+                  <span>{formData.areaSize}</span>
+                  {' · '}
+                  <span>{formData.frequency}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => goTo(1)}
+                  className="text-caption font-semibold text-accent hover:underline underline-offset-4 self-start sm:self-center shrink-0"
+                >
+                  Auswahl ändern
+                </button>
+              </div>
+
               <form onSubmit={handleSubmit} className="space-y-4" aria-busy={isSubmitting}>
                 <div className="absolute -left-[10000px]" aria-hidden><label htmlFor="offer-website">Website</label><input id="offer-website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(event) => setHoneypot(event.target.value)} /></div>
                 <div className="grid md:grid-cols-2 gap-4">
-                  <TextInput id="offer-company" label="Unternehmen (optional)" autoComplete="organization" value={formData.companyName} onChange={(companyName) => setFormData((current) => ({ ...current, companyName }))} />
-                  <TextInput id="offer-person" label="Ansprechperson" required autoComplete="name" value={formData.contactPerson} onChange={(contactPerson) => setFormData((current) => ({ ...current, contactPerson }))} />
-                  <TextInput id="offer-email" label="E-Mail" type="email" autoComplete="email" value={formData.email} onChange={(email) => setFormData((current) => ({ ...current, email }))} describedBy="offer-contact-help" invalid={Boolean(contactError)} />
-                  <TextInput id="offer-phone" label="Telefon" type="tel" autoComplete="tel" value={formData.phone} onChange={(phone) => setFormData((current) => ({ ...current, phone }))} describedBy="offer-contact-help" invalid={Boolean(contactError)} />
+                  <TextInput id="offer-company" label="Unternehmen (optional)" placeholder="z. B. Muster GmbH" autoComplete="organization" value={formData.companyName} onChange={(companyName) => setFormData((current) => ({ ...current, companyName }))} />
+                  <TextInput id="offer-person" label="Ansprechperson" placeholder="z. B. Max Mustermann" required autoComplete="name" value={formData.contactPerson} onChange={(contactPerson) => setFormData((current) => ({ ...current, contactPerson }))} />
+                  <TextInput
+                    id="offer-email"
+                    label="E-Mail"
+                    type="email"
+                    placeholder="name@unternehmen.de"
+                    autoComplete="email"
+                    value={formData.email}
+                    onChange={(email) => {
+                      if (contactError && email.trim()) setContactError('');
+                      setFormData((current) => ({ ...current, email }));
+                    }}
+                    describedBy="offer-contact-help"
+                    invalid={Boolean(contactError)}
+                  />
+                  <TextInput
+                    id="offer-phone"
+                    label="Telefon"
+                    type="tel"
+                    placeholder="+49 7721 …"
+                    autoComplete="tel"
+                    value={formData.phone}
+                    onChange={(phone) => {
+                      if (contactError && phone.trim()) setContactError('');
+                      setFormData((current) => ({ ...current, phone }));
+                    }}
+                    describedBy="offer-contact-help"
+                    invalid={Boolean(contactError)}
+                  />
                 </div>
-                <p id="offer-contact-help" role={contactError ? 'alert' : undefined} className={cn('text-sm', contactError ? 'text-danger font-semibold' : 'text-slate')}>{contactError || 'Bitte mindestens einen Kontaktweg angeben.'}</p>
-                <TextInput id="offer-location" label="PLZ / Ort des Einsatzes (optional)" autoComplete="postal-code" value={formData.location} onChange={(location) => setFormData((current) => ({ ...current, location }))} />
-                <TextInput id="offer-preferred" label="Bevorzugtes Zeitfenster für die Besichtigung (optional)" value={formData.preferredTime} onChange={(preferredTime) => setFormData((current) => ({ ...current, preferredTime }))} />
+                <p id="offer-contact-help" role={contactError ? 'alert' : undefined} className={cn('text-sm', contactError ? 'text-danger font-semibold' : 'text-slate')}>{contactError || 'E-Mail oder Telefon genügt (mindestens ein Kontaktweg).'}</p>
+                <TextInput id="offer-location" label="PLZ / Ort des Einsatzes (optional)" placeholder="z. B. 78052 Villingen-Schwenningen" autoComplete="postal-code" value={formData.location} onChange={(location) => setFormData((current) => ({ ...current, location }))} />
+                <TextInput id="offer-preferred" label="Bevorzugtes Zeitfenster für die Besichtigung (optional)" placeholder="z. B. vormittags oder kurzfristig diese Woche" value={formData.preferredTime} onChange={(preferredTime) => setFormData((current) => ({ ...current, preferredTime }))} />
                 <p className="text-sm text-slate leading-relaxed">Hinweise zur Verarbeitung Ihrer Angaben finden Sie in der <Link to="/datenschutz" target="_blank" rel="noopener noreferrer" className="font-bold text-brand underline">Datenschutzerklärung (öffnet neuen Tab)</Link>.</p>
                 {submitError && <div role="alert" className="bg-danger-surface border border-danger-line text-danger rounded-xl p-4">{submitError} <a href={SITE.phoneHref} className="font-bold underline">{SITE.phone}</a>{submitErrorCode && <span className="block mt-1 text-xs">Fehlercode: {submitErrorCode}</span>}</div>}
                 <div className="flex flex-col sm:flex-row gap-3 pt-2">
@@ -499,22 +613,64 @@ export default function AngebotsFunnel() {
           )}
         </>
       </div>
+
+      <p className="mt-6 text-center text-caption text-ondark/80 leading-relaxed">
+        Lieber direkt telefonisch oder ohne Schritte?{' '}
+        <a href={SITE.phoneHref} className="font-semibold text-white hover:text-mint underline underline-offset-4">
+          {SITE.phone}
+        </a>{' '}
+        ({SITE.hours}) · oder{' '}
+        <Link to="/kontakt" className="font-semibold text-white hover:text-mint underline underline-offset-4">
+          kurze Nachricht senden
+        </Link>
+      </p>
     </>,
   );
 }
 
-function Navigation({ back, next, nextDisabled }: { back: () => void; next: () => void; nextDisabled: boolean }) {
-  return <div className="flex flex-col sm:flex-row gap-3 pt-7"><button type="button" onClick={back} className="flex-1 px-6 py-3.5 rounded-xl font-bold text-slate border-2 border-field hover:border-navy hover:text-navy transition-colors"><ChevronLeft size={18} className="inline mr-2" aria-hidden="true" />Zurück</button><button type="button" onClick={next} disabled={nextDisabled} className="flex-[2] px-6 py-3.5 rounded-xl font-bold text-white bg-accent hover:bg-accent-dark disabled:opacity-50 disabled:hover:bg-accent transition-colors">Weiter <ChevronRight size={18} className="inline ml-2" aria-hidden="true" /></button></div>;
+function Navigation({ back, next, nextDisabled, hint }: { back: () => void; next: () => void; nextDisabled: boolean; hint?: string }) {
+  return (
+    <div className="pt-7">
+      {hint && <p className="text-caption text-slate mb-3">{hint}</p>}
+      <div className="flex flex-col sm:flex-row gap-3">
+        <button type="button" onClick={back} className="flex-1 px-6 py-3.5 rounded-xl font-bold text-slate border-2 border-field hover:border-navy hover:text-navy transition-colors"><ChevronLeft size={18} className="inline mr-2" aria-hidden="true" />Zurück</button>
+        <button type="button" onClick={next} disabled={nextDisabled} className="flex-[2] px-6 py-3.5 rounded-xl font-bold text-white bg-accent hover:bg-accent-dark disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent transition-colors">Weiter <ChevronRight size={18} className="inline ml-2" aria-hidden="true" /></button>
+      </div>
+    </div>
+  );
 }
 
 function ChoiceGroup({ legend, options, value, onChange }: { legend: string; options: string[]; value: string; onChange: (value: string) => void }) {
-  return <fieldset><legend className="text-body-sm font-bold text-navy mb-3">{legend}</legend><div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{options.map((option) => <button key={option} type="button" aria-pressed={value === option} onClick={() => onChange(option)} className={cn('p-4 text-sm font-bold text-navy text-center', selectableCard(value === option))}>{option}</button>)}</div></fieldset>;
+  return (
+    <fieldset>
+      <legend className="text-body-sm font-bold text-navy mb-3">{legend}</legend>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {options.map((option) => {
+          const active = value === option;
+          return (
+            <button key={option} type="button" aria-pressed={active} onClick={() => onChange(option)} className={cn('p-4 text-sm font-bold text-navy flex items-center justify-between gap-2', selectableCard(active))}>
+              <span>{option}</span>
+              <span
+                className={cn(
+                  'w-5 h-5 rounded-full border grid place-items-center shrink-0 transition-colors',
+                  active ? 'bg-accent border-accent text-white' : 'border-line text-transparent',
+                )}
+                aria-hidden="true"
+              >
+                <Check size={12} />
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
 }
 
 function TextField({ id, label, value, onChange, placeholder }: { id: string; label: string; value: string; onChange: (value: string) => void; placeholder: string }) {
   return <div><label htmlFor={id} className="block text-sm font-bold text-navy mb-2">{label}</label><input id={id} name={id} autoComplete="off" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} className={inputClasses} /></div>;
 }
 
-function TextInput({ id, label, value, onChange, type = 'text', required = false, autoComplete, describedBy, invalid = false }: { id: string; label: string; value: string; onChange: (value: string) => void; type?: string; required?: boolean; autoComplete?: string; describedBy?: string; invalid?: boolean }) {
-  return <div><label htmlFor={id} className="block text-caption font-bold text-navy mb-2">{label}{required && ' *'}</label><input id={id} name={id} type={type} required={required} autoComplete={autoComplete ?? 'off'} spellCheck={type === 'email' ? false : undefined} value={value} onChange={(event) => onChange(event.target.value)} aria-describedby={describedBy} aria-errormessage={invalid ? describedBy : undefined} aria-invalid={invalid || undefined} className={inputClasses} /></div>;
+function TextInput({ id, label, value, onChange, type = 'text', required = false, autoComplete, placeholder, describedBy, invalid = false }: { id: string; label: string; value: string; onChange: (value: string) => void; type?: string; required?: boolean; autoComplete?: string; placeholder?: string; describedBy?: string; invalid?: boolean }) {
+  return <div><label htmlFor={id} className="block text-caption font-bold text-navy mb-2">{label}{required && ' *'}</label><input id={id} name={id} type={type} required={required} autoComplete={autoComplete ?? 'off'} placeholder={placeholder} spellCheck={type === 'email' ? false : undefined} value={value} onChange={(event) => onChange(event.target.value)} aria-describedby={describedBy} aria-errormessage={invalid ? describedBy : undefined} aria-invalid={invalid || undefined} className={inputClasses} /></div>;
 }

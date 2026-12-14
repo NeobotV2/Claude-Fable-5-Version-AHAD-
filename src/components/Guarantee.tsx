@@ -1,6 +1,7 @@
+import { Phone, UserCheck } from 'lucide-react';
 import SectionHeading from '@/components/ui/SectionHeading';
 import FactRow from '@/components/ui/FactRow';
-import { GUARANTEES, PROOF_POINTS, OBJEKTLEITUNG } from '@/lib/site';
+import { GUARANTEES, PROOF_POINTS, OBJEKTLEITUNG, SITE } from '@/lib/site';
 
 /**
  * Das AHAD-Versprechen: benannte Risikoumkehr (Nachbesserung, Festpreis,
@@ -43,8 +44,8 @@ export default function Guarantee() {
           {/* Objektleitung */}
           <figure className="lg:col-span-4 self-start border-l-2 border-accent pl-6">
             <blockquote className="text-lg font-medium text-navy leading-relaxed">„{OBJEKTLEITUNG.quote}“</blockquote>
-            <figcaption className="mt-5 flex items-center gap-4">
-              {OBJEKTLEITUNG.photo && (
+            <figcaption className="mt-5 flex items-center gap-3.5">
+              {OBJEKTLEITUNG.photo ? (
                 <img
                   src={OBJEKTLEITUNG.photo}
                   alt={OBJEKTLEITUNG.name}
@@ -53,12 +54,26 @@ export default function Guarantee() {
                   className="w-14 h-14 object-cover"
                   loading="lazy"
                 />
+              ) : (
+                <span className="w-11 h-11 bg-navy text-mint grid place-items-center flex-shrink-0" aria-hidden="true">
+                  <UserCheck size={20} />
+                </span>
               )}
               <span className="text-body-sm">
                 <span className="block font-semibold text-navy">{OBJEKTLEITUNG.name}</span>
                 <span className="block text-slate">{OBJEKTLEITUNG.role}</span>
               </span>
             </figcaption>
+            <div className="mt-5 pt-4 border-t border-line">
+              <a
+                href={SITE.phoneHref}
+                className="inline-flex items-center gap-2 font-accent font-semibold text-navy hover:text-accent transition-colors"
+              >
+                <Phone size={16} className="text-accent flex-shrink-0" aria-hidden="true" />
+                {SITE.phone}
+              </a>
+              <p className="text-caption text-slate mt-0.5">{SITE.hours}</p>
+            </div>
           </figure>
         </div>
       </div>

@@ -75,13 +75,14 @@ export default function KarriereFunnel() {
 
 
   // Barrierefreiheit: Fokus bei Schrittwechsel auf den Funnel-Inhalt setzen,
-  // damit Tastatur-/Screenreader-Nutzer die Position nicht verlieren.
+  // ohne den Seitenkopf unter die feste Kopfzeile zu schieben.
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
     }
-    const timer = window.setTimeout(() => cardRef.current?.focus(), 80);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    const timer = window.setTimeout(() => cardRef.current?.focus({ preventScroll: true }), 80);
     return () => window.clearTimeout(timer);
   }, [step]);
 
@@ -145,14 +146,17 @@ export default function KarriereFunnel() {
             <h1 className="text-3xl font-bold text-navy mb-4">Wähle deine Sprache</h1>
             <p className="text-slate">Choose your language / اختر لغتك</p>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
             {languages.map((l) => (
               <button
                 key={l.id}
+                type="button"
                 onClick={() => setLang(l.id)}
-                className="p-4 bg-white rounded-2xl border-2 border-transparent hover:border-accent transition-colors flex flex-col items-center gap-2 group"
+                className="p-4 bg-white rounded-2xl border-2 border-line hover:border-accent hover:bg-accent/4 transition-colors flex flex-col items-center gap-2.5 group"
               >
-                <span className="text-3xl group-hover:scale-110 transition-transform">{l.flag}</span>
+                <span className="font-accent text-xs font-bold tracking-wider uppercase px-2.5 py-1 rounded bg-navy/8 text-navy group-hover:bg-accent group-hover:text-white transition-colors">
+                  {l.id.toUpperCase()}
+                </span>
                 <span className="font-bold text-navy">{l.label}</span>
               </button>
             ))}
@@ -217,7 +221,7 @@ export default function KarriereFunnel() {
                 aria-label={t.langSelect}
               >
                 <Globe size={13} aria-hidden="true" />
-                {languages.find((l) => l.id === lang)?.flag} {languages.find((l) => l.id === lang)?.label}
+                <span className="uppercase">{lang}</span> · {languages.find((l) => l.id === lang)?.label}
               </button>
               <span className="text-xs font-bold text-accent">{Math.round(progress)}%</span>
             </span>
@@ -257,7 +261,7 @@ export default function KarriereFunnel() {
                     className={`p-4 text-left rounded-xl border-2 transition-colors ${
                       data.jobType === item.value
                         ? 'border-accent bg-accent/5'
-                        : 'border-white bg-white hover:border-line'
+                        : 'border-line bg-white hover:border-brand/50'
                     } ${isRtl ? 'text-right' : 'text-left'}`}
                   >
                     <div className="font-bold text-lg text-navy">{item.title}</div>
@@ -298,7 +302,7 @@ export default function KarriereFunnel() {
                     className={`p-4 text-left rounded-xl border-2 transition-colors ${
                       data.department === item.value
                         ? 'border-accent bg-accent/5' 
-                        : 'border-white bg-white hover:border-line'
+                        : 'border-line bg-white hover:border-brand/50'
                     } ${isRtl ? 'text-right' : 'text-left'}`}
                   >
                     <div className="font-bold text-lg text-navy">{item.title}</div>
@@ -332,16 +336,17 @@ export default function KarriereFunnel() {
                       aria-pressed={data.experience === 'Ja'}
                       onClick={() => updateData({ experience: 'Ja' })}
                       className={`py-3 rounded-xl border-2 font-bold transition-colors ${
-                        data.experience === 'Ja' ? 'border-accent bg-accent/5 text-accent' : 'border-white bg-white'
+                        data.experience === 'Ja' ? 'border-accent bg-accent/5 text-accent' : 'border-line bg-white text-navy hover:border-brand/50'
                       }`}
                     >
                       {t.expYes}
                     </button>
                     <button
+                      type="button"
                       aria-pressed={data.experience === 'Quereinsteiger'}
                       onClick={() => updateData({ experience: 'Quereinsteiger' })}
                       className={`py-3 rounded-xl border-2 font-bold transition-colors ${
-                        data.experience === 'Quereinsteiger' ? 'border-accent bg-accent/5 text-accent' : 'border-white bg-white'
+                        data.experience === 'Quereinsteiger' ? 'border-accent bg-accent/5 text-accent' : 'border-line bg-white text-navy hover:border-brand/50'
                       }`}
                     >
                       {t.expNo}
@@ -354,10 +359,11 @@ export default function KarriereFunnel() {
                   <legend className="block text-xs font-bold text-accent mb-2">{t.startLabel}</legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <button
+                      type="button"
                       aria-pressed={data.startDate === 'Sofort'}
                       onClick={() => updateData({ startDate: 'Sofort' })}
                       className={`py-3 rounded-xl border-2 font-bold transition-colors ${
-                        data.startDate === 'Sofort' ? 'border-accent bg-accent/5 text-accent' : 'border-white bg-white'
+                        data.startDate === 'Sofort' ? 'border-accent bg-accent/5 text-accent' : 'border-line bg-white text-navy hover:border-brand/50'
                       }`}
                     >
                       {t.startNow}
@@ -376,7 +382,7 @@ export default function KarriereFunnel() {
                               className={`peer w-full py-3 px-4 rounded-xl border-2 font-bold transition-colors outline-none focus-visible:ring-4 focus-visible:ring-accent/25 ${
                                 hasDate
                                   ? 'border-accent bg-accent/5 text-accent'
-                                  : 'border-white bg-white text-transparent focus:text-navy focus:border-accent'
+                                  : 'border-line bg-white text-transparent focus:text-navy focus:border-accent'
                               }`}
                             />
                             {/* Native Date-Inputs zeigen keinen Placeholder — dieses Label
@@ -402,7 +408,7 @@ export default function KarriereFunnel() {
                       { id: 'auto', label: t.mobAuto, value: translations.de.mobAuto },
                       { id: 'oepnv', label: t.mobPublic, value: translations.de.mobPublic },
                     ].map((item) => (
-                      <label key={item.id} className="flex items-center gap-3 p-3 bg-white rounded-xl cursor-pointer border-2 border-transparent has-[:checked]:border-accent">
+                      <label key={item.id} className="flex items-center gap-3 p-3 bg-white rounded-xl cursor-pointer border-2 border-line hover:border-brand/50 has-[:checked]:border-accent has-[:checked]:bg-accent/5 transition-colors">
                         <input
                           type="radio"
                           name="mobility"
@@ -414,7 +420,7 @@ export default function KarriereFunnel() {
                         <span className="font-bold text-navy">{item.label}</span>
                       </label>
                     ))}
-                    <div className="p-3 bg-white rounded-xl border-2 border-transparent has-[:focus-within]:border-accent sm:col-span-2">
+                    <div className="p-3 bg-white rounded-xl border-2 border-line has-[:checked]:border-accent has-[:focus-within]:border-accent sm:col-span-2 transition-colors">
                       <div className="flex items-center gap-3 mb-2">
                         <input
                           type="radio"

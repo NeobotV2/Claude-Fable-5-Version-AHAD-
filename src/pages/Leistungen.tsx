@@ -4,10 +4,16 @@ import SEO from '@/components/SEO';
 import PageHero from '@/components/PageHero';
 import SectionHeading from '@/components/ui/SectionHeading';
 import SmartImage from '@/components/ui/SmartImage';
+import LinkList from '@/components/ui/LinkList';
 import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
 import CTABand from '@/components/CTABand';
-import { SERVICES } from '@/data/services';
+import { DETAIL_SERVICES, SERVICES } from '@/data/services';
 import { IMG } from '@/lib/images';
+
+function firstLeadSentence(lead: string): string {
+  const head = lead.split('—')[0].split(':')[0].trim().replace(/[.!?]+$/, '');
+  return `${head}.`;
+}
 
 const faqs: FAQItem[] = [
   {
@@ -74,7 +80,7 @@ export default function Leistungen() {
                       {service.name}
                     </h2>
                     <p className="mt-2 text-slate leading-relaxed max-w-2xl">
-                      {service.heroLead.split('—')[0].split(':')[0]}.
+                      {firstLeadSentence(service.heroLead)}
                     </p>
                     <p className="mt-2 text-body-sm text-slate">{service.scope.slice(0, 2).join(' · ')}</p>
                   </div>
@@ -87,6 +93,19 @@ export default function Leistungen() {
               </li>
             ))}
           </ul>
+
+          {DETAIL_SERVICES.length > 0 && (
+            <LinkList
+              heading="Vertiefende Spezialleistungen"
+              cols={2}
+              className="mt-14"
+              items={DETAIL_SERVICES.map((service) => ({
+                to: service.path,
+                title: service.name,
+                sub: service.short,
+              }))}
+            />
+          )}
         </div>
       </section>
 

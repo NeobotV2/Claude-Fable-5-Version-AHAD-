@@ -18,6 +18,20 @@ const SERVICES = [
   'Sonstiges',
 ];
 
+const SERVICE_BY_SLUG: Record<string, string> = {
+  unterhaltsreinigung: 'Unterhaltsreinigung',
+  'industrie-produktionsreinigung': 'Industrie- & Produktionsreinigung',
+  maschinenreinigung: 'Industrie- & Produktionsreinigung',
+  'glas-fassadenreinigung': 'Glas- & Fassadenreinigung',
+  baureinigung: 'Baureinigung',
+  'medizintechnik-reinigung': 'Medizintechnik- & Reinraumreinigung',
+  'sonderreinigung-stillstandsservice': 'Sonderreinigung & Stillstandsservice',
+  teppichreinigung: 'Sonderreinigung & Stillstandsservice',
+  'winterdienst-hausmeisterservice': 'Winterdienst & Hausmeisterservice',
+  'kuechenabluftreinigung-vdi-2052': 'Küchenabluftreinigung',
+  sonstiges: 'Sonstiges',
+};
+
 const inputClasses =
   'w-full bg-white border-2 border-field rounded-xl px-4 py-3.5 text-body-sm text-navy font-medium ' +
   'placeholder:text-placeholder focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/15 transition-colors';
@@ -66,7 +80,13 @@ export default function ContactForm() {
     };
     const service = read('cf-service');
     const adopted = Object.fromEntries(Object.entries(typed).filter(([, value]) => value.trim() !== ''));
-    if (service && SERVICES.includes(service) && service !== INITIAL_FORM.serviceType) adopted.serviceType = service;
+    const entrySlug = new URLSearchParams(window.location.search).get('service') || currentAttribution().entryService;
+    const contextService = SERVICE_BY_SLUG[entrySlug];
+    if (service && SERVICES.includes(service) && service !== INITIAL_FORM.serviceType) {
+      adopted.serviceType = service;
+    } else if (contextService) {
+      adopted.serviceType = contextService;
+    }
     if (Object.keys(adopted).length > 0) setFormData((current) => ({ ...current, ...adopted }));
   }, []);
 
@@ -151,13 +171,39 @@ export default function ContactForm() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <Field id="cf-name" label="Ihr Name" required autoComplete="name" value={formData.contactPerson} onChange={(contactPerson) => setFormData((current) => ({ ...current, contactPerson }))} />
-        <Field id="cf-company" label="Unternehmen" required autoComplete="organization" value={formData.company} onChange={(company) => setFormData((current) => ({ ...current, company }))} />
-        <Field id="cf-email" label="E-Mail" type="email" autoComplete="email" value={formData.email} onChange={(email) => setFormData((current) => ({ ...current, email }))} describedBy="cf-contact-help" invalid={Boolean(contactError)} />
-        <Field id="cf-phone" label="Telefon" type="tel" autoComplete="tel" value={formData.phone} onChange={(phone) => setFormData((current) => ({ ...current, phone }))} describedBy="cf-contact-help" invalid={Boolean(contactError)} />
+        <Field id="cf-name" label="Ihr Name" placeholder="z. B. Max Mustermann" required autoComplete="name" value={formData.contactPerson} onChange={(contactPerson) => setFormData((current) => ({ ...current, contactPerson }))} />
+        <Field id="cf-company" label="Unternehmen (optional)" placeholder="z. B. Muster GmbH" autoComplete="organization" value={formData.company} onChange={(company) => setFormData((current) => ({ ...current, company }))} />
+        <Field
+          id="cf-email"
+          label="E-Mail"
+          type="email"
+          placeholder="name@unternehmen.de"
+          autoComplete="email"
+          value={formData.email}
+          onChange={(email) => {
+            if (contactError && email.trim()) setContactError('');
+            setFormData((current) => ({ ...current, email }));
+          }}
+          describedBy="cf-contact-help"
+          invalid={Boolean(contactError)}
+        />
+        <Field
+          id="cf-phone"
+          label="Telefon"
+          type="tel"
+          placeholder="+49 7721 …"
+          autoComplete="tel"
+          value={formData.phone}
+          onChange={(phone) => {
+            if (contactError && phone.trim()) setContactError('');
+            setFormData((current) => ({ ...current, phone }));
+          }}
+          describedBy="cf-contact-help"
+          invalid={Boolean(contactError)}
+        />
       </div>
       <p id="cf-contact-help" role={contactError ? 'alert' : undefined} className={contactError ? 'text-sm text-danger font-semibold' : 'text-sm text-slate'}>
-        {contactError || 'Bitte mindestens einen Kontaktweg angeben.'}
+        {contactError || 'E-Mail oder Telefon genügt (mindestens ein Kontaktweg).'}
       </p>
 
       <div>
@@ -169,7 +215,7 @@ export default function ContactForm() {
 
       <div>
         <label htmlFor="cf-message" className="block text-caption font-bold text-navy mb-2">Ihre Nachricht *</label>
-        <textarea id="cf-message" name="message" required rows={5} className={`${inputClasses} resize-y min-h-32`} value={formData.message} onChange={(event) => setFormData((current) => ({ ...current, message: event.target.value }))} />
+        <textarea id="cf-message" name="message" required rows={5} placeholder="Kurze Stichpunkte zu Ihrem Objekt, Ort oder Anliegen genügen …" className={`${inputClasses} resize-y min-h-32`} value={formData.message} onChange={(event) => setFormData((current) => ({ ...current, message: event.target.value }))} />
       </div>
 
       <p className="text-caption text-slate leading-relaxed">
@@ -188,6 +234,6 @@ export default function ContactForm() {
   );
 }
 
-function Field({ id, label, value, onChange, type = 'text', required = false, autoComplete, describedBy, invalid = false }: { id: string; label: string; value: string; onChange: (value: string) => void; type?: string; required?: boolean; autoComplete?: string; describedBy?: string; invalid?: boolean }) {
-  return <div><label htmlFor={id} className="block text-caption font-bold text-navy mb-2">{label}{required && ' *'}</label><input id={id} name={autoComplete ?? id} type={type} required={required} autoComplete={autoComplete} spellCheck={type === 'email' ? false : undefined} className={inputClasses} value={value} onChange={(event) => onChange(event.target.value)} aria-describedby={describedBy} aria-errormessage={invalid ? describedBy : undefined} aria-invalid={invalid || undefined} /></div>;
+function Field({ id, label, value, onChange, type = 'text', required = false, autoComplete, placeholder, describedBy, invalid = false }: { id: string; label: string; value: string; onChange: (value: string) => void; type?: string; required?: boolean; autoComplete?: string; placeholder?: string; describedBy?: string; invalid?: boolean }) {
+  return <div><label htmlFor={id} className="block text-caption font-bold text-navy mb-2">{label}{required && ' *'}</label><input id={id} name={autoComplete ?? id} type={type} required={required} autoComplete={autoComplete} placeholder={placeholder} spellCheck={type === 'email' ? false : undefined} className={inputClasses} value={value} onChange={(event) => onChange(event.target.value)} aria-describedby={describedBy} aria-errormessage={invalid ? describedBy : undefined} aria-invalid={invalid || undefined} /></div>;
 }

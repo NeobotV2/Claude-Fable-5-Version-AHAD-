@@ -60,18 +60,18 @@ test('browser back button returns to the previous funnel step instead of leaving
   await expect(page.getByRole('heading', { name: 'Um welches Objekt geht es?' })).toBeVisible();
 });
 
-test('contact form accepts email without phone through the server endpoint', async ({ page }) => {
+test('contact form accepts email without phone and optional company through the server endpoint', async ({ page }) => {
   const captured = await captureLeadEndpoint(page);
   await page.goto('/kontakt');
 
   await page.getByLabel('Ihr Name *').fill('E2E Kontakt');
-  await page.getByLabel('Unternehmen *').fill('E2E GmbH');
   await page.getByLabel('E-Mail').fill('kontakt@example.com');
   await page.getByLabel('Ihre Nachricht *').fill('Automatisierter Integrations-Smoke-Test.');
   await page.getByRole('button', { name: 'Nachricht senden' }).click();
 
   await expect(page.getByRole('heading', { name: 'Nachricht übermittelt' })).toBeVisible();
   expect(captured()?.type).toBe('contact');
+  expect(captured()?.data?.company).toBe('');
   expect(captured()?.data?.phone).toBe('');
 });
 

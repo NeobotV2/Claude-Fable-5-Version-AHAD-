@@ -19,7 +19,7 @@ export default function ScrollToTop() {
     }
 
     const frame = window.requestAnimationFrame(() => {
-      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       main?.focus({ preventScroll: true });
     });
 
