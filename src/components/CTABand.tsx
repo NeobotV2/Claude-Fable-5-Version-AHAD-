@@ -6,6 +6,7 @@ interface CTABandProps {
   title?: string;
   lead?: string;
   bullets?: string[];
+  ctaTo?: string;
 }
 
 /**
@@ -17,6 +18,7 @@ export default function CTABand({
   title = 'In vier Schritten zur Objektbesichtigung.',
   lead = 'Beschreiben Sie Objekt, Leistung und Umfang. Wir melden uns persönlich zur Terminabstimmung. Das Angebot erstellen wir nach der Besichtigung.',
   bullets = ['Bedarfserfassung per Formular', 'Unverbindliche Terminabstimmung', 'Angebot nach der Besichtigung'],
+  ctaTo = '/angebot',
 }: CTABandProps) {
   return (
     <section className="bg-accent text-white">
@@ -39,7 +41,7 @@ export default function CTABand({
         </div>
 
         <div className="lg:col-span-5 lg:pl-8 flex flex-col gap-3">
-          <ButtonLink to="/angebot" variant="white" size="lg" arrow className="w-full">
+          <ButtonLink to={ctaTo} variant="white" size="lg" arrow className="w-full">
             Kostenlose Besichtigung anfragen
           </ButtonLink>
           <a

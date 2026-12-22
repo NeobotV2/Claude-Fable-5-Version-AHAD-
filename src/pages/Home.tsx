@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Star } from 'lucide-react';
 import SEO from '@/components/SEO';
 import SectionHeading from '@/components/ui/SectionHeading';
 import ButtonLink from '@/components/ui/Button';
@@ -26,7 +26,7 @@ import {
   GOOGLE_RATING,
   CLIENT_REFERENCES,
 } from '@/lib/site';
-import { SERVICES } from '@/data/services';
+import { DETAIL_SERVICES, SERVICES } from '@/data/services';
 
 const FEATURED_PATHS = [
   '/leistungen/unterhaltsreinigung',
@@ -34,8 +34,11 @@ const FEATURED_PATHS = [
   '/leistungen/glas-fassadenreinigung',
 ];
 
-/** Die übrigen Leistungen — kompakt angeteasert, damit kein Umsatzfeld unsichtbar bleibt. */
-const moreServices = SERVICES.filter((service) => !FEATURED_PATHS.includes(service.path));
+/** Die übrigen Leistungen plus Maschinenreinigung (6 Einträge im symmetrischen 3×2-Raster). */
+const moreServices = [
+  ...SERVICES.filter((service) => !FEATURED_PATHS.includes(service.path)),
+  ...DETAIL_SERVICES.filter((service) => service.slug === 'maschinenreinigung'),
+];
 
 const featuredServices = [
   {
@@ -200,12 +203,17 @@ export default function Home() {
                       href={GOOGLE_RATING.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover:text-accent transition-colors"
+                      className="group/rating inline-flex items-center gap-2 hover:text-mint transition-colors"
                     >
-                      <span className="font-semibold text-navy">
-                        {GOOGLE_RATING.value.toFixed(1).replace('.', ',')} von 5
-                      </span>{' '}
-                      bei {GOOGLE_RATING.count} Google-Bewertungen
+                      <Star size={15} className="text-mint fill-mint flex-shrink-0" aria-hidden="true" />
+                      <span>
+                        <span className="font-semibold text-navy">
+                          {GOOGLE_RATING.value.toFixed(1).replace('.', ',')} von 5
+                        </span>{' '}
+                        <span className="underline decoration-white/35 underline-offset-4 group-hover/rating:decoration-mint">
+                          bei {GOOGLE_RATING.count} Google-Bewertungen
+                        </span>
+                      </span>
                     </a>
                   </li>
                 )}
@@ -406,16 +414,32 @@ export default function Home() {
       {/* ── EINSATZGEBIET (Ortsbezug + Links auf die Standortseiten) ──── */}
       <section className="section-y bg-paper border-t border-line" aria-label="Einsatzgebiet">
         <div className="container-page">
-          <SectionHeading
-            eyebrow="Einsatzgebiet"
-            title="Reinigungsfirma in Villingen-Schwenningen und Umgebung"
-            lead="Unsere Zentrale steht in der Max-Planck-Straße in Villingen-Schwenningen. Von hier aus betreuen wir Betriebe im Schwarzwald-Baar-Kreis und in den Nachbarkreisen, dazu Objekte in den Einsatzgebieten Konstanz und Stuttgart."
-            className="max-w-3xl mb-12"
-          />
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+            <SectionHeading
+              eyebrow="Einsatzgebiet"
+              title="Reinigungsfirma in Villingen-Schwenningen und Umgebung"
+              lead="Unsere Zentrale steht in der Max-Planck-Straße in Villingen-Schwenningen. Von hier aus betreuen wir Betriebe im Schwarzwald-Baar-Kreis und in den Nachbarkreisen, dazu Objekte in den Einsatzgebieten Konstanz und Stuttgart."
+              className="max-w-3xl"
+            />
+            <Link to="/standorte" className="text-link flex-shrink-0">
+              Alle Einsatzgebiete
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </div>
           <RuleColumns
             cols={3}
             items={REGION_LINKS.map((region) => ({ title: region.title, text: region.places, to: region.to }))}
           />
+          <p className="mt-10 pt-6 border-t border-line text-body-sm text-slate">
+            Eigene Ortsseiten im Umland:{' '}
+            <Link to="/standorte/donaueschingen" className="font-semibold text-accent underline underline-offset-4 hover:text-accent-dark">
+              Donaueschingen
+            </Link>
+            {' · '}
+            <Link to="/standorte/tuttlingen" className="font-semibold text-accent underline underline-offset-4 hover:text-accent-dark">
+              Tuttlingen
+            </Link>
+          </p>
         </div>
       </section>
 

@@ -2,7 +2,7 @@
  * Statisches Prerendering aller im zentralen Manifest registrierten Seiten.
  * Jede Route muss vollständig rendern; ein CSR-Fallback macht den Build rot.
  */
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { buildSitemap, readSitemapDates } from './sitemap-dates.mjs';
@@ -75,11 +75,24 @@ const failures = [];
 /**
  * Formularseiten brauchen das Hydrations-JS sofort: Klicks vor der Hydration
  * gehen sonst verloren (z. B. die Objektart-Karten im Angebots-Funnel).
- * Hier bleibt es bei normaler Ladepriorität (vite.config: lowPriorityHydration).
+ * Deshalb: normale Ladepriorität UND den jeweiligen Lazy-Route-Chunk direkt
+ * im <head> per modulepreload parallel zum Entry-Bundle vorladen.
  */
-const INTERACTIVE_ROUTES = new Set(['/angebot', '/kontakt', '/karriere/bewerbung']);
-const withHydrationPriority = (route, html) =>
-  INTERACTIVE_ROUTES.has(route.path) ? html.replaceAll(' fetchpriority="low"', '') : html;
+const assetFiles = await readdir(path.join(dist, 'assets')).catch(() => []);
+const findChunk = (prefix) => assetFiles.find((file) => file.startsWith(`${prefix}-`) && file.endsWith('.js'));
+const INTERACTIVE_ROUTE_CHUNKS = new Map([
+  ['/angebot', findChunk('AngebotsFunnel')],
+  ['/kontakt', findChunk('Kontakt')],
+  ['/karriere/bewerbung', findChunk('KarriereFunnel')],
+]);
+const withHydrationPriority = (route, html) => {
+  if (!INTERACTIVE_ROUTE_CHUNKS.has(route.path)) return html;
+  const normalPriority = html.replaceAll(' fetchpriority="low"', '');
+  const chunk = INTERACTIVE_ROUTE_CHUNKS.get(route.path);
+  return chunk
+    ? normalPriority.replace('</head>', `  <link rel="modulepreload" crossorigin href="/assets/${chunk}">\n  </head>`)
+    : normalPriority;
+};
 
 async function emit(route, outFile) {
   await mkdir(path.dirname(outFile), { recursive: true });
