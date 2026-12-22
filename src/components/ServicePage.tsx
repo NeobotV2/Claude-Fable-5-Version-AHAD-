@@ -10,7 +10,7 @@ import RuleColumns from '@/components/ui/RuleColumns';
 import Accordion, { faqSchemaFrom } from '@/components/ui/Accordion';
 import CustomerProof from '@/components/CustomerProof';
 import CTABand from '@/components/CTABand';
-import { SERVICES, type ServiceData } from '@/data/services';
+import { getService, type ServiceData } from '@/data/services';
 import {
   EDITORIAL_ARTICLES,
   getEditorialArticlePath,
@@ -54,9 +54,23 @@ const FACHWISSEN_BY_SLUG: Record<string, EditorialArticleSlug[]> = {
   ],
 };
 
+/** Was Kunden dieser Leistung typischerweise auch brauchen. Je Seite andere Bilder und Links. */
+const RELATED_BY_SLUG: Record<string, readonly [string, string, string]> = {
+  unterhaltsreinigung: ['glas-fassadenreinigung', 'sonderreinigung-stillstandsservice', 'winterdienst-hausmeisterservice'],
+  'industrie-produktionsreinigung': ['maschinenreinigung', 'sonderreinigung-stillstandsservice', 'unterhaltsreinigung'],
+  maschinenreinigung: ['industrie-produktionsreinigung', 'sonderreinigung-stillstandsservice', 'unterhaltsreinigung'],
+  'glas-fassadenreinigung': ['unterhaltsreinigung', 'baureinigung', 'winterdienst-hausmeisterservice'],
+  baureinigung: ['glas-fassadenreinigung', 'sonderreinigung-stillstandsservice', 'unterhaltsreinigung'],
+  'medizintechnik-reinigung': ['unterhaltsreinigung', 'industrie-produktionsreinigung', 'glas-fassadenreinigung'],
+  'sonderreinigung-stillstandsservice': ['teppichreinigung', 'unterhaltsreinigung', 'kuechenabluftreinigung-vdi-2052'],
+  teppichreinigung: ['sonderreinigung-stillstandsservice', 'unterhaltsreinigung', 'glas-fassadenreinigung'],
+  'winterdienst-hausmeisterservice': ['unterhaltsreinigung', 'glas-fassadenreinigung', 'sonderreinigung-stillstandsservice'],
+  'kuechenabluftreinigung-vdi-2052': ['sonderreinigung-stillstandsservice', 'unterhaltsreinigung', 'teppichreinigung'],
+};
+
 /** Gemeinsames Layout für alle Leistungs-Detailseiten. */
 export default function ServicePage({ service }: { service: ServiceData }) {
-  const related = SERVICES.filter((s) => s.slug !== service.slug).slice(0, 3);
+  const related = RELATED_BY_SLUG[service.slug].map(getService);
   const articles = (FACHWISSEN_BY_SLUG[service.slug] ?? []).map((slug) => ({
     title: EDITORIAL_ARTICLES[slug].listingTitle,
     to: getEditorialArticlePath(slug),
@@ -90,7 +104,8 @@ export default function ServicePage({ service }: { service: ServiceData }) {
         title={service.heroTitle}
         lead={service.heroLead}
         image={service.image}
-        imageAlt={service.name}
+        // Fotos zeigen AHAD-Mitarbeitende, nicht immer genau diese Leistung: daher rein schmückend.
+        imageAlt=""
         crumbs={[{ label: 'Leistungen', href: '/leistungen' }, { label: service.name }]}
         cta={{ label: 'Kostenlose Besichtigung anfragen', to: offerUrl }}
         secondaryCta={{ label: SITE.phone, href: SITE.phoneHref }}
@@ -175,7 +190,7 @@ export default function ServicePage({ service }: { service: ServiceData }) {
           <figure>
             <SmartImage
               src={service.detailImage}
-              alt={`${service.name}: Ausführung durch AHAD Cleaning`}
+              alt="AHAD Cleaning im Einsatz"
               sizes="(min-width:1024px) 50vw, 100vw"
               className="aspect-[4/3]"
             />

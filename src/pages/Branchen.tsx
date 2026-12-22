@@ -7,6 +7,7 @@ import SmartImage from '@/components/ui/SmartImage';
 import CTABand from '@/components/CTABand';
 import { BRANCHEN } from '@/data/branchen';
 import { IMG } from '@/lib/images';
+import { leadTeaser } from '@/lib/utils';
 
 export default function Branchen() {
   return (
@@ -21,7 +22,7 @@ export default function Branchen() {
         eyebrow="Branchen"
         title="Gebäudereinigung nach Branche: jede mit eigenen Anforderungen."
         lead="Schichtbetrieb, Hygienezonen, Publikumsverkehr oder Abnahmetermine: Wir kennen die kritischen Punkte Ihrer Branche und planen die Reinigung danach."
-        image={IMG.brancheIndustrie}
+        image={IMG.branchen}
         crumbs={[{ label: 'Branchen' }]}
         cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot' }}
       />
@@ -48,7 +49,7 @@ export default function Branchen() {
                       {branche.name}
                     </h2>
                     <p className="mt-2 text-slate leading-relaxed max-w-2xl">
-                      {`${branche.heroLead.split(':')[0].trim().replace(/[.!?]+$/, '')}.`}
+                      {leadTeaser(branche.heroLead)}
                     </p>
                   </div>
                   <ArrowRight

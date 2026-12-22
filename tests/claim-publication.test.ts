@@ -127,7 +127,7 @@ test('ISO article is informational and uses a local responsive image', () => {
   const pageHero = read('src/components/PageHero.tsx');
 
   assert.equal(article.includes('images.unsplash.com'), false);
-  assert.match(article, /image=\{IMG\.medizintechnik\}/);
+  assert.match(article, /image=\{IMG\.treppenhaus\}/);
   assert.match(pageHero, /srcSet=\{srcSetFor\(image\)\}/);
   // Der Seitenkopf blendet nichts ein: kein Motion-Wrapper, Inhalt steht sofort.
   assert.equal(pageHero.includes('motion/react'), false);

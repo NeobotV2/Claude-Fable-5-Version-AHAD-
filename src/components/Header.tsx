@@ -232,6 +232,24 @@ export default function Header() {
     return () => window.removeEventListener('resize', handleResize);
   }, [isMobileMenuOpen, closeMobileMenu]);
 
+  // Escape und ein Tipp daneben schließen das Menü auch dann, wenn der Fokus
+  // nicht darin liegt (mit der Maus oder per Berührung geöffnet).
+  useEffect(() => {
+    if (!activeDropdown) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeDesktopDropdownImmediate();
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (!headerChromeRef.current?.contains(event.target as Node)) closeDesktopDropdownImmediate();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [activeDropdown, closeDesktopDropdownImmediate]);
+
   // Bei Routenwechsel Menü schließen
   useEffect(() => {
     restoreFocusOnCloseRef.current = false;
@@ -255,8 +273,10 @@ export default function Header() {
                   <div
                     key={link.name}
                     className="relative flex items-stretch"
-                    onMouseEnter={() => link.sublinks && openDesktopDropdown(link.name)}
-                    onMouseLeave={scheduleCloseDesktopDropdown}
+                    // Nur für die Maus: Bei Berührung simuliert der Browser „Maus verlässt
+                    // das Element“ und das Menü ginge sofort wieder zu.
+                    onPointerEnter={(event) => event.pointerType === 'mouse' && link.sublinks && openDesktopDropdown(link.name)}
+                    onPointerLeave={(event) => event.pointerType === 'mouse' && scheduleCloseDesktopDropdown()}
                     onBlur={(event) => {
                       if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
                         closeDesktopDropdownImmediate();
@@ -324,8 +344,8 @@ export default function Header() {
                     {link.sublinks && activeDropdown === link.name && (
                       <div
                         id={`desktop-submenu-${index}`}
-                        onMouseEnter={() => openDesktopDropdown(link.name)}
-                        onMouseLeave={scheduleCloseDesktopDropdown}
+                        onPointerEnter={(event) => event.pointerType === 'mouse' && openDesktopDropdown(link.name)}
+                        onPointerLeave={(event) => event.pointerType === 'mouse' && scheduleCloseDesktopDropdown()}
                         className={cn(
                           'absolute top-full bg-white shadow-lifted border border-line overflow-hidden z-50 animate-fade-in',
                           link.mega

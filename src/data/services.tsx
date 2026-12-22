@@ -135,8 +135,8 @@ export const SERVICES: ServiceData[] = [
       'Industriereinigung im laufenden Betrieb: Produktionshallen, Hallenböden und Logistikflächen schichtbegleitend, UVV-konform und für Audits dokumentiert.',
     keywords: 'Industriereinigung, Produktionsreinigung, Maschinenreinigung, Hallenreinigung, Industriereinigung Stuttgart',
     icon: <Factory className="w-6 h-6" />,
-    image: IMG.industrie,
-    detailImage: IMG.industrieDetail,
+    image: IMG.industrieFahrerin,
+    detailImage: IMG.industrie,
     highlights: [
       {
         icon: <Gauge className="w-7 h-7 text-brand" />,
@@ -331,8 +331,8 @@ export const SERVICES: ServiceData[] = [
       'Reinraumreinigung und Reinigung für Medizintechnik in Tuttlingen, Villingen-Schwenningen und Region: nach Ihren SOPs und QM-Vorgaben, mit Nachweisen für Audits.',
     keywords: 'Medizintechnik Reinigung, Reinraumreinigung, ISO Reinigung, Hygienereinigung Produktion',
     icon: <Microscope className="w-6 h-6" />,
-    image: IMG.medizintechnik,
-    detailImage: IMG.medizinDetail,
+    image: IMG.brancheMedizin,
+    detailImage: IMG.treppenhaus,
     highlights: [
       {
         icon: <FileCheck2 className="w-7 h-7 text-brand" />,
@@ -397,7 +397,7 @@ export const SERVICES: ServiceData[] = [
     keywords: 'Sonderreinigung, Grundreinigung, Teppichreinigung Büro, Stillstandsreinigung, Spezialreinigung',
     icon: <Sparkles className="w-6 h-6" />,
     image: IMG.sonderreinigung,
-    detailImage: IMG.sonderDetail,
+    detailImage: IMG.sonderDusche,
     highlights: [
       {
         icon: <Clock className="w-7 h-7 text-brand" />,
@@ -531,8 +531,8 @@ export const SERVICES: ServiceData[] = [
     keywords:
       'Küchenabluftreinigung VDI 2052, Abluftreinigung Gastronomie, Dunstabzug reinigen, Lüftungsreinigung Großküche, Fettfilter Reinigung',
     icon: <Wind className="w-6 h-6" />,
-    image: IMG.kuechenabluft,
-    detailImage: IMG.sonderDetail,
+    image: IMG.kueche,
+    detailImage: IMG.heroLowAngle,
     highlights: [
       {
         icon: <Flame className="w-7 h-7 text-accent" />,
@@ -676,8 +676,8 @@ export const DETAIL_SERVICES: ServiceData[] = [
       'Teppichreinigung für Büros, Hotels und Gewerbe in Villingen-Schwenningen: Teppichboden, Polster und Bürostühle, gereinigt außerhalb Ihrer Betriebszeit.',
     keywords: 'Teppichreinigung Villingen-Schwenningen, Teppichbodenreinigung Büro, Polsterreinigung Gewerbe, Bürostuhlreinigung',
     icon: <Sparkles className="w-6 h-6" />,
-    image: IMG.sonderDetail,
-    detailImage: IMG.unterhaltDetail,
+    image: IMG.teppich,
+    detailImage: IMG.teppichSauger,
     highlights: [
       {
         icon: <Clock className="w-7 h-7 text-brand" />,

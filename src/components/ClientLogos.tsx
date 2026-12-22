@@ -51,19 +51,22 @@ function ClientLogo({ item, inline = false }: { item: ClientReference; inline?: 
   );
 }
 
+/** Gilt für die ganze Website: Wer das Band einmal anhält, will es nicht auf jeder Seite wieder tun. */
+let marqueePaused = false;
+
 interface ClientLogosProps {
   /** Laufband (Startseite) oder statisches Raster. */
   layout?: 'marquee' | 'grid';
 }
 
 export default function ClientLogos({ layout = 'grid' }: ClientLogosProps) {
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(marqueePaused);
   if (REFERENCES.length === 0) return null;
 
   if (layout === 'marquee') {
     // Zwei identische Reihen laufen nacheinander durch; die zweite ist nur die
     // optische Fortsetzung und für Vorleseprogramme ausgeblendet. Pausiert bei
-    // Maus darüber, bei Tastaturfokus und per Knopf; bei „Bewegung reduzieren“
+    // Maus über den Logos und per Knopf; bei „Bewegung reduzieren“
     // steht das Band still und lässt sich seitlich wischen.
     return (
       <div className="marquee" data-paused={paused ? 'true' : 'false'}>
@@ -79,9 +82,11 @@ export default function ClientLogos({ layout = 'grid' }: ClientLogosProps) {
         <div className="container-page flex justify-end mt-2 motion-reduce:hidden">
           <button
             type="button"
-            onClick={() => setPaused((value) => !value)}
+            onClick={() => {
+              marqueePaused = !paused;
+              setPaused(marqueePaused);
+            }}
             className="marquee-control inline-flex items-center gap-2 py-3 text-caption font-semibold text-slate hover:text-navy transition-colors"
-            aria-pressed={paused}
           >
             {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
             {paused ? 'Logoband weiterlaufen lassen' : 'Logoband anhalten'}
@@ -93,7 +98,7 @@ export default function ClientLogos({ layout = 'grid' }: ClientLogosProps) {
 
   return (
     <ul
-      className="container-page grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-x-10 gap-y-8 items-center"
+      className="container-page grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-x-10 gap-y-8 items-center"
       aria-label="Referenzkunden von AHAD Cleaning"
     >
       {REFERENCES.map((ref) => (

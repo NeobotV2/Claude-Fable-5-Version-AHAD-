@@ -29,12 +29,12 @@ export default function FactRow({ items, dark = false, framed = false, className
         'grid',
         wide ? 'grid-cols-2 lg:grid-cols-4 lg:divide-x' : 'grid-cols-1 sm:grid-cols-3 sm:divide-x',
         dark ? 'divide-white/15' : 'divide-line',
-        framed && 'border-y border-line',
+        framed && (dark ? 'border-y border-white/15' : 'border-y border-line'),
         className
       )}
     >
       {items.map((item) => (
-        <li key={item.label} className={cn('py-7 pr-4', wide ? 'lg:px-8 lg:first:pl-0' : 'sm:px-8 sm:first:pl-0')}>
+        <li key={item.label} className={cn('py-7 pr-2 sm:pr-4', wide ? 'lg:px-8 lg:first:pl-0' : 'sm:px-8 sm:first:pl-0')}>
           <span
             className={cn(
               'block font-accent text-4xl lg:text-figure leading-none font-semibold tracking-tight tabular-nums',

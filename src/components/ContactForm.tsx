@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { SITE } from '@/lib/site';
 import { trackEvent } from '@/lib/analytics';
+import { forgetForm, recallForm, rememberForm, SHARED_CONTACT, type SharedContact } from '@/lib/form-memory';
 import { entryContext } from '@/lib/offer-context';
 import { currentAttribution, describeFieldErrors, submitLead } from '@/lib/submit-lead';
 
@@ -43,6 +44,8 @@ export default function ContactForm() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitErrorCode, setSubmitErrorCode] = useState<string | null>(null);
   const [contactError, setContactError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; phone?: string }>({});
+  const isRestoredRef = useRef(false);
   const [honeypot, setHoneypot] = useState('');
   const [formData, setFormData] = useState({ ...INITIAL_FORM });
   const formRef = useRef<HTMLFormElement>(null);
@@ -77,8 +80,29 @@ export default function ContactForm() {
     } else if (SERVICES.includes(contextService)) {
       adopted.serviceType = contextService;
     }
-    if (Object.keys(adopted).length > 0) setFormData((current) => ({ ...current, ...adopted }));
+    // Eingaben von vorhin (nur im Arbeitsspeicher, siehe form-memory.ts); frisch Getipptes geht vor.
+    const shared = recallForm<SharedContact>(SHARED_CONTACT);
+    const earlier = {
+      contactPerson: shared.person ?? '',
+      company: shared.company ?? '',
+      email: shared.email ?? '',
+      phone: shared.phone ?? '',
+      message: recallForm<{ message: string }>('message').message ?? '',
+    };
+    setFormData((current) => ({ ...current, ...earlier, ...adopted }));
+    isRestoredRef.current = true;
   }, []);
+
+  useEffect(() => {
+    if (!isRestoredRef.current || isSuccess) return;
+    rememberForm<SharedContact>(SHARED_CONTACT, {
+      person: formData.contactPerson,
+      company: formData.company,
+      email: formData.email,
+      phone: formData.phone,
+    });
+    rememberForm('message', { message: formData.message });
+  }, [formData, isSuccess]);
 
   useEffect(() => {
     if (isSuccess) window.setTimeout(() => successRef.current?.focus(), 0);
@@ -89,10 +113,17 @@ export default function ContactForm() {
     setSubmitError(null);
     setSubmitErrorCode(null);
     setContactError('');
+    setFieldErrors({});
     setFormData({ ...INITIAL_FORM });
     setHoneypot('');
     idempotencyRef.current = '';
     formStartedAtRef.current = Date.now();
+  };
+
+  const contactProblem = contactError || fieldErrors.email || fieldErrors.phone;
+  const focusField = (id: string) => {
+    const field = formRef.current?.elements.namedItem(id);
+    if (field instanceof HTMLElement) field.focus();
   };
 
   const handleSubmit = async (event: FormEvent) => {
@@ -101,11 +132,11 @@ export default function ContactForm() {
     if (!formData.email.trim() && !formData.phone.trim()) {
       setContactError('Bitte geben Sie eine E-Mail-Adresse oder Telefonnummer an.');
       trackEvent('Contact Form Validation Error', { field: 'contact-channel' });
-      const email = formRef.current?.elements.namedItem('cf-email');
-      if (email instanceof HTMLElement) email.focus();
+      focusField('cf-email');
       return;
     }
     setContactError('');
+    setFieldErrors({});
     setSubmitError(null);
     setSubmitErrorCode(null);
     setIsSubmitting(true);
@@ -122,14 +153,17 @@ export default function ContactForm() {
 
     if (result.ok) {
       setConfirmationSent(result.confirmationSent);
+      forgetForm(SHARED_CONTACT);
+      forgetForm('message');
       setIsSuccess(true);
       trackEvent('Contact Form Success', { service: formData.serviceType });
       return;
     }
     if (result.kind === 'validation') {
       // Serverseitige Feldfehler benennen, statt sie als Übertragungsfehler zu tarnen.
-      const channelError = result.fields.email || result.fields.phone;
-      if (channelError) setContactError(channelError);
+      setFieldErrors({ email: result.fields.email, phone: result.fields.phone });
+      const invalid = result.fields.email ? 'cf-email' : result.fields.phone ? 'cf-phone' : result.fields.message ? 'cf-message' : '';
+      if (invalid) focusField(invalid);
       const detail = describeFieldErrors(result.fields);
       setSubmitError(detail ? `${result.message} ${detail}` : result.message);
       trackEvent('Contact Form Validation Error', { field: Object.keys(result.fields)[0] ?? 'unknown' });
@@ -181,10 +215,11 @@ export default function ContactForm() {
           value={formData.email}
           onChange={(email) => {
             if (contactError && email.trim()) setContactError('');
+            if (fieldErrors.email) setFieldErrors((current) => ({ ...current, email: undefined }));
             setFormData((current) => ({ ...current, email }));
           }}
           describedBy="cf-contact-help"
-          invalid={Boolean(contactError)}
+          invalid={Boolean(contactError || fieldErrors.email)}
         />
         <Field
           id="cf-phone"
@@ -195,14 +230,15 @@ export default function ContactForm() {
           value={formData.phone}
           onChange={(phone) => {
             if (contactError && phone.trim()) setContactError('');
+            if (fieldErrors.phone) setFieldErrors((current) => ({ ...current, phone: undefined }));
             setFormData((current) => ({ ...current, phone }));
           }}
           describedBy="cf-contact-help"
-          invalid={Boolean(contactError)}
+          invalid={Boolean(contactError || fieldErrors.phone)}
         />
       </div>
-      <p id="cf-contact-help" role={contactError ? 'alert' : undefined} className={contactError ? 'text-sm text-danger font-semibold' : 'text-sm text-slate'}>
-        {contactError || 'E-Mail oder Telefon genügt (mindestens ein Kontaktweg).'}
+      <p id="cf-contact-help" role={contactProblem ? 'alert' : undefined} className={contactProblem ? 'text-sm text-danger font-semibold' : 'text-sm text-slate'}>
+        {contactProblem || 'E-Mail oder Telefon genügt (mindestens ein Kontaktweg).'}
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -228,9 +264,9 @@ export default function ContactForm() {
         </Link>.
       </p>
 
-      {submitError && <div role="alert" className="flex items-start gap-3 bg-danger-surface border border-danger-line text-danger text-sm font-medium rounded-xl p-4"><Phone size={16} className="shrink-0 mt-0.5" aria-hidden="true" /><span>{submitError} <a href={SITE.phoneHref} className="font-bold underline">{SITE.phone}</a>{submitErrorCode && <span className="block mt-1 text-xs">Fehlercode: {submitErrorCode}</span>}</span></div>}
+      {submitError && <div role="alert" className="flex items-start gap-3 bg-danger-surface border border-danger-line text-danger text-sm font-medium rounded-xl p-4"><Phone size={16} className="shrink-0 mt-0.5" aria-hidden="true" /><span>{submitError} {!submitErrorCode && 'Oder rufen Sie uns an: '}<a href={SITE.phoneHref} className="font-bold underline">{SITE.phone}</a>{submitErrorCode && <span className="block mt-1 text-xs">Fehlercode: {submitErrorCode}</span>}</span></div>}
 
-      <Button type="submit" size="lg" disabled={isSubmitting} className="w-full">
+      <Button type="submit" size="lg" aria-disabled={isSubmitting} className="w-full aria-disabled:opacity-60 aria-disabled:cursor-progress">
         {isSubmitting ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" /> Wird übermittelt…</> : <>Nachricht senden <Send size={17} aria-hidden="true" /></>}
       </Button>
     </form>

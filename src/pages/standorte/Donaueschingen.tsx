@@ -174,7 +174,7 @@ export default function StandortDonaueschingen() {
         eyebrow="Einsatzgebiet · Baar"
         title="Gebäudereinigung in Donaueschingen und Hüfingen"
         lead="Von unserer Zentrale in Villingen-Schwenningen aus übernehmen wir die Reinigung von Büros, Praxen, Gewerbe- und Produktionsflächen in Donaueschingen, Hüfingen, Bräunlingen und den umliegenden Gemeinden der Baar."
-        image={IMG.heroMain}
+        image={IMG.hausmeister}
         imageAlt="AHAD-Fahrzeuge vor der Zentrale in Villingen-Schwenningen"
         crumbs={[{ label: 'Standorte', href: '/standorte' }, { label: 'Donaueschingen' }]}
         cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot?ort=donaueschingen' }}

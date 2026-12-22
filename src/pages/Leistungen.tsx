@@ -9,11 +9,7 @@ import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordio
 import CTABand from '@/components/CTABand';
 import { DETAIL_SERVICES, SERVICES } from '@/data/services';
 import { IMG } from '@/lib/images';
-
-function firstLeadSentence(lead: string): string {
-  const head = lead.split('—')[0].split(':')[0].trim().replace(/[.!?]+$/, '');
-  return `${head}.`;
-}
+import { leadTeaser } from '@/lib/utils';
 
 const faqs: FAQItem[] = [
   {
@@ -70,7 +66,7 @@ export default function Leistungen() {
                 >
                   <SmartImage
                     src={service.image}
-                    alt={service.name}
+                    alt=""
                     sizes="(min-width:640px) 240px, 100vw"
                     className="aspect-[3/2]"
                   />
@@ -80,7 +76,7 @@ export default function Leistungen() {
                       {service.name}
                     </h2>
                     <p className="mt-2 text-slate leading-relaxed max-w-2xl">
-                      {firstLeadSentence(service.heroLead)}
+                      {leadTeaser(service.heroLead)}
                     </p>
                     <p className="mt-2 text-body-sm text-slate">{service.scope.slice(0, 2).join(' · ')}</p>
                   </div>

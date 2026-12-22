@@ -166,7 +166,7 @@ export default function StandortTuttlingen() {
         eyebrow="Einsatzgebiet · Landkreis Tuttlingen"
         title="Gebäudereinigung und Reinraumreinigung in Tuttlingen"
         lead="Für Hersteller und Zulieferer der Medizintechnik, für Büros und für Produktionsbetriebe in Tuttlingen und im Landkreis übernehmen wir die Reinigung nach Ihren Hygiene- und QM-Vorgaben. Koordiniert wird jedes Objekt von unserer Zentrale in Villingen-Schwenningen aus."
-        image={IMG.medizintechnik}
+        image={IMG.brancheMedizin}
         imageAlt="Hygienische Flächendesinfektion mit Einweghandschuhen"
         crumbs={[{ label: 'Standorte', href: '/standorte' }, { label: 'Tuttlingen' }]}
         cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot?ort=tuttlingen' }}

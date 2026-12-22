@@ -19,8 +19,8 @@ import {
   Truck,
   Wind,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { useHistoryStep } from '@/lib/funnel-step';
+import { Link, useLocation } from 'react-router-dom';
+import { useDoubleTapGuard, useHistoryStep } from '@/lib/funnel-step';
 import { buttonClasses } from '@/components/ui/Button';
 import SEO from '@/components/SEO';
 import { cn } from '@/lib/utils';
@@ -35,6 +35,7 @@ import {
   type AttributionContext,
 } from '@/lib/analytics';
 import { describeFieldErrors, submitLead } from '@/lib/submit-lead';
+import { forgetForm, recallForm, rememberForm, SHARED_CONTACT, type SharedContact } from '@/lib/form-memory';
 
 type Step = 1 | 2 | 3 | 4;
 
@@ -217,11 +218,17 @@ export default function AngebotsFunnel() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitErrorCode, setSubmitErrorCode] = useState<string | null>(null);
   const [contactError, setContactError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; phone?: string }>({});
   const [honeypot, setHoneypot] = useState('');
   const [applied, setApplied] = useState<AppliedPreset>(NO_PRESET);
   const [showExtras, setShowExtras] = useState(false);
   const [confirmationSent, setConfirmationSent] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  /** Kontaktweg für die Dankeseite; das Formular selbst ist dann schon geleert. */
+  const [sentContact, setSentContact] = useState('');
+  const { key: locationKey } = useLocation();
+  const successLocationRef = useRef('');
   const cardRef = useRef<HTMLDivElement>(null);
   const successRef = useRef<HTMLHeadingElement>(null);
   const idempotencyRef = useRef('');
@@ -233,6 +240,7 @@ export default function AngebotsFunnel() {
   const reachable: Step = !formData.objectType ? 1 : formData.services.length === 0 ? 2 : !formData.areaSize || !formData.frequency ? 3 : 4;
   const { step: currentStep, next, back, goTo, hasStoredStep } = useHistoryStep(4, isReady ? reachable : 1);
   const step = currentStep as Step;
+  const doubleTapGuard = useDoubleTapGuard(step);
   // Nur für die einmalige Wiederherstellung des Entwurfs beim Laden.
   const restoreStepRef = useRef({ goTo, hasStoredStep });
   restoreStepRef.current = { goTo, hasStoredStep };
@@ -246,6 +254,8 @@ export default function AngebotsFunnel() {
   useEffect(() => {
     const draft = readSafeDraft();
     const attribution = readAttribution() || rememberAttribution(window.location.href);
+    const contact = recallForm<SharedContact>(SHARED_CONTACT);
+    const extra = recallForm<Pick<FormData, 'location' | 'preferredTime'>>('offer');
     // Leistung, Objektart und Region der Seite, von der der Besucher kommt.
     const context = entryContext(window.location.search, attribution);
     const preset = resolvePreset(
@@ -263,7 +273,12 @@ export default function AngebotsFunnel() {
       serviceDetails: { ...EMPTY_DETAILS, ...(draft?.form.serviceDetails || {}) },
       objectType: preset.objectType,
       services: preset.services,
-      location: context.region,
+      companyName: contact.company ?? '',
+      contactPerson: contact.person ?? '',
+      email: contact.email ?? '',
+      phone: contact.phone ?? '',
+      location: extra.location || context.region,
+      preferredTime: extra.preferredTime ?? '',
       attribution,
     });
     setApplied(preset.applied);
@@ -289,8 +304,30 @@ export default function AngebotsFunnel() {
     }
   }, [applied, formData, isReady, isSuccess, step]);
 
+  // Kontaktdaten nur im Arbeitsspeicher, siehe form-memory.ts.
   useEffect(() => {
-    if (!isReady) return;
+    if (!isReady || isSuccess) return;
+    rememberForm<SharedContact>(SHARED_CONTACT, {
+      person: formData.contactPerson,
+      company: formData.companyName,
+      email: formData.email,
+      phone: formData.phone,
+    });
+    rememberForm('offer', { location: formData.location, preferredTime: formData.preferredTime });
+  }, [formData.companyName, formData.contactPerson, formData.email, formData.location, formData.phone, formData.preferredTime, isReady, isSuccess]);
+
+  // Wer nach dem Absenden zurückgeht oder erneut „Besichtigung anfragen“ wählt,
+  // bekommt ein leeres Formular statt derselben Dankeseite.
+  useEffect(() => {
+    if (!isSuccess || locationKey === successLocationRef.current) return;
+    setIsSuccess(false);
+    setConfirmationSent(false);
+    idempotencyRef.current = '';
+    formStartedAtRef.current = Date.now();
+  }, [isSuccess, locationKey]);
+
+  useEffect(() => {
+    if (!isReady || isSuccess) return;
     trackEvent('Offer Funnel Step', { step, label: STEP_LABELS[step - 1] });
     if (isFirstStepRenderRef.current) {
       isFirstStepRenderRef.current = false;
@@ -299,7 +336,7 @@ export default function AngebotsFunnel() {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     const timer = window.setTimeout(() => cardRef.current?.focus({ preventScroll: true }), 40);
     return () => window.clearTimeout(timer);
-  }, [step, isReady]);
+  }, [step, isReady, isSuccess]);
 
   useEffect(() => {
     if (isSuccess) window.setTimeout(() => successRef.current?.focus(), 0);
@@ -324,6 +361,7 @@ export default function AngebotsFunnel() {
         : [...current.anforderungen, label],
     }));
 
+  const contactProblem = contactError || fieldErrors.email || fieldErrors.phone;
   const has = (needle: string) => formData.services.some((service) => service.includes(needle));
 
   const handleSubmit = async (event: FormEvent) => {
@@ -338,6 +376,7 @@ export default function AngebotsFunnel() {
     }
 
     setContactError('');
+    setFieldErrors({});
     setSubmitError(null);
     setSubmitErrorCode(null);
     setIsSubmitting(true);
@@ -359,7 +398,14 @@ export default function AngebotsFunnel() {
         // noop
       }
       setConfirmationSent(result.confirmationSent);
+      setSentContact([formData.phone.trim(), formData.email.trim()].filter(Boolean).join(' oder '));
+      successLocationRef.current = locationKey;
+      forgetForm(SHARED_CONTACT);
+      forgetForm('offer');
       setIsSuccess(true);
+      setFormData({ ...EMPTY_FORM, attribution: formData.attribution });
+      setApplied(NO_PRESET);
+      setShowExtras(false);
       trackEvent('Offer Funnel Success', {
         entryService: formData.attribution.entryService,
         services: formData.services.length,
@@ -369,8 +415,9 @@ export default function AngebotsFunnel() {
     }
     if (result.kind === 'validation') {
       // Serverseitige Feldfehler benennen, statt sie als Übertragungsfehler zu tarnen.
-      const channelError = result.fields.email || result.fields.phone;
-      if (channelError) setContactError(channelError);
+      setFieldErrors({ email: result.fields.email, phone: result.fields.phone });
+      if (result.fields.email) emailRef.current?.focus();
+      else if (result.fields.phone) phoneRef.current?.focus();
       const detail = describeFieldErrors(result.fields);
       setSubmitError(detail ? `${result.message} ${detail}` : result.message);
       trackEvent('Offer Funnel Validation Error', { field: Object.keys(result.fields)[0] ?? 'unknown' });
@@ -411,7 +458,7 @@ export default function AngebotsFunnel() {
             <>
               Wir melden uns persönlich unter{' '}
               <span className="font-semibold text-navy break-words">
-                {[formData.phone.trim(), formData.email.trim()].filter(Boolean).join(' oder ')}
+                {sentContact}
               </span>{' '}
               und stimmen den Termin ab.
             </>,
@@ -484,7 +531,7 @@ export default function AngebotsFunnel() {
       </div>
 
       <p className="sr-only" role="status">Schritt {step} von 4: {STEP_LABELS[step - 1]}</p>
-      <div ref={cardRef} tabIndex={-1} className="bg-white shadow-lifted p-6 sm:p-10 outline-none focus-visible:ring-4 focus-visible:ring-mint/60">
+      <div ref={cardRef} tabIndex={-1} onClickCapture={doubleTapGuard} className="bg-white shadow-lifted p-6 sm:p-10 outline-none focus-visible:ring-4 focus-visible:ring-mint/60">
         <>
           {step === 1 && (
             <section key="step-1" aria-labelledby="offer-step-1">
@@ -500,7 +547,7 @@ export default function AngebotsFunnel() {
                         <span
                           className={cn(
                             'w-5 h-5 rounded-full border grid place-items-center transition-colors',
-                            active ? 'bg-accent border-accent text-white' : 'border-line text-transparent group-hover:border-brand/40',
+                            active ? 'bg-accent border-accent text-white' : 'border-field/60 text-transparent group-hover:border-brand/40',
                           )}
                           aria-hidden="true"
                         >
@@ -656,12 +703,14 @@ export default function AngebotsFunnel() {
                     value={formData.email}
                     onChange={(email) => {
                       if (contactError && email.trim()) setContactError('');
+                      if (fieldErrors.email) setFieldErrors((current) => ({ ...current, email: undefined }));
                       setFormData((current) => ({ ...current, email }));
                     }}
                     describedBy="offer-contact-help"
-                    invalid={Boolean(contactError)}
+                    invalid={Boolean(contactError || fieldErrors.email)}
                   />
                   <TextInput
+                    inputRef={phoneRef}
                     id="offer-phone"
                     label="Telefon"
                     type="tel"
@@ -670,24 +719,25 @@ export default function AngebotsFunnel() {
                     value={formData.phone}
                     onChange={(phone) => {
                       if (contactError && phone.trim()) setContactError('');
+                      if (fieldErrors.phone) setFieldErrors((current) => ({ ...current, phone: undefined }));
                       setFormData((current) => ({ ...current, phone }));
                     }}
                     describedBy="offer-contact-help"
-                    invalid={Boolean(contactError)}
+                    invalid={Boolean(contactError || fieldErrors.phone)}
                   />
                 </div>
-                <p id="offer-contact-help" role={contactError ? 'alert' : undefined} className={cn('text-sm', contactError ? 'text-danger font-semibold' : 'text-slate')}>{contactError || 'E-Mail oder Telefon genügt (mindestens ein Kontaktweg).'}</p>
+                <p id="offer-contact-help" role={contactProblem ? 'alert' : undefined} className={cn('text-sm', contactProblem ? 'text-danger font-semibold' : 'text-slate')}>{contactProblem || 'E-Mail oder Telefon genügt (mindestens ein Kontaktweg).'}</p>
                 <div className="grid md:grid-cols-2 gap-4">
                   <TextInput id="offer-company" label="Unternehmen (optional)" placeholder="z. B. Muster GmbH" autoComplete="organization" value={formData.companyName} onChange={(companyName) => setFormData((current) => ({ ...current, companyName }))} />
-                  <TextInput id="offer-location" label="PLZ / Ort des Objekts (optional)" placeholder="z. B. 78052 Villingen" autoComplete="postal-code" value={formData.location} onChange={(location) => setFormData((current) => ({ ...current, location }))} />
+                  <TextInput id="offer-location" label="PLZ / Ort des Objekts (optional)" placeholder="z. B. 78052 Villingen" value={formData.location} onChange={(location) => setFormData((current) => ({ ...current, location }))} />
                 </div>
                 <TextInput id="offer-preferred" label="Wann passt Ihnen die Besichtigung? (optional)" placeholder="z. B. vormittags" value={formData.preferredTime} onChange={(preferredTime) => setFormData((current) => ({ ...current, preferredTime }))} />
                 <p className="text-sm text-slate leading-relaxed">Hinweise zur Verarbeitung Ihrer Angaben finden Sie in der <Link to="/datenschutz" target="_blank" rel="noopener noreferrer" className="font-bold text-brand underline">Datenschutzerklärung (öffnet neuen Tab)</Link>.</p>
-                {submitError && <div role="alert" className="bg-danger-surface border border-danger-line text-danger rounded-xl p-4">{submitError} <a href={SITE.phoneHref} className="font-bold underline">{SITE.phone}</a>{submitErrorCode && <span className="block mt-1 text-xs">Fehlercode: {submitErrorCode}</span>}</div>}
+                {submitError && <div role="alert" className="bg-danger-surface border border-danger-line text-danger rounded-xl p-4">{submitError} {!submitErrorCode && 'Oder rufen Sie uns an: '}<a href={SITE.phoneHref} className="font-bold underline">{SITE.phone}</a>{submitErrorCode && <span className="block mt-1 text-xs">Fehlercode: {submitErrorCode}</span>}</div>}
                 <TrustPoints className="pt-2" />
                 {/* Am Handy steht der wichtige Knopf oben, am Desktop rechts. */}
                 <div className="flex flex-col sm:flex-row-reverse gap-3 pt-2">
-                  <button type="submit" disabled={isSubmitting} className={cn(primaryButton, 'flex-[2]')}>
+                  <button type="submit" aria-disabled={isSubmitting} className={cn(primaryButton, 'flex-[2]')}>
                     {isSubmitting ? <><Loader2 className="animate-spin" size={18} aria-hidden="true" /> Wird übermittelt…</> : <>Besichtigung anfragen <ArrowRight size={18} aria-hidden="true" /></>}
                   </button>
                   <BackButton onClick={back} />
@@ -716,7 +766,7 @@ export default function AngebotsFunnel() {
 
 const primaryButton =
   'inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-white bg-accent hover:bg-accent-dark ' +
-  'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent transition-colors ' +
+  'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent aria-disabled:opacity-60 aria-disabled:cursor-progress transition-colors ' +
   'focus:outline-none focus-visible:ring-4 focus-visible:ring-accent/40';
 
 function BackButton({ onClick }: { onClick: () => void }) {
@@ -775,7 +825,7 @@ function ChoiceGroup({ legend, options, value, onChange }: { legend: string; opt
                 className={cn(
                   // Am Handy nur bei Auswahl und oben in der Ecke, damit der Text Platz hat.
                   'absolute right-1.5 top-1.5 w-4 h-4 sm:static sm:w-5 sm:h-5 rounded-full border grid place-items-center shrink-0 transition-colors',
-                  active ? 'bg-accent border-accent text-white' : 'max-sm:hidden border-line text-transparent',
+                  active ? 'bg-accent border-accent text-white' : 'max-sm:hidden border-field/60 text-transparent',
                 )}
                 aria-hidden="true"
               >

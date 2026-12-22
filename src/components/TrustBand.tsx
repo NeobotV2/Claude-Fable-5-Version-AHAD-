@@ -22,7 +22,7 @@ export default function TrustBand({ embedded = false }: { embedded?: boolean }) 
       aria-label={embedded ? 'Zertifikate und Absicherung' : undefined}
     >
       {TRUST_BADGES.map((b) => (
-        <li key={b.label} className="py-5 pr-4 lg:px-8 lg:first:pl-0">
+        <li key={b.label} className="py-5 pr-2 sm:pr-4 lg:px-8 lg:first:pl-0">
           <span className={cn('block text-body-sm font-semibold leading-snug', embedded ? 'text-white' : 'text-navy')}>
             {b.label}
           </span>

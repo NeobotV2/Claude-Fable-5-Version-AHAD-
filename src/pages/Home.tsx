@@ -9,7 +9,6 @@ import SmartImage from '@/components/ui/SmartImage';
 import FactRow from '@/components/ui/FactRow';
 import LinkList from '@/components/ui/LinkList';
 import RuleColumns from '@/components/ui/RuleColumns';
-import BeforeAfter from '@/components/ui/BeforeAfter';
 import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
 import ClientLogos from '@/components/ClientLogos';
 import CTABand from '@/components/CTABand';
@@ -295,7 +294,7 @@ export default function Home() {
               <Link
                 key={service.title}
                 to={service.path}
-                className="group relative block overflow-hidden bg-navy aspect-[4/5] sm:aspect-[16/11] md:aspect-[4/5]"
+                className="group relative block overflow-hidden bg-navy aspect-[4/5] sm:aspect-[16/11] md:aspect-[1/2] lg:aspect-[4/5]"
               >
                 <SmartImage
                   src={service.image}
@@ -311,8 +310,8 @@ export default function Home() {
                   className="absolute inset-0 bg-linear-to-t from-navy from-25% via-navy/60 via-50% to-navy/0"
                   aria-hidden="true"
                 />
-                <div className="absolute inset-x-0 bottom-0 p-6 lg:p-7 text-white">
-                  <h3 className="text-xl lg:text-2xl font-bold leading-snug">{service.title}</h3>
+                <div className="absolute inset-x-0 bottom-0 p-6 md:p-4 lg:p-7 text-white">
+                  <h3 className="text-xl md:text-lg lg:text-2xl font-bold leading-snug">{service.title}</h3>
                   <p className="mt-2 text-ondark leading-relaxed">{service.outcome}</p>
                   <p className="mt-3 text-body-sm text-mint">{service.benefits.join(' · ')}</p>
                   <span className="mt-5 inline-flex items-center gap-2 text-body-sm font-semibold">
@@ -338,32 +337,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── VORHER / NACHHER ─────────────────────────────────────────── */}
-      <section className="section-y bg-navy text-white">
-        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10 items-center">
-          <div className="lg:col-span-5">
-            <SectionHeading
-              eyebrow="Vorher / Nachher"
-              dark
-              title="Eine Fläche nach unserer Bauendreinigung."
-              lead="Ziehen Sie den Regler: links die Fläche nach dem Ausbau, rechts nach der Reinigung, übergabefertig und dokumentiert."
-            />
-            <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-4">
-              <ButtonLink to="/angebot" variant="white" arrow className="w-full sm:w-auto sm:whitespace-nowrap">
-                Kostenlose Besichtigung anfragen
-              </ButtonLink>
-              <Link to="/referenzen" className="text-link-light">
-                Referenzen ansehen
-                <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-          <div className="lg:col-span-7">
-            <BeforeAfter beforeSrc={IMG.vorher} afterSrc={IMG.nachher} beforeLabel="Vorher" afterLabel="Nachher" />
-            <p className="mt-3 text-caption text-ondark/80">Aufnahmen aus einem von uns betreuten Objekt.</p>
-          </div>
-        </div>
-      </section>
+      {/* ── AHAD-VERSPRECHEN: die stärksten Argumente direkt nach den Leistungen ── */}
+      <Guarantee dark />
 
       {/* ── BRANCHEN ─────────────────────────────────────────────────────
           Als Verzeichnis: links die Aussage, rechts die Liste mit Foto. */}
@@ -407,9 +382,6 @@ export default function Home() {
 
       {/* ── KUNDENSTIMMEN: namentliches Testimonial und Google-Reviews in einem Abschnitt ── */}
       <Reviews limit={2} withTestimonial />
-
-      {/* ── AHAD-VERSPRECHEN (Zusagen + Eckwerte + Objektleitung) ─────── */}
-      <Guarantee />
 
       {/* ── EINSATZGEBIET (Ortsbezug + Links auf die Standortseiten) ──── */}
       <section className="section-y bg-paper border-t border-line" aria-label="Einsatzgebiet">

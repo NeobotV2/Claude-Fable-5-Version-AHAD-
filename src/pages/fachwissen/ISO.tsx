@@ -71,8 +71,8 @@ export default function FachwissenISO() {
         eyebrow="Fachwissen · Qualität & Compliance"
         title="ISO 9001 und ISO 14001: Was Zertifikate belegen"
         lead="Ein Zertifikat bewertet ein Managementsystem im angegebenen Geltungsbereich. Für die Auswahl eines Reinigungsdienstleisters müssen Auftraggeber zusätzlich prüfen, wie die Anforderungen im konkreten Objekt umgesetzt und nachgewiesen werden."
-        image={IMG.medizintechnik}
-        imageAlt="Dokumentierte Qualitätskontrolle in einem sensiblen Reinigungsbereich"
+        image={IMG.treppenhaus}
+        imageAlt="Reinigung eines Treppengeländers"
         crumbs={[{ label: 'Fachwissen', href: '/fachwissen' }, { label: 'ISO-Zertifikate prüfen' }]}
       />
 

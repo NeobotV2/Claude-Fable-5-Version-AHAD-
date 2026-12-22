@@ -391,8 +391,9 @@ textarea::placeholder {
     padding: 0.5rem 1.75rem;
     animation: marquee 45s linear infinite;
   }
-  .marquee:hover .marquee-row,
-  .marquee:focus-within .marquee-row,
+  /* Nur das Band selbst: Läge der Knopf mit im Auslöser, bliebe es nach
+     „weiterlaufen lassen“ stehen, bis man woanders klickt. */
+  .marquee-track:hover .marquee-row,
   .marquee[data-paused='true'] .marquee-row {
     animation-play-state: paused;
   }

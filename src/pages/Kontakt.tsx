@@ -104,7 +104,7 @@ export default function Kontakt() {
               ))}
             </dl>
 
-            <div className="mt-10 bg-navy text-white p-6 sm:p-8">
+            <div className="mt-10 bg-navy text-white p-6 sm:p-8 lg:p-6 xl:p-8">
               <p className="eyebrow text-mint mb-2">Online-Anfrage</p>
               <h3 className="text-xl font-bold mb-2.5">Digitale Objektaufnahme</h3>
               <p className="text-ondark mb-6 leading-relaxed">

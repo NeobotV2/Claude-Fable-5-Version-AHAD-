@@ -336,7 +336,7 @@ export const EDITORIAL_ARTICLES = {
     audiences: ['Facility Management', 'Geschäftsführung'],
     decisionQuestion: 'Welche Prüf- und Nachweisschritte sind für die konkrete Küchenabluftanlage relevant?',
     related: ['iso-9001-iso-14001-gebaeudereinigung-unternehmen', 'industrie-produktionsreinigung-ohne-prozessstoerung'],
-    image: '/images/ahad/kuechenabluft.webp',
+    image: '/images/ahad/kueche.webp',
     datePublished: '2026-06-24',
     dateModified: '2026-07-13',
     sources: [
@@ -370,7 +370,7 @@ export const EDITORIAL_ARTICLES = {
     audiences: ['Einkauf', 'Geschäftsführung', 'Facility Management'],
     decisionQuestion: 'Was belegt ein Zertifikat, und welche Nachweise sollten Auftraggeber zusätzlich prüfen?',
     related: ['checkliste-reinigungsangebot', 'kuechenabluftreinigung-vdi-2052-pflicht-ablauf-nachweis'],
-    image: '/images/ahad/medizin-detail.webp',
+    image: '/images/ahad/treppenhaus.webp',
     datePublished: '2026-06-12',
     dateModified: '2026-07-13',
     sources: [
