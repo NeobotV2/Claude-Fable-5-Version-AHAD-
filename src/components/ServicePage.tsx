@@ -8,6 +8,7 @@ import SmartImage from '@/components/ui/SmartImage';
 import LinkList from '@/components/ui/LinkList';
 import RuleColumns from '@/components/ui/RuleColumns';
 import Accordion, { faqSchemaFrom } from '@/components/ui/Accordion';
+import CustomerProof from '@/components/CustomerProof';
 import CTABand from '@/components/CTABand';
 import { SERVICES, type ServiceData } from '@/data/services';
 import {
@@ -186,8 +187,10 @@ export default function ServicePage({ service }: { service: ServiceData }) {
         </div>
       </section>
 
+      <CustomerProof />
+
       {/* FAQ */}
-      <section className="section-y bg-white">
+      <section className="section-y bg-white border-t border-line">
         <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10">
           <div className="lg:col-span-4">
             <SectionHeading eyebrow="Häufige Fragen" title={`Fragen und Antworten: ${service.name}`} narrowColumn />

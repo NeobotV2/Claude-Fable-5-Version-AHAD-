@@ -6,6 +6,7 @@ import ButtonLink from '@/components/ui/Button';
 import LinkList from '@/components/ui/LinkList';
 import RuleColumns from '@/components/ui/RuleColumns';
 import Accordion, { faqSchemaFrom } from '@/components/ui/Accordion';
+import CustomerProof from '@/components/CustomerProof';
 import CTABand from '@/components/CTABand';
 import { BRANCHEN, type BrancheData } from '@/data/branchen';
 import { SITE, ORG_REF, AREA_SERVED } from '@/lib/site';
@@ -99,6 +100,8 @@ export default function IndustryPage({ branche }: { branche: BrancheData }) {
           />
         </div>
       </section>
+
+      <CustomerProof />
 
       {/* FAQ */}
       <section className="section-y bg-paper border-t border-line">

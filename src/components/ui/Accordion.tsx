@@ -43,7 +43,7 @@ export function AccordionItem({ item, defaultOpen = false }: { item: FAQItem; de
         aria-hidden={!open}
       >
         <div className="overflow-hidden">
-          <p className="pb-6 pr-10 text-slate leading-relaxed max-w-3xl">{item.answer}</p>
+          <p className="pb-6 pr-10 text-slate leading-relaxed max-w-[42rem]">{item.answer}</p>
         </div>
       </div>
     </div>

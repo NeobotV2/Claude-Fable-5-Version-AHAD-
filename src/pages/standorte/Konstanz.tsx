@@ -1,6 +1,7 @@
 import { Star } from 'lucide-react';
 import SEO from '@/components/SEO';
 import PageHero from '@/components/PageHero';
+import CustomerProof from '@/components/CustomerProof';
 import CTABand from '@/components/CTABand';
 import RuleColumns from '@/components/ui/RuleColumns';
 import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
@@ -301,6 +302,8 @@ export default function StandortKonstanz() {
           </div>
         </div>
       </section>
+
+      <CustomerProof />
 
       <CTABand
         ctaTo="/angebot?ort=konstanz"

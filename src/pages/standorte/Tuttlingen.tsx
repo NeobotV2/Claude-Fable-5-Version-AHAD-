@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import SEO from '@/components/SEO';
 import PageHero from '@/components/PageHero';
+import CustomerProof from '@/components/CustomerProof';
 import CTABand from '@/components/CTABand';
 import RuleColumns from '@/components/ui/RuleColumns';
 import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
@@ -326,6 +327,8 @@ export default function StandortTuttlingen() {
           </div>
         </div>
       </section>
+
+      <CustomerProof />
 
       <CTABand
         ctaTo="/angebot?ort=tuttlingen"

@@ -11,7 +11,7 @@ const files = (dir: string): string[] =>
 
 // Entscheidung der Geschäftsführung: keine Reaktions- oder Terminfristen auf der Website.
 const PROMISE =
-  /\b(24|48|72)\s?(h\b|Std|Stunden)|\bnoch heute\b|\bam selben Tag\b|\b(binnen|innerhalb von) (\d+|einem|einer|zwei|drei|wenigen) (h\b|Stunden?|Tag|Werktag)/i;
+  /\b(24|48|72)\s?(h\b|Std|Stunden)|\bnoch heute\b|\bam selben Tag\b|\b(binnen|innerhalb von) (\d+|einem|einer|eines|zwei|drei|wenige[nr]?|kürzester) (h\b|Stunden?|Minuten|Tag|Werktag|Woche|Zeit)|\brund um die Uhr\b|24\/7/i;
 
 test('no page promises a response or appointment time', () => {
   // Fachartikel dürfen Fristen erklären (z. B. aus Gesetzen); Kundenstimmen bleiben im Wortlaut.

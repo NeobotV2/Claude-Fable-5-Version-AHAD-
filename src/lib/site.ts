@@ -212,7 +212,7 @@ export const LOCATION_PUBLICATIONS = {
 const PROMISE_CANDIDATES = [
   // Bewusst ohne Fristen (Entscheidung der Geschäftsführung): keine Stunden- oder Tagesangaben.
   { value: '0 €', label: 'für die Objektbesichtigung' },
-  { value: '100%', label: 'dokumentierte Qualität' },
+  { value: '100 %', label: 'dokumentierte Qualität' },
 ] as const;
 
 export const PROMISES = canPublishVerification(CLAIM_VERIFICATIONS.serviceLevels)
@@ -376,6 +376,8 @@ export const OBJEKTLEITUNG = {
  */
 export interface FeaturedTestimonialData {
   quote: string;
+  /** Zusammenhängender Anfang des Zitats (ganze Sätze, unverändert) für Unterseiten. */
+  excerpt: string;
   person: string;
   personRole: string;
   company: string;
@@ -394,6 +396,8 @@ export interface FeaturedTestimonialData {
 export const FEATURED_TESTIMONIAL: FeaturedTestimonialData | null = {
   quote:
     'Die Firma AHAD Cleaning Company GmbH ist ein sehr zuverlässiger und flexibler Partner, der auch auf kurzfristigen Reinigungsbedarf schnell reagiert. Die gute Erreichbarkeit und die engagierte Kundenbetreuung machen die Zusammenarbeit besonders angenehm. Neben der Grundreinigung unserer Hallen vor und nach den Veranstaltungen übernimmt das Team während der Veranstaltungen die Toilettenbetreuung und den Reinigungsdienst. Darüber hinaus werden die Unterhaltsreinigung unserer Büroräume sowie Glas- und Sonderreinigungen ganzjährig bei uns durchgeführt.',
+  excerpt:
+    'Die Firma AHAD Cleaning Company GmbH ist ein sehr zuverlässiger und flexibler Partner, der auch auf kurzfristigen Reinigungsbedarf schnell reagiert. Die gute Erreichbarkeit und die engagierte Kundenbetreuung machen die Zusammenarbeit besonders angenehm.',
   person: 'Diana Graupner',
   personRole: 'Leitung Veranstaltungskoordination',
   company: 'SMA Südwest Messe- und Ausstellungs-GmbH',

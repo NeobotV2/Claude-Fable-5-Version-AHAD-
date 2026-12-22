@@ -203,8 +203,8 @@ export const SERVICES: ServiceData[] = [
       'Fensterreinigung und Glasreinigung für Büros und Gewerbe in Villingen-Schwenningen und Region: Fenster, Rahmen, Glasfronten und Fassaden, mit Osmose-Technik.',
     keywords: 'Glasreinigung Unternehmen, Fassadenreinigung Gewerbe, Fensterreinigung Büro, Osmose Reinigung',
     icon: <Building2 className="w-6 h-6" />,
-    image: IMG.glasfassade,
-    detailImage: IMG.glasDetail,
+    image: IMG.glasDetail,
+    detailImage: IMG.glasfassade,
     highlights: [
       {
         icon: <Sparkles className="w-7 h-7 text-brand" />,
@@ -301,7 +301,7 @@ export const SERVICES: ServiceData[] = [
       {
         question: 'Wie kurzfristig können Sie auf der Baustelle starten?',
         answer:
-          'In dringenden Fällen innerhalb weniger Tage. Durch unsere Teamstruktur können wir Kapazitäten kurzfristig bündeln. Sprechen Sie uns auch bei engen Abnahmeterminen an.',
+          'Durch unsere Teamstruktur können wir Kapazitäten kurzfristig bündeln. Sprechen Sie uns auch bei engen Abnahmeterminen an.',
       },
       {
         question: 'Was umfasst eine Baufeinreinigung?',
@@ -461,8 +461,8 @@ export const SERVICES: ServiceData[] = [
       'Winterdienst für Gewerbe in Villingen-Schwenningen, Bad Dürrheim, Donaueschingen und Umgebung: Räumen und Streuen ab 4 Uhr, jeder Einsatz protokolliert.',
     keywords: 'Winterdienst Gewerbe, Hausmeisterservice, Verkehrssicherungspflicht, Räumdienst, Objektbetreuung',
     icon: <Snowflake className="w-6 h-6" />,
-    image: IMG.winterdienst,
-    detailImage: IMG.hausmeister,
+    image: IMG.hausmeister,
+    detailImage: IMG.winterdienst,
     highlights: [
       {
         icon: <Shield className="w-7 h-7 text-brand" />,

@@ -75,10 +75,11 @@ export const IMG = {
   industrie: local('industrie.webp'),                   // Aufsitz-Scheuersaugmaschine
   industrieDetail: local('industrie-detail.webp'),      // Hände am Maschinensteuer
   kuechenabluft: local('kuechenabluft.webp'),           // Lamellen-/Filterreinigung (echt)
+  // glas.webp und bau.webp zeigen dieselbe Aufnahme in zwei Ausschnitten: nie nebeneinander verwenden.
   glasfassade: local('glas.webp'),                      // Glasfassade Atrium
   glasDetail: local('glas-detail.webp'),                // Glasreinigung innen
   baureinigung: local('bau.webp'),                      // Glasreinigung Neubau/Atrium
-  bauDetail: local('bau.webp'),
+  bauDetail: local('glas-detail.webp'),
   medizintechnik: local('medizintechnik.webp'),        // Hygienische Flächendesinfektion, Einweghandschuhe (echt)
   medizinDetail: local('medizin-detail.webp'),          // AHAD-Flächendesinfektion, Nitrilhandschuh (echt)
   sonderreinigung: local('sonder.webp'),                // Sanitär-Grundreinigung
