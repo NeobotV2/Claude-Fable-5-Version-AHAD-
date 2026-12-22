@@ -1,51 +1,51 @@
 {
   "/": {
-    "lastmod": "2026-12-14",
-    "hash": "9eddb0cadd8f6d1d"
+    "lastmod": "2026-12-22",
+    "hash": "1af41a1e3176ed7c"
   },
   "/leistungen": {
     "lastmod": "2026-12-14",
     "hash": "179baecba00d0726"
   },
   "/leistungen/unterhaltsreinigung": {
-    "lastmod": "2026-12-14",
-    "hash": "5abbe507f6043961"
+    "lastmod": "2026-12-22",
+    "hash": "2a52d0c73ca2b0e9"
   },
   "/leistungen/industrie-produktionsreinigung": {
-    "lastmod": "2026-12-14",
-    "hash": "3cb33a5e925039d2"
+    "lastmod": "2026-12-22",
+    "hash": "24133946cf1f62fe"
   },
   "/leistungen/maschinenreinigung": {
-    "lastmod": "2026-12-14",
-    "hash": "96ce66007d3af423"
+    "lastmod": "2026-12-22",
+    "hash": "ca1f5394d0709790"
   },
   "/leistungen/glas-fassadenreinigung": {
-    "lastmod": "2026-12-14",
-    "hash": "39326247ffb729c9"
+    "lastmod": "2026-12-22",
+    "hash": "59c44dfffba88a0b"
   },
   "/leistungen/baureinigung": {
-    "lastmod": "2026-12-14",
-    "hash": "b0395fbd5d794526"
+    "lastmod": "2026-12-22",
+    "hash": "9d5c1ccd31c7129d"
   },
   "/leistungen/medizintechnik-reinigung": {
-    "lastmod": "2026-12-14",
-    "hash": "20fbf04ebaaf1a65"
+    "lastmod": "2026-12-22",
+    "hash": "8e3d7c270432903a"
   },
   "/leistungen/sonderreinigung-stillstandsservice": {
-    "lastmod": "2026-12-14",
-    "hash": "dd86c02944908947"
+    "lastmod": "2026-12-22",
+    "hash": "99fb1175d7e6272e"
   },
   "/leistungen/teppichreinigung": {
-    "lastmod": "2026-12-14",
-    "hash": "0a3e14798dd403a0"
+    "lastmod": "2026-12-22",
+    "hash": "6173a50d264e7b06"
   },
   "/leistungen/winterdienst-hausmeisterservice": {
-    "lastmod": "2026-12-14",
-    "hash": "022bf27169386cc7"
+    "lastmod": "2026-12-22",
+    "hash": "35023746c6ea0ffa"
   },
   "/leistungen/kuechenabluftreinigung-vdi-2052": {
-    "lastmod": "2026-12-14",
-    "hash": "3955c28f88d0e112"
+    "lastmod": "2026-12-22",
+    "hash": "e02e575a8a426248"
   },
   "/branchen": {
     "lastmod": "2026-12-14",
@@ -92,8 +92,8 @@
     "hash": "87ce780be7856f5a"
   },
   "/standorte/stuttgart": {
-    "lastmod": "2026-12-14",
-    "hash": "55820f13731cef48"
+    "lastmod": "2026-12-22",
+    "hash": "2e4bab348644147f"
   },
   "/standorte/konstanz": {
     "lastmod": "2026-11-30",
@@ -164,7 +164,7 @@
     "hash": "553431505f9e46bb"
   },
   "/kontakt": {
-    "lastmod": "2026-12-14",
-    "hash": "d3c95281ba782d44"
+    "lastmod": "2026-12-22",
+    "hash": "15a8524727bcd32c"
   }
 }

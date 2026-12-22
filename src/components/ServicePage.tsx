@@ -100,7 +100,7 @@ export default function ServicePage({ service }: { service: ServiceData }) {
         <section className="bg-accent text-white">
           <div className="container-page py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p className="font-semibold text-body-sm">
-              Kurzfristige oder dringende Einsätze: Rufen Sie direkt an, wir disponieren noch heute.
+              Kurzfristiger oder dringender Einsatz? Rufen Sie uns direkt an.
             </p>
             <a
               href={SITE.phoneHref}

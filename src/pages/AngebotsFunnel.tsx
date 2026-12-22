@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode, type Ref } from 'react';
 import {
   ArrowRight,
   Building,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -24,7 +25,8 @@ import { buttonClasses } from '@/components/ui/Button';
 import SEO from '@/components/SEO';
 import { cn } from '@/lib/utils';
 import HeadlineText from '@/components/ui/HeadlineText';
-import { SITE, WHATSAPP_HREF } from '@/lib/site';
+import { GOOGLE_RATING, SITE, WHATSAPP_HREF } from '@/lib/site';
+import { entryContext, NO_PRESET, resolvePreset, type AppliedPreset } from '@/lib/offer-context';
 import {
   readAttribution,
   rememberAttribution,
@@ -122,11 +124,6 @@ const SERVICES = [
   { id: 'sonstiges', title: 'Sonstige Leistung', subtitle: 'Anforderung gemeinsam klären', icon: MessageCircle },
 ];
 
-const SERVICE_BY_SLUG: Record<string, string> = {
-  ...Object.fromEntries(SERVICES.map((service) => [service.id, service.title])),
-  maschinenreinigung: 'Industrie- & Produktionsreinigung',
-  teppichreinigung: 'Sonderreinigung & Stillstandsservice',
-};
 const AREA_SIZES = ['Unter 500 m²', '500–2.000 m²', 'Über 2.000 m²', 'Noch unbekannt'];
 const FREQUENCIES = ['Täglich', 'Mehrmals wöchentlich', 'Wöchentlich', 'Einmalig / nach Bedarf', 'Noch offen'];
 const REQUIREMENTS = [
@@ -154,7 +151,7 @@ const selectableCard = (active: boolean) =>
       : 'border-line bg-white hover:border-brand/50 hover:bg-paper',
   );
 
-function readSafeDraft(): { form: Partial<FormData>; step: Step } | null {
+function readSafeDraft(): { form: Partial<FormData>; step: Step; applied: AppliedPreset } | null {
   try {
     const raw = sessionStorage.getItem(DRAFT_KEY);
     if (!raw) return null;
@@ -186,7 +183,16 @@ function readSafeDraft(): { form: Partial<FormData>; step: Step } | null {
         desiredStart: text(rawDetails.desiredStart),
       },
     };
-    return { form, step: Math.min(3, Math.max(1, Number(parsed.step) || 1)) as Step };
+    const rawApplied = parsed.applied && typeof parsed.applied === 'object' ? parsed.applied as Record<string, unknown> : {};
+    return {
+      form,
+      step: Math.min(3, Math.max(1, Number(parsed.step) || 1)) as Step,
+      applied: {
+        service: text(rawApplied.service),
+        objectType: text(rawApplied.objectType),
+        servicesConfirmed: rawApplied.servicesConfirmed === true,
+      },
+    };
   } catch {
     return null;
   }
@@ -212,6 +218,10 @@ export default function AngebotsFunnel() {
   const [submitErrorCode, setSubmitErrorCode] = useState<string | null>(null);
   const [contactError, setContactError] = useState('');
   const [honeypot, setHoneypot] = useState('');
+  const [applied, setApplied] = useState<AppliedPreset>(NO_PRESET);
+  const [showExtras, setShowExtras] = useState(false);
+  const [confirmationSent, setConfirmationSent] = useState(false);
+  const emailRef = useRef<HTMLInputElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const successRef = useRef<HTMLHeadingElement>(null);
   const idempotencyRef = useRef('');
@@ -236,17 +246,30 @@ export default function AngebotsFunnel() {
   useEffect(() => {
     const draft = readSafeDraft();
     const attribution = readAttribution() || rememberAttribution(window.location.href);
-    const directService = new URLSearchParams(window.location.search).get('service') || attribution.entryService;
-    const selectedService = SERVICE_BY_SLUG[directService] || '';
+    // Leistung, Objektart und Region der Seite, von der der Besucher kommt.
+    const context = entryContext(window.location.search, attribution);
+    const preset = resolvePreset(
+      draft && {
+        objectType: draft.form.objectType ?? '',
+        services: draft.form.services ?? [],
+        step: draft.step,
+        applied: draft.applied,
+      },
+      context,
+    );
     setFormData({
       ...EMPTY_FORM,
       ...(draft?.form || {}),
       serviceDetails: { ...EMPTY_DETAILS, ...(draft?.form.serviceDetails || {}) },
-      services: draft?.form.services?.length ? draft.form.services : selectedService ? [selectedService] : [],
+      objectType: preset.objectType,
+      services: preset.services,
+      location: context.region,
       attribution,
     });
-    if (draft?.step && draft.step > 1 && !restoreStepRef.current.hasStoredStep) {
-      restoreStepRef.current.goTo(draft.step, { replace: true });
+    setApplied(preset.applied);
+    setShowExtras(Boolean(draft?.form.anforderungen?.length));
+    if (preset.step > 1 && !restoreStepRef.current.hasStoredStep) {
+      restoreStepRef.current.goTo(preset.step, { replace: true });
     }
     setIsReady(true);
     trackEvent('Offer Funnel Start', {
@@ -260,11 +283,11 @@ export default function AngebotsFunnel() {
   useEffect(() => {
     if (!isReady || isSuccess) return;
     try {
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ form: safeDraft(formData), step: Math.min(step, 3), savedAt: Date.now() }));
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ form: safeDraft(formData), step: Math.min(step, 3), applied, savedAt: Date.now() }));
     } catch {
       // Drafting is optional.
     }
-  }, [formData, isReady, isSuccess, step]);
+  }, [applied, formData, isReady, isSuccess, step]);
 
   useEffect(() => {
     if (!isReady) return;
@@ -309,6 +332,8 @@ export default function AngebotsFunnel() {
     if (!formData.email.trim() && !formData.phone.trim()) {
       setContactError('Bitte geben Sie eine E-Mail-Adresse oder Telefonnummer an.');
       trackEvent('Offer Funnel Validation Error', { field: 'contact-channel' });
+      // Zum Feld springen: Am Handy liegt es oft über dem sichtbaren Ausschnitt.
+      emailRef.current?.focus();
       return;
     }
 
@@ -333,6 +358,7 @@ export default function AngebotsFunnel() {
       } catch {
         // noop
       }
+      setConfirmationSent(result.confirmationSent);
       setIsSuccess(true);
       trackEvent('Offer Funnel Success', {
         entryService: formData.attribution.entryService,
@@ -363,7 +389,7 @@ export default function AngebotsFunnel() {
         noindex
       />
       <div className="absolute inset-0" aria-hidden />
-      <div className="relative z-10 max-w-3xl mx-auto px-4 pt-28 pb-16 lg:pt-36 lg:pb-24">{content}</div>
+      <div className="relative z-10 max-w-3xl mx-auto px-4 pt-24 pb-16 sm:pt-28 lg:pt-36 lg:pb-24">{content}</div>
     </div>
   );
 
@@ -376,14 +402,34 @@ export default function AngebotsFunnel() {
         <h1 ref={successRef} tabIndex={-1} className="font-headline text-3xl font-bold text-navy mb-4 outline-none">
           Anfrage übermittelt
         </h1>
-        <p className="text-lg text-slate mb-7 max-w-lg mx-auto">
-          Vielen Dank. Wir prüfen Ihre Angaben und melden uns persönlich, um einen Termin für die Besichtigung abzustimmen.
+        <p className="text-lg text-slate max-w-lg mx-auto">
+          Vielen Dank. {confirmationSent && 'Wir haben Ihnen eine Bestätigung per E-Mail geschickt. '}So geht es weiter:
         </p>
+        <ol className="mt-7 mb-8 max-w-lg mx-auto text-left border-t border-line">
+          {[
+            'Wir prüfen Ihre Angaben.',
+            <>
+              Wir melden uns persönlich unter{' '}
+              <span className="font-semibold text-navy break-words">
+                {[formData.phone.trim(), formData.email.trim()].filter(Boolean).join(' oder ')}
+              </span>{' '}
+              und stimmen den Termin ab.
+            </>,
+            'Wir besichtigen Ihr Objekt, kostenlos und unverbindlich.',
+            'Danach erstellen wir Ihr Angebot.',
+          ].map((content, index) => (
+            <li key={index} className="flex gap-4 py-3.5 border-b border-line text-slate leading-relaxed">
+              <span className="font-accent font-semibold text-accent" aria-hidden="true">{index + 1}</span>
+              <span className="min-w-0">{content}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="text-body-sm text-slate mb-3">Möchten Sie etwas ergänzen oder stimmt eine Angabe nicht?</p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center mb-8">
-          <a href={SITE.phoneHref} className={buttonClasses('primary', 'lg')}>
-            <Phone size={17} aria-hidden="true" /> Direkt anrufen
+          <a href={SITE.phoneHref} className={buttonClasses('outline', 'lg')}>
+            <Phone size={17} aria-hidden="true" /> {SITE.phone}
           </a>
-          <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 bg-whatsapp text-white px-6 py-3.5 rounded-xl font-bold transition-[filter] hover:brightness-95">
+          <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" className={buttonClasses('outline', 'lg')}>
             <MessageCircle size={17} aria-hidden="true" /> Per WhatsApp schreiben
           </a>
         </div>
@@ -394,7 +440,7 @@ export default function AngebotsFunnel() {
 
   return shell(
     <>
-      <header className="text-center mb-8">
+      <header className="text-center mb-6 sm:mb-8">
         <span className="eyebrow text-mint justify-center mb-4"><Clock size={13} aria-hidden="true" /> Vier Schritte</span>
         <h1 className="display-md text-white">
           <HeadlineText text="Kostenlose Vor-Ort-Besichtigung" />
@@ -402,7 +448,7 @@ export default function AngebotsFunnel() {
         <p className="mt-3 text-ondark/85">Das Angebot erstellen wir nach der Besichtigung vor Ort.</p>
       </header>
 
-      <div className="mb-8">
+      <div className="mb-6 sm:mb-8">
         {/* Die progressbar-Rolle liegt nur auf dem Balken – auf dem Wrapper würde sie
             die Schrittliste (inkl. aria-current) aus dem Accessibility-Tree entfernen. */}
         <ol className="flex justify-between items-end gap-2 mb-3">
@@ -467,6 +513,11 @@ export default function AngebotsFunnel() {
                   );
                 })}
               </div>
+              {formData.objectType && (
+                <button type="button" onClick={next} className={cn(primaryButton, 'w-full mt-7')}>
+                  Weiter <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              )}
             </section>
           )}
 
@@ -474,6 +525,14 @@ export default function AngebotsFunnel() {
             <section key="step-2" aria-labelledby="offer-step-2">
               <h2 id="offer-step-2" className="font-headline text-2xl md:text-3xl font-bold text-navy mb-2">Welche Leistungen benötigen Sie?</h2>
               <p className="text-slate mb-6">Sie können mehrere Leistungen wählen.</p>
+              {applied.objectType && applied.objectType === formData.objectType && (
+                <p className="mb-6 -mt-2 text-body-sm text-slate">
+                  Objekt: <span className="font-semibold text-navy">{formData.objectType}</span>{' '}
+                  <button type="button" onClick={() => goTo(1)} className="inline-block px-1 py-2.5 -my-2.5 font-semibold text-accent underline underline-offset-4 hover:text-accent-dark">
+                    Ändern
+                  </button>
+                </p>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {SERVICES.map((service) => {
                   const active = formData.services.includes(service.title);
@@ -501,7 +560,10 @@ export default function AngebotsFunnel() {
               </div>
               <Navigation
                 back={back}
-                next={next}
+                next={() => {
+                  setApplied((current) => ({ ...current, servicesConfirmed: true }));
+                  next();
+                }}
                 nextDisabled={formData.services.length === 0}
                 hint={formData.services.length === 0 ? 'Bitte wählen Sie mindestens eine Leistung aus.' : undefined}
               />
@@ -519,17 +581,34 @@ export default function AngebotsFunnel() {
               {has('Baureinigung') && <TextField id="offer-construction" label="Bauphase und geplanter Übergabetermin" value={formData.serviceDetails.constructionPhase} onChange={(value) => updateDetails('constructionPhase', value)} placeholder="z. B. Baufeinreinigung vor Abnahme …" />}
               {has('Winterdienst') && <TextField id="offer-winter" label="Flächentyp und Bereitschaftszeitraum" value={formData.serviceDetails.winterAreaType} onChange={(value) => updateDetails('winterAreaType', value)} placeholder="z. B. Parkplatz und Gehwege, November bis März …" />}
               {(has('Medizintechnik') || has('Küchenabluft')) && <TextField id="offer-special" label="Hygiene-, Dokumentations- oder Anlagenanforderungen" value={formData.serviceDetails.specialRequirements} onChange={(value) => updateDetails('specialRequirements', value)} placeholder="z. B. Hygieneplan, SOP, Kanalumfang …" />}
-              <TextField id="offer-start" label="Gewünschter Start" value={formData.serviceDetails.desiredStart} onChange={(value) => updateDetails('desiredStart', value)} placeholder="z. B. ab Oktober oder kurzfristig …" />
+              <TextField id="offer-start" label="Gewünschter Start" value={formData.serviceDetails.desiredStart} onChange={(value) => updateDetails('desiredStart', value)} placeholder="z. B. zum Monatsanfang" />
 
-              <fieldset>
-                <legend className="text-body-sm font-bold text-navy mb-3">Was ist Ihnen besonders wichtig? <span className="text-slate font-normal">(optional)</span></legend>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {REQUIREMENTS.map((requirement) => {
-                    const active = formData.anforderungen.includes(requirement);
-                    return <button key={requirement} type="button" aria-pressed={active} onClick={() => toggleRequirement(requirement)} className={cn('flex items-center gap-2 p-3 text-sm font-semibold', selectableCard(active))}><span className={cn('w-4 h-4 border rounded grid place-items-center', active ? 'bg-accent border-accent' : 'border-field')}>{active && <Check size={12} className="text-white" aria-hidden="true" />}</span>{requirement}</button>;
-                  })}
+              <div className="border-y border-line">
+                <h3>
+                  <button
+                    type="button"
+                    aria-expanded={showExtras}
+                    aria-controls="offer-extras"
+                    onClick={() => setShowExtras((open) => !open)}
+                    className="w-full flex items-center justify-between gap-4 py-4 text-left text-body-sm font-bold text-navy hover:text-accent transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  >
+                    <span>
+                      Besondere Wünsche <span className="text-slate font-normal">
+                        ({formData.anforderungen.length > 0 ? `${formData.anforderungen.length} gewählt` : 'optional'})
+                      </span>
+                    </span>
+                    <ChevronDown size={18} className={cn('shrink-0 text-accent transition-transform', showExtras && 'rotate-180')} aria-hidden="true" />
+                  </button>
+                </h3>
+                <div id="offer-extras" hidden={!showExtras} className="pb-5">
+                  <div role="group" aria-label="Besondere Wünsche" className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {REQUIREMENTS.map((requirement) => {
+                      const active = formData.anforderungen.includes(requirement);
+                      return <button key={requirement} type="button" aria-pressed={active} onClick={() => toggleRequirement(requirement)} className={cn('flex items-center gap-2 p-3 text-sm font-semibold', selectableCard(active))}><span className={cn('w-4 h-4 border rounded grid place-items-center', active ? 'bg-accent border-accent' : 'border-field')}>{active && <Check size={12} className="text-white" aria-hidden="true" />}</span>{requirement}</button>;
+                    })}
+                  </div>
                 </div>
-              </fieldset>
+              </div>
               <Navigation
                 back={back}
                 next={next}
@@ -542,7 +621,7 @@ export default function AngebotsFunnel() {
           {step === 4 && (
             <section key="step-4" aria-labelledby="offer-step-4">
               <h2 id="offer-step-4" className="font-headline text-2xl md:text-3xl font-bold text-navy mb-2">Wie dürfen wir Sie erreichen?</h2>
-              <p className="text-slate mb-5">Ansprechperson und ein Kontaktweg genügen. Unternehmen und Einsatzort können Sie optional ergänzen.</p>
+              <p className="text-slate mb-5">Ihr Name und ein Kontaktweg genügen. Alles Weitere ist freiwillig.</p>
 
               <div className="mb-6 bg-paper border border-line rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-body-sm">
                 <div className="min-w-0 text-slate">
@@ -566,9 +645,9 @@ export default function AngebotsFunnel() {
               <form onSubmit={handleSubmit} className="space-y-4" aria-busy={isSubmitting}>
                 <div className="absolute -left-[10000px]" aria-hidden><label htmlFor="offer-website">Website</label><input id="offer-website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(event) => setHoneypot(event.target.value)} /></div>
                 <div className="grid md:grid-cols-2 gap-4">
-                  <TextInput id="offer-company" label="Unternehmen (optional)" placeholder="z. B. Muster GmbH" autoComplete="organization" value={formData.companyName} onChange={(companyName) => setFormData((current) => ({ ...current, companyName }))} />
-                  <TextInput id="offer-person" label="Ansprechperson" placeholder="z. B. Max Mustermann" required autoComplete="name" value={formData.contactPerson} onChange={(contactPerson) => setFormData((current) => ({ ...current, contactPerson }))} />
+                  <TextInput className="md:col-span-2" id="offer-person" label="Ansprechperson" placeholder="z. B. Max Mustermann" required autoComplete="name" value={formData.contactPerson} onChange={(contactPerson) => setFormData((current) => ({ ...current, contactPerson }))} />
                   <TextInput
+                    inputRef={emailRef}
                     id="offer-email"
                     label="E-Mail"
                     type="email"
@@ -598,21 +677,28 @@ export default function AngebotsFunnel() {
                   />
                 </div>
                 <p id="offer-contact-help" role={contactError ? 'alert' : undefined} className={cn('text-sm', contactError ? 'text-danger font-semibold' : 'text-slate')}>{contactError || 'E-Mail oder Telefon genügt (mindestens ein Kontaktweg).'}</p>
-                <TextInput id="offer-location" label="PLZ / Ort des Einsatzes (optional)" placeholder="z. B. 78052 Villingen-Schwenningen" autoComplete="postal-code" value={formData.location} onChange={(location) => setFormData((current) => ({ ...current, location }))} />
-                <TextInput id="offer-preferred" label="Bevorzugtes Zeitfenster für die Besichtigung (optional)" placeholder="z. B. vormittags oder kurzfristig diese Woche" value={formData.preferredTime} onChange={(preferredTime) => setFormData((current) => ({ ...current, preferredTime }))} />
+                <div className="grid md:grid-cols-2 gap-4">
+                  <TextInput id="offer-company" label="Unternehmen (optional)" placeholder="z. B. Muster GmbH" autoComplete="organization" value={formData.companyName} onChange={(companyName) => setFormData((current) => ({ ...current, companyName }))} />
+                  <TextInput id="offer-location" label="PLZ / Ort des Objekts (optional)" placeholder="z. B. 78052 Villingen" autoComplete="postal-code" value={formData.location} onChange={(location) => setFormData((current) => ({ ...current, location }))} />
+                </div>
+                <TextInput id="offer-preferred" label="Wann passt Ihnen die Besichtigung? (optional)" placeholder="z. B. vormittags" value={formData.preferredTime} onChange={(preferredTime) => setFormData((current) => ({ ...current, preferredTime }))} />
                 <p className="text-sm text-slate leading-relaxed">Hinweise zur Verarbeitung Ihrer Angaben finden Sie in der <Link to="/datenschutz" target="_blank" rel="noopener noreferrer" className="font-bold text-brand underline">Datenschutzerklärung (öffnet neuen Tab)</Link>.</p>
                 {submitError && <div role="alert" className="bg-danger-surface border border-danger-line text-danger rounded-xl p-4">{submitError} <a href={SITE.phoneHref} className="font-bold underline">{SITE.phone}</a>{submitErrorCode && <span className="block mt-1 text-xs">Fehlercode: {submitErrorCode}</span>}</div>}
-                <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                  <button type="button" onClick={back} className="flex-1 px-6 py-3.5 rounded-xl font-bold text-slate border-2 border-field hover:border-navy hover:text-navy transition-colors"><ChevronLeft size={18} className="inline mr-2" aria-hidden="true" />Zurück</button>
-                  <button type="submit" disabled={isSubmitting} className="flex-[2] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-white bg-accent hover:bg-accent-dark disabled:opacity-60 focus-visible:ring-4 focus-visible:ring-accent/40">
+                <TrustPoints className="pt-2" />
+                {/* Am Handy steht der wichtige Knopf oben, am Desktop rechts. */}
+                <div className="flex flex-col sm:flex-row-reverse gap-3 pt-2">
+                  <button type="submit" disabled={isSubmitting} className={cn(primaryButton, 'flex-[2]')}>
                     {isSubmitting ? <><Loader2 className="animate-spin" size={18} aria-hidden="true" /> Wird übermittelt…</> : <>Besichtigung anfragen <ArrowRight size={18} aria-hidden="true" /></>}
                   </button>
+                  <BackButton onClick={back} />
                 </div>
               </form>
             </section>
           )}
         </>
       </div>
+
+      {step < 4 && <TrustPoints dark className="mt-6" />}
 
       <p className="mt-6 text-center text-caption text-ondark/80 leading-relaxed">
         Lieber direkt telefonisch oder ohne Schritte?{' '}
@@ -628,13 +714,48 @@ export default function AngebotsFunnel() {
   );
 }
 
+const primaryButton =
+  'inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-bold text-white bg-accent hover:bg-accent-dark ' +
+  'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent transition-colors ' +
+  'focus:outline-none focus-visible:ring-4 focus-visible:ring-accent/40';
+
+function BackButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="flex-1 px-6 py-3.5 rounded-xl font-bold text-slate border-2 border-field hover:border-navy hover:text-navy transition-colors">
+      <ChevronLeft size={18} className="inline mr-2" aria-hidden="true" />Zurück
+    </button>
+  );
+}
+
+/** Belege genau dort, wo Kunden ihre Daten eingeben. Nur freigegebene Aussagen, ohne Fristen. */
+function TrustPoints({ dark = false, className }: { dark?: boolean; className?: string }) {
+  const points = [
+    'Kostenlos und unverbindlich',
+    'Feste Objektleitung als Ansprechperson',
+    ...(GOOGLE_RATING
+      ? [`${GOOGLE_RATING.value.toFixed(1).replace('.', ',')} von 5 bei ${GOOGLE_RATING.count} Google-Bewertungen`]
+      : []),
+  ];
+  return (
+    <ul className={cn('flex flex-col sm:flex-row sm:flex-wrap gap-x-6 gap-y-2 text-body-sm font-medium', dark ? 'text-white sm:justify-center' : 'text-navy', className)}>
+      {points.map((point) => (
+        <li key={point} className="flex items-center gap-2">
+          <Check size={16} className={cn('shrink-0', dark ? 'text-mint' : 'text-accent')} aria-hidden="true" />
+          {point}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Navigation({ back, next, nextDisabled, hint }: { back: () => void; next: () => void; nextDisabled: boolean; hint?: string }) {
   return (
     <div className="pt-7">
       {hint && <p className="text-caption text-slate mb-3">{hint}</p>}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <button type="button" onClick={back} className="flex-1 px-6 py-3.5 rounded-xl font-bold text-slate border-2 border-field hover:border-navy hover:text-navy transition-colors"><ChevronLeft size={18} className="inline mr-2" aria-hidden="true" />Zurück</button>
-        <button type="button" onClick={next} disabled={nextDisabled} className="flex-[2] px-6 py-3.5 rounded-xl font-bold text-white bg-accent hover:bg-accent-dark disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-accent transition-colors">Weiter <ChevronRight size={18} className="inline ml-2" aria-hidden="true" /></button>
+      {/* Am Handy steht der wichtige Knopf oben, am Desktop rechts. */}
+      <div className="flex flex-col sm:flex-row-reverse gap-3">
+        <button type="button" onClick={next} disabled={nextDisabled} className={cn(primaryButton, 'flex-[2]')}>Weiter <ChevronRight size={18} aria-hidden="true" /></button>
+        <BackButton onClick={back} />
       </div>
     </div>
   );
@@ -644,16 +765,17 @@ function ChoiceGroup({ legend, options, value, onChange }: { legend: string; opt
   return (
     <fieldset>
       <legend className="text-body-sm font-bold text-navy mb-3">{legend}</legend>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3">
         {options.map((option) => {
           const active = value === option;
           return (
-            <button key={option} type="button" aria-pressed={active} onClick={() => onChange(option)} className={cn('p-4 text-sm font-bold text-navy flex items-center justify-between gap-2', selectableCard(active))}>
-              <span>{option}</span>
+            <button key={option} type="button" aria-pressed={active} onClick={() => onChange(option)} className={cn('relative px-3 py-3.5 sm:p-4 text-sm font-bold text-navy flex items-center justify-between gap-2', selectableCard(active))}>
+              <span className="min-w-0">{option}</span>
               <span
                 className={cn(
-                  'w-5 h-5 rounded-full border grid place-items-center shrink-0 transition-colors',
-                  active ? 'bg-accent border-accent text-white' : 'border-line text-transparent',
+                  // Am Handy nur bei Auswahl und oben in der Ecke, damit der Text Platz hat.
+                  'absolute right-1.5 top-1.5 w-4 h-4 sm:static sm:w-5 sm:h-5 rounded-full border grid place-items-center shrink-0 transition-colors',
+                  active ? 'bg-accent border-accent text-white' : 'max-sm:hidden border-line text-transparent',
                 )}
                 aria-hidden="true"
               >
@@ -668,9 +790,9 @@ function ChoiceGroup({ legend, options, value, onChange }: { legend: string; opt
 }
 
 function TextField({ id, label, value, onChange, placeholder }: { id: string; label: string; value: string; onChange: (value: string) => void; placeholder: string }) {
-  return <div><label htmlFor={id} className="block text-sm font-bold text-navy mb-2">{label}</label><input id={id} name={id} autoComplete="off" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} className={inputClasses} /></div>;
+  return <div><label htmlFor={id} className="block text-sm font-bold text-navy mb-2">{label} <span className="text-slate font-normal">(optional)</span></label><input id={id} name={id} autoComplete="off" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} className={inputClasses} /></div>;
 }
 
-function TextInput({ id, label, value, onChange, type = 'text', required = false, autoComplete, placeholder, describedBy, invalid = false }: { id: string; label: string; value: string; onChange: (value: string) => void; type?: string; required?: boolean; autoComplete?: string; placeholder?: string; describedBy?: string; invalid?: boolean }) {
-  return <div><label htmlFor={id} className="block text-caption font-bold text-navy mb-2">{label}{required && ' *'}</label><input id={id} name={id} type={type} required={required} autoComplete={autoComplete ?? 'off'} placeholder={placeholder} spellCheck={type === 'email' ? false : undefined} value={value} onChange={(event) => onChange(event.target.value)} aria-describedby={describedBy} aria-errormessage={invalid ? describedBy : undefined} aria-invalid={invalid || undefined} className={inputClasses} /></div>;
+function TextInput({ id, label, value, onChange, type = 'text', required = false, autoComplete, placeholder, describedBy, invalid = false, className, inputRef }: { className?: string; inputRef?: Ref<HTMLInputElement>; id: string; label: string; value: string; onChange: (value: string) => void; type?: string; required?: boolean; autoComplete?: string; placeholder?: string; describedBy?: string; invalid?: boolean }) {
+  return <div className={className}><label htmlFor={id} className="block text-caption font-bold text-navy mb-2">{label}{required && ' *'}</label><input ref={inputRef} id={id} name={id} type={type} required={required} autoComplete={autoComplete ?? 'off'} placeholder={placeholder} spellCheck={type === 'email' ? false : undefined} value={value} onChange={(event) => onChange(event.target.value)} aria-describedby={describedBy} aria-errormessage={invalid ? describedBy : undefined} aria-invalid={invalid || undefined} className={inputClasses} /></div>;
 }

@@ -207,11 +207,11 @@ export const LOCATION_PUBLICATIONS = {
 /**
  * Vertriebsversprechen — überall identisch kommuniziert.
  * WICHTIG: Diese Zusagen stehen öffentlich auf der Website und müssen
- * operativ abgesichert sein (Erreichbarkeit, Besichtigungskapazität,
- * Angebotsdurchlaufzeit), sonst kippt das Vertrauensargument.
+ * operativ abgesichert sein, sonst kippt das Vertrauensargument.
  */
 const PROMISE_CANDIDATES = [
-  { value: '48h', label: 'bis zur Objektbesichtigung' },
+  // Bewusst ohne Fristen (Entscheidung der Geschäftsführung): keine Stunden- oder Tagesangaben.
+  { value: '0 €', label: 'für die Objektbesichtigung' },
   { value: '100%', label: 'dokumentierte Qualität' },
 ] as const;
 
@@ -347,7 +347,7 @@ export const GUARANTEES = canPublishVerification(CLAIM_VERIFICATIONS.serviceLeve
  * ergänzen — bis dahin nur, wofür AHAD vertraglich einsteht.
  */
 const PROOF_POINT_CANDIDATES = [
-  { value: '48 h', label: 'bis Objektbesichtigung', sub: 'in der Regel vor Ort' },
+  { value: '0 €', label: 'für die Objektbesichtigung', sub: 'kostenlos und unverbindlich' },
   { value: '1', label: 'feste Objektleitung', sub: 'pro Objekt' },
   { value: '100 %', label: 'dokumentierte Leistung', sub: 'für Audits nachweisbar' },
 ] as const;

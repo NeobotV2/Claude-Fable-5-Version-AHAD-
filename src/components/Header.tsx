@@ -407,7 +407,7 @@ export default function Header() {
                                 </p>
                                 <ol className="mt-4 space-y-1.5 text-caption text-ondark/85">
                                   <li>1. Objekt &amp; Umfang kurz angeben</li>
-                                  <li>2. Besichtigung i. d. R. binnen 48 h</li>
+                                  <li>2. Kostenlose Besichtigung vor Ort</li>
                                   <li>3. Verbindliches Angebot mit LV</li>
                                 </ol>
                               </div>

@@ -8,7 +8,7 @@ import { readAttribution, rememberAttribution } from './analytics';
 export type LeadType = 'contact' | 'offer_lead' | 'job_application';
 
 export type SubmitLeadResult =
-  | { ok: true; duplicate: boolean; notificationSent: boolean }
+  | { ok: true; duplicate: boolean; notificationSent: boolean; confirmationSent: boolean }
   | { ok: false; kind: 'validation'; message: string; fields: Record<string, string> }
   | { ok: false; kind: 'rate_limited' | 'rejected' | 'network'; message: string; code: string };
 
@@ -17,6 +17,8 @@ type ApiPayload = {
   accepted?: boolean;
   duplicate?: boolean;
   notificationSent?: boolean;
+  /** Der Absender hat eine Eingangsbestätigung per E-Mail bekommen. */
+  confirmationSent?: boolean;
   error?: { code?: string; message?: string; fields?: Record<string, string> };
 };
 
@@ -95,7 +97,12 @@ export async function submitLead(input: {
 
     const result = (await response.json().catch(() => null)) as ApiPayload | null;
     if (response.ok && result?.success === true && result.accepted === true) {
-      return { ok: true, duplicate: result.duplicate === true, notificationSent: result.notificationSent === true };
+      return {
+        ok: true,
+        duplicate: result.duplicate === true,
+        notificationSent: result.notificationSent === true,
+        confirmationSent: result.confirmationSent === true,
+      };
     }
 
     const code = result?.error?.code;

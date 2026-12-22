@@ -132,7 +132,7 @@ export default function StandortStuttgart() {
         image={IMG.stuttgart}
         imageAlt="Stuttgart — Schlossplatz mit Neuem Schloss"
         crumbs={[{ label: 'Standorte', href: '/standorte' }, { label: 'Stuttgart' }]}
-        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot' }}
+        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot?ort=stuttgart' }}
         secondaryCta={{ label: SITE.phone, href: SITE.phoneHref }}
       />
 
@@ -242,6 +242,7 @@ export default function StandortStuttgart() {
       </section>
 
       <CTABand
+        ctaTo="/angebot?ort=stuttgart"
         title="Ihr Objekt im Großraum Stuttgart?"
         lead="Wir besichtigen Ihr Objekt zu einem abgestimmten Termin und erstellen danach ein Angebot. Betreut wird es von einer festen Objektleitung."
       />

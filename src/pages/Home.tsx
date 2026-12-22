@@ -116,9 +116,9 @@ const faqs: FAQItem[] = [
       'Wir haben eine Betriebshaftpflichtversicherung. Alle Mitarbeiter sind fest angestellt, sozialversichert und sicherheitsüberprüft. Schlüssel und Zugangscodes verwalten wir nach festen Sicherheitsregeln.',
   },
   {
-    question: 'Wie schnell ist eine Objektbesichtigung möglich?',
+    question: 'Wie läuft die Objektbesichtigung ab?',
     answer:
-      'In der Regel sind wir innerhalb von 48 Stunden vor Ort. Den genauen Termin stimmen wir mit Ihnen ab, anschließend erstellen wir ein objektbezogenes Angebot.',
+      'Den Termin stimmen wir persönlich mit Ihnen ab. Die Besichtigung ist kostenlos und unverbindlich. Anschließend erstellen wir ein objektbezogenes Angebot.',
   },
   {
     question: 'Arbeiten Sie mit festen Ansprechpartnern?',

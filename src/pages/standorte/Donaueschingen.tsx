@@ -176,7 +176,7 @@ export default function StandortDonaueschingen() {
         image={IMG.heroMain}
         imageAlt="AHAD-Fahrzeuge vor der Zentrale in Villingen-Schwenningen"
         crumbs={[{ label: 'Standorte', href: '/standorte' }, { label: 'Donaueschingen' }]}
-        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot' }}
+        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot?ort=donaueschingen' }}
         secondaryCta={{ label: SITE.phone, href: SITE.phoneHref }}
       />
 
@@ -318,6 +318,7 @@ export default function StandortDonaueschingen() {
       </section>
 
       <CTABand
+        ctaTo="/angebot?ort=donaueschingen"
         title="Ihr Objekt in Donaueschingen oder Hüfingen?"
         lead="Wir besichtigen Ihr Objekt zu einem abgestimmten Termin und erstellen danach ein Angebot. Den Winterdienst vereinbaren Sie am besten vor Saisonbeginn."
       />

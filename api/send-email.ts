@@ -7,6 +7,7 @@ import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { FieldValue, Timestamp, type DocumentReference } from 'firebase-admin/firestore';
 import { Resend } from 'resend';
 import { getAdminFirestore, StorageNotConfiguredError } from './_lib/firebase-admin.js';
+import { confirmationFor } from './_lib/lead-confirmation.js';
 import {
   type ValidLead,
   validIdempotencyKey,
@@ -105,7 +106,7 @@ function accepted(
   res: ApiResponse,
   status: number,
   requestId: string,
-  options: { leadId?: string; duplicate: boolean; notificationSent: boolean; stored?: boolean },
+  options: { leadId?: string; duplicate: boolean; notificationSent: boolean; confirmationSent?: boolean; stored?: boolean },
 ) {
   res.status(status).json({
     success: true,
@@ -114,6 +115,7 @@ function accepted(
     ...(options.leadId ? { leadId: options.leadId } : {}),
     duplicate: options.duplicate,
     notificationSent: options.notificationSent,
+    confirmationSent: options.confirmationSent ?? false,
     stored: options.stored ?? true,
   });
 }
@@ -332,6 +334,29 @@ async function notify(
 }
 
 /**
+ * Eingangsbestätigung an den Absender. Reine Zugabe: Läuft immer erst nach der
+ * internen Benachrichtigung und darf die Anfrage nie scheitern lassen.
+ */
+async function sendConfirmation(lead: ValidLead, requestId: string): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) return false;
+  try {
+    const mail = confirmationFor(lead, { from: process.env.RESEND_FROM, flag: process.env.LEAD_CONFIRMATION });
+    if (!mail) return false;
+    const { idempotencyKey, ...message } = mail;
+    const { error } = await new Resend(apiKey).emails.send(message, { idempotencyKey });
+    // Zweite Anfrage derselben Adresse am selben Tag mit anderer Auswahl: bewusst keine weitere Mail.
+    if (error && error.name !== 'invalid_idempotent_request') {
+      console.error('Lead confirmation failed', { requestId, error: error.name });
+    }
+    return !error;
+  } catch (error) {
+    console.error('Lead confirmation failed', { requestId, error: error instanceof Error ? error.name : 'unknown' });
+    return false;
+  }
+}
+
+/**
  * Versendet die Benachrichtigung und hält das Ergebnis am Lead fest. Der Lead
  * ist zu diesem Zeitpunkt bereits sicher gespeichert; ein Zustellfehler darf
  * die Antwort an den Absender deshalb nie zum Fehler machen.
@@ -546,10 +571,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
 
     const notificationSent = await deliverNotification(validation.value, persisted.leadRef, requestId);
+    const confirmationSent = await sendConfirmation(validation.value, requestId);
     accepted(res, notificationSent ? 201 : 202, requestId, {
       leadId: persisted.leadId,
       duplicate: false,
       notificationSent,
+      confirmationSent,
     });
   } catch (error) {
     if (error instanceof RateLimitError) {
@@ -564,10 +591,12 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const fallback = await deliverWithoutStorage(validation.value, idempotencyKey, clientIp(req), requestId, notConfigured);
     if (fallback === 'sent') {
       console.error('Lead delivered by e-mail only (not stored)', { requestId, leadId });
+      const confirmationSent = await sendConfirmation(validation.value, requestId);
       accepted(res, 202, requestId, {
         leadId,
         duplicate: false,
         notificationSent: true,
+        confirmationSent,
         stored: false,
       });
       return;

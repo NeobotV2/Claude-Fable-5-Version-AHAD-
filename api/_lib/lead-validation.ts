@@ -90,6 +90,8 @@ const CONTACT_SERVICES = [
   'Winterdienst & Hausmeisterservice',
   'Küchenabluftreinigung',
   'Sonstiges',
+  // Vorgabe im Formular, solange der Absender nichts gewählt hat.
+  'Noch offen',
 ] as const;
 
 const OBJECT_TYPES = [

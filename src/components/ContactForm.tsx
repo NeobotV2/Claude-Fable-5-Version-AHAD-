@@ -4,7 +4,11 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { SITE } from '@/lib/site';
 import { trackEvent } from '@/lib/analytics';
+import { entryContext } from '@/lib/offer-context';
 import { currentAttribution, describeFieldErrors, submitLead } from '@/lib/submit-lead';
+
+/** Wert, solange nichts gewählt ist: Eine Leistung darf nie ungefragt voreingestellt sein. */
+const SERVICE_OPEN = 'Noch offen';
 
 const SERVICES = [
   'Unterhaltsreinigung',
@@ -18,20 +22,6 @@ const SERVICES = [
   'Sonstiges',
 ];
 
-const SERVICE_BY_SLUG: Record<string, string> = {
-  unterhaltsreinigung: 'Unterhaltsreinigung',
-  'industrie-produktionsreinigung': 'Industrie- & Produktionsreinigung',
-  maschinenreinigung: 'Industrie- & Produktionsreinigung',
-  'glas-fassadenreinigung': 'Glas- & Fassadenreinigung',
-  baureinigung: 'Baureinigung',
-  'medizintechnik-reinigung': 'Medizintechnik- & Reinraumreinigung',
-  'sonderreinigung-stillstandsservice': 'Sonderreinigung & Stillstandsservice',
-  teppichreinigung: 'Sonderreinigung & Stillstandsservice',
-  'winterdienst-hausmeisterservice': 'Winterdienst & Hausmeisterservice',
-  'kuechenabluftreinigung-vdi-2052': 'Küchenabluftreinigung',
-  sonstiges: 'Sonstiges',
-};
-
 const inputClasses =
   'w-full bg-white border-2 border-field rounded-xl px-4 py-3.5 text-body-sm text-navy font-medium ' +
   'placeholder:text-placeholder focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/15 transition-colors';
@@ -41,7 +31,7 @@ const INITIAL_FORM = {
   company: '',
   email: '',
   phone: '',
-  serviceType: SERVICES[0],
+  serviceType: SERVICE_OPEN,
   message: '',
   privacyNoticeAccepted: true,
 };
@@ -49,6 +39,7 @@ const INITIAL_FORM = {
 export default function ContactForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [confirmationSent, setConfirmationSent] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitErrorCode, setSubmitErrorCode] = useState<string | null>(null);
   const [contactError, setContactError] = useState('');
@@ -80,11 +71,10 @@ export default function ContactForm() {
     };
     const service = read('cf-service');
     const adopted = Object.fromEntries(Object.entries(typed).filter(([, value]) => value.trim() !== ''));
-    const entrySlug = new URLSearchParams(window.location.search).get('service') || currentAttribution().entryService;
-    const contextService = SERVICE_BY_SLUG[entrySlug];
-    if (service && SERVICES.includes(service) && service !== INITIAL_FORM.serviceType) {
+    const contextService = entryContext(window.location.search, currentAttribution()).service;
+    if (SERVICES.includes(service)) {
       adopted.serviceType = service;
-    } else if (contextService) {
+    } else if (SERVICES.includes(contextService)) {
       adopted.serviceType = contextService;
     }
     if (Object.keys(adopted).length > 0) setFormData((current) => ({ ...current, ...adopted }));
@@ -111,6 +101,8 @@ export default function ContactForm() {
     if (!formData.email.trim() && !formData.phone.trim()) {
       setContactError('Bitte geben Sie eine E-Mail-Adresse oder Telefonnummer an.');
       trackEvent('Contact Form Validation Error', { field: 'contact-channel' });
+      const email = formRef.current?.elements.namedItem('cf-email');
+      if (email instanceof HTMLElement) email.focus();
       return;
     }
     setContactError('');
@@ -129,6 +121,7 @@ export default function ContactForm() {
     setIsSubmitting(false);
 
     if (result.ok) {
+      setConfirmationSent(result.confirmationSent);
       setIsSuccess(true);
       trackEvent('Contact Form Success', { service: formData.serviceType });
       return;
@@ -156,8 +149,15 @@ export default function ContactForm() {
         <h3 ref={successRef} tabIndex={-1} className="font-headline text-2xl font-bold text-navy mb-3 outline-none">
           Nachricht übermittelt
         </h3>
-        <p className="text-slate mb-4 max-w-md mx-auto">Vielen Dank. Wir prüfen Ihre Anfrage und melden uns persönlich bei Ihnen.</p>
-        <p className="text-sm text-slate mb-8">Eilig? <a href={SITE.phoneHref} className="font-bold text-brand underline">{SITE.phone}</a></p>
+        <p className="text-slate mb-4 max-w-md mx-auto">
+          Vielen Dank. {confirmationSent && 'Wir haben Ihnen eine Bestätigung per E-Mail geschickt. '}
+          Wir prüfen Ihre Anfrage und melden uns persönlich unter{' '}
+          <span className="font-semibold text-navy break-words">
+            {[formData.phone.trim(), formData.email.trim()].filter(Boolean).join(' oder ')}
+          </span>
+          .
+        </p>
+        <p className="text-sm text-slate mb-8">Angabe falsch oder etwas vergessen? <a href={SITE.phoneHref} className="font-bold text-brand underline">{SITE.phone}</a></p>
         <button type="button" onClick={resetForm} className="text-brand font-bold hover:underline">Weitere Nachricht senden</button>
       </div>
     );
@@ -171,8 +171,7 @@ export default function ContactForm() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <Field id="cf-name" label="Ihr Name" placeholder="z. B. Max Mustermann" required autoComplete="name" value={formData.contactPerson} onChange={(contactPerson) => setFormData((current) => ({ ...current, contactPerson }))} />
-        <Field id="cf-company" label="Unternehmen (optional)" placeholder="z. B. Muster GmbH" autoComplete="organization" value={formData.company} onChange={(company) => setFormData((current) => ({ ...current, company }))} />
+        <Field className="sm:col-span-2" id="cf-name" label="Ihr Name" placeholder="z. B. Max Mustermann" required autoComplete="name" value={formData.contactPerson} onChange={(contactPerson) => setFormData((current) => ({ ...current, contactPerson }))} />
         <Field
           id="cf-email"
           label="E-Mail"
@@ -206,11 +205,15 @@ export default function ContactForm() {
         {contactError || 'E-Mail oder Telefon genügt (mindestens ein Kontaktweg).'}
       </p>
 
-      <div>
-        <label htmlFor="cf-service" className="block text-caption font-bold text-navy mb-2">Gewünschte Leistung</label>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <Field id="cf-company" label="Unternehmen (optional)" placeholder="z. B. Muster GmbH" autoComplete="organization" value={formData.company} onChange={(company) => setFormData((current) => ({ ...current, company }))} />
+        <div>
+        <label htmlFor="cf-service" className="block text-caption font-bold text-navy mb-2">Gewünschte Leistung (optional)</label>
         <select id="cf-service" name="service" className={inputClasses} value={formData.serviceType} onChange={(event) => setFormData((current) => ({ ...current, serviceType: event.target.value }))}>
+          <option value={SERVICE_OPEN}>Bitte wählen</option>
           {SERVICES.map((service) => <option key={service}>{service}</option>)}
         </select>
+        </div>
       </div>
 
       <div>
@@ -234,6 +237,6 @@ export default function ContactForm() {
   );
 }
 
-function Field({ id, label, value, onChange, type = 'text', required = false, autoComplete, placeholder, describedBy, invalid = false }: { id: string; label: string; value: string; onChange: (value: string) => void; type?: string; required?: boolean; autoComplete?: string; placeholder?: string; describedBy?: string; invalid?: boolean }) {
-  return <div><label htmlFor={id} className="block text-caption font-bold text-navy mb-2">{label}{required && ' *'}</label><input id={id} name={autoComplete ?? id} type={type} required={required} autoComplete={autoComplete} placeholder={placeholder} spellCheck={type === 'email' ? false : undefined} className={inputClasses} value={value} onChange={(event) => onChange(event.target.value)} aria-describedby={describedBy} aria-errormessage={invalid ? describedBy : undefined} aria-invalid={invalid || undefined} /></div>;
+function Field({ id, label, value, onChange, type = 'text', required = false, autoComplete, placeholder, describedBy, invalid = false, className }: { className?: string; id: string; label: string; value: string; onChange: (value: string) => void; type?: string; required?: boolean; autoComplete?: string; placeholder?: string; describedBy?: string; invalid?: boolean }) {
+  return <div className={className}><label htmlFor={id} className="block text-caption font-bold text-navy mb-2">{label}{required && ' *'}</label><input id={id} name={autoComplete ?? id} type={type} required={required} autoComplete={autoComplete} placeholder={placeholder} spellCheck={type === 'email' ? false : undefined} className={inputClasses} value={value} onChange={(event) => onChange(event.target.value)} aria-describedby={describedBy} aria-errormessage={invalid ? describedBy : undefined} aria-invalid={invalid || undefined} /></div>;
 }

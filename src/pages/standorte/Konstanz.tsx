@@ -165,7 +165,7 @@ export default function StandortKonstanz() {
         image={IMG.bodensee}
         imageAlt="Konstanz am Bodensee — Luftaufnahme der Stadt"
         crumbs={[{ label: 'Standorte', href: '/standorte' }, { label: 'Konstanz' }]}
-        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot' }}
+        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot?ort=konstanz' }}
         secondaryCta={{ label: KONSTANZ_PHONE, href: KONSTANZ_PHONE_HREF }}
       />
 
@@ -303,6 +303,7 @@ export default function StandortKonstanz() {
       </section>
 
       <CTABand
+        ctaTo="/angebot?ort=konstanz"
         title="Ihr Objekt am Bodensee?"
         lead="Wir besichtigen Ihr Objekt zu einem abgestimmten Termin und erstellen danach ein Angebot."
       />

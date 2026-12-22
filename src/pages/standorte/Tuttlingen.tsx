@@ -168,7 +168,7 @@ export default function StandortTuttlingen() {
         image={IMG.medizintechnik}
         imageAlt="Hygienische Flächendesinfektion mit Einweghandschuhen"
         crumbs={[{ label: 'Standorte', href: '/standorte' }, { label: 'Tuttlingen' }]}
-        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot' }}
+        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot?ort=tuttlingen' }}
         secondaryCta={{ label: SITE.phone, href: SITE.phoneHref }}
       />
 
@@ -328,6 +328,7 @@ export default function StandortTuttlingen() {
       </section>
 
       <CTABand
+        ctaTo="/angebot?ort=tuttlingen"
         title="Ihr Objekt in Tuttlingen?"
         lead="Wir besprechen Ihre Hygiene- und Dokumentationsvorgaben vertraulich, besichtigen die Bereiche zu einem abgestimmten Termin und erstellen danach ein Angebot."
       />

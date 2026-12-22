@@ -29,6 +29,9 @@ export default function IndustryPage({ branche }: { branche: BrancheData }) {
     description: branche.seoDescription,
   };
 
+  // Die Objektart ist auf dieser Seite schon klar: Schritt 1 im Formular entfällt.
+  const offerUrl = `/angebot?objekt=${branche.slug}`;
+
   return (
     <div>
       <SEO
@@ -45,7 +48,7 @@ export default function IndustryPage({ branche }: { branche: BrancheData }) {
         image={branche.image}
         imageAlt={branche.name}
         crumbs={[{ label: 'Branchen', href: '/branchen' }, { label: branche.name }]}
-        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot' }}
+        cta={{ label: 'Kostenlose Besichtigung anfragen', to: offerUrl }}
         secondaryCta={{ label: SITE.phone, href: SITE.phoneHref }}
       />
 
@@ -122,6 +125,7 @@ export default function IndustryPage({ branche }: { branche: BrancheData }) {
       </section>
 
       <CTABand
+        ctaTo={offerUrl}
         title={`Reinigung für ${branche.name} anfragen`}
         lead={`Wir besprechen mit Ihnen die Anforderungen in ${branche.name} und klären Bedarf und nächste Schritte persönlich.`}
       />

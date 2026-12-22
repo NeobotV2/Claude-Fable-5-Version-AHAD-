@@ -188,7 +188,7 @@ export default function StandortVS() {
         image={IMG.heroArchitecture}
         imageAlt="AHAD Cleaning Zentrale in Villingen-Schwenningen"
         crumbs={[{ label: 'Standorte', href: '/standorte' }, { label: 'Villingen-Schwenningen' }]}
-        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot' }}
+        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot?ort=villingen-schwenningen' }}
         secondaryCta={{ label: SITE.phone, href: SITE.phoneHref }}
       />
 
@@ -337,6 +337,7 @@ export default function StandortVS() {
       </section>
 
       <CTABand
+        ctaTo="/angebot?ort=villingen-schwenningen"
         title="Ihr Objekt in Villingen-Schwenningen?"
         lead="Wir besichtigen Ihr Objekt zu einem abgestimmten Termin und erstellen danach ein Angebot."
       />
