@@ -59,7 +59,7 @@ const featuredServices = [
   },
   {
     title: 'Glas- & Fassadenreinigung',
-    outcome: 'Gepflegte Glasflächen und Fassaden erhalten den Wert des Gebäudes.',
+    outcome: 'Wir reinigen Fenster, Glasfronten und Fassaden streifenfrei, auch in der Höhe.',
     benefits: ['Osmose-Verfahren', 'Geplante Höhenzugänge'],
     path: '/leistungen/glas-fassadenreinigung',
     image: IMG.glasfassade,
@@ -70,7 +70,7 @@ const featuredServices = [
 const industries = [
   { title: 'Industrie & Produktion', path: '/branchen/industrie-produktion', image: IMG.industrieDetail, claim: 'Im Schichtbetrieb' },
   { title: 'Medizintechnik', path: '/branchen/medizintechnik', image: IMG.brancheMedizin, claim: 'Mit Nachweisen für Audits' },
-  { title: 'Büro & Verwaltung', path: '/branchen/buero-verwaltung', image: IMG.brancheBuero, claim: 'Büros, Flure, Sanitärräume' },
+  { title: 'Büro & Verwaltung', path: '/branchen/buero-verwaltung', image: IMG.brancheBuero, claim: 'Passend zu Ihren Bürozeiten' },
   { title: 'Gewerbeobjekte', path: '/branchen/gewerbeobjekte', image: IMG.brancheGewerbe, claim: 'Große Flächen nach Plan' },
   { title: 'Hotellerie & Objektbetrieb', path: '/branchen/hotellerie-objektbetrieb', image: IMG.brancheHotel, claim: 'Sauber für Ihre Gäste' },
 ];
@@ -112,7 +112,7 @@ const faqs: FAQItem[] = [
   {
     question: 'Wie sind Haftung und Sicherheit geregelt?',
     answer:
-      'Wir haben eine Betriebshaftpflichtversicherung. Alle Mitarbeiter sind fest angestellt, sozialversichert und sicherheitsüberprüft. Schlüssel und Zugangscodes verwalten wir nach festen Sicherheitsregeln.',
+      'Wir haben eine Betriebshaftpflichtversicherung. Unsere Teams sind fest angestellt und sozialversichert. Schlüssel und Zugangscodes verwalten wir nach festen Sicherheitsregeln.',
   },
   {
     question: 'Wie läuft die Objektbesichtigung ab?',
@@ -282,7 +282,7 @@ export default function Home() {
               className="max-w-2xl"
             />
             <Link to="/leistungen" className="text-link flex-shrink-0">
-              Alle {SERVICES.length} Leistungen
+              Alle {SERVICES.length + DETAIL_SERVICES.length} Leistungen
               <ArrowRight size={17} aria-hidden="true" />
             </Link>
           </div>

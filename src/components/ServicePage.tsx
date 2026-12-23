@@ -133,11 +133,11 @@ export default function ServicePage({ service }: { service: ServiceData }) {
           (sonst bliebe ein leerer weißer Streifen mit Trennlinie). */}
       {PROMISES.length > 0 && (
         <section className="bg-white border-b border-line">
-          <ul className={`container-page grid grid-cols-1 sm:divide-x divide-line ${PROMISES.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
+          <ul className={`container-page grid grid-cols-1 divide-y sm:divide-y-0 sm:divide-x divide-line ${PROMISES.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
             {PROMISES.map((promise) => (
-              <li key={promise.label} className="py-5 sm:py-6 flex items-baseline gap-3 sm:px-8 sm:first:pl-0">
-                <span className="font-accent text-3xl font-semibold text-navy tabular-nums">{promise.value}</span>
-                <span className="text-body-sm text-slate leading-snug">{promise.label}</span>
+              <li key={promise.label} className="py-4 sm:py-6 sm:px-5 lg:px-8 sm:first:pl-0">
+                <span className="block font-accent text-xl lg:text-2xl font-semibold text-navy tabular-nums">{promise.value}</span>
+                <span className="block mt-1 text-body-sm text-slate leading-snug">{promise.label}</span>
               </li>
             ))}
           </ul>
@@ -147,7 +147,7 @@ export default function ServicePage({ service }: { service: ServiceData }) {
       {/* Schwerpunkte: drei Spalten mit Haarlinie, ohne Karten und Icons */}
       <section className="section-y bg-white">
         <div className="container-page">
-          <SectionHeading eyebrow="Schwerpunkte" title={`${service.name} mit AHAD`} className="mb-12" />
+          <SectionHeading eyebrow="Schwerpunkte" title={`${service.name}: So arbeiten wir`} className="mb-12" />
           <RuleColumns items={service.highlights.map(({ title, text }) => ({ title, text }))} />
         </div>
       </section>

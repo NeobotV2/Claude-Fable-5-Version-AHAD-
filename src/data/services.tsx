@@ -115,7 +115,7 @@ export const SERVICES: ServiceData[] = [
       {
         question: 'Können Sie unser bestehendes Reinigungsteam übernehmen?',
         answer:
-          'Ja. Bei einem Anbieterwechsel prüfen wir die Übernahme bestehender Kräfte nach § 613a BGB und arbeiten sie in unser Qualitätssystem ein. Ihr Betrieb läuft dabei normal weiter.',
+          'Das prüfen wir gern mit Ihnen. Ob § 613a BGB gilt, hängt vom Einzelfall ab und sollte arbeitsrechtlich geprüft werden. Übernommene Kräfte arbeiten wir in unser Qualitätssystem ein.',
       },
     ],
     ctaTitle: 'Unterhaltsreinigung anfragen',
@@ -127,7 +127,7 @@ export const SERVICES: ServiceData[] = [
     path: '/leistungen/industrie-produktionsreinigung',
     name: 'Industrie- & Produktionsreinigung',
     tag: 'Schichtbetrieb',
-    heroTitle: 'Industriereinigung ohne Produktionsstillstand',
+    heroTitle: 'Industriereinigung im laufenden Betrieb',
     heroLead:
       'Industriereinigung ist die Reinigung von Produktionshallen, Maschinen, Anlagen und Logistikflächen. AHAD Cleaning arbeitet dabei nach Ihrem Schichtplan, sodass die Produktion weiterläuft: UVV-konform, auditfähig dokumentiert und mit festen Eskalationswegen.',
     seoTitle: 'Industriereinigung im laufenden Betrieb | AHAD Cleaning',
@@ -140,7 +140,7 @@ export const SERVICES: ServiceData[] = [
     highlights: [
       {
         icon: <Gauge className="w-7 h-7 text-brand" />,
-        title: 'Keine Prozessstörung',
+        title: 'Abgestimmt auf Ihren Schichtplan',
         text: 'Schichtbegleitende Reinigung mit klarer Abstimmung auf Ihre Produktionsfenster und Taktzeiten.',
       },
       {
@@ -150,7 +150,7 @@ export const SERVICES: ServiceData[] = [
       },
       {
         icon: <FileCheck2 className="w-7 h-7 text-brand" />,
-        title: '100% auditfähig',
+        title: 'Nachweise für Ihre Audits',
         text: 'Wir dokumentieren jede Leistung, damit Sie die Nachweise in Kunden- und Zertifizierungsaudits vorlegen können.',
       },
     ],
@@ -219,7 +219,7 @@ export const SERVICES: ServiceData[] = [
       {
         icon: <Shield className="w-7 h-7 text-brand" />,
         title: 'Sichere Höhenzugänge',
-        text: 'Hubsteiger, Gerüst oder Industriekletterer, mit zertifiziertem Personal und nach UVV.',
+        text: 'Hubsteiger, Gerüst oder Industriekletterer, je nach Gebäude und nach UVV.',
       },
     ],
     scopeTitle: 'Glas, Fassade und Sonnenschutz',
@@ -229,8 +229,8 @@ export const SERVICES: ServiceData[] = [
       'Glasfronten, Fenster & Glasdächer',
       'Fassaden aus Metall, Stein, Putz & Eloxal',
       'Jalousien, Lamellen & Sonnenschutzsysteme',
-      'Hubsteiger & zertifizierte Industriekletterer',
-      'Umweltschonende Osmose-Verfahren',
+      'Hubsteiger, Gerüst oder Industriekletterer',
+      'Osmose-Verfahren mit entmineralisiertem Wasser',
       'Feste Intervalle oder Einzelprojekte',
     ],
     faqs: [
@@ -242,12 +242,12 @@ export const SERVICES: ServiceData[] = [
       {
         question: 'Was ist das Osmose-Verfahren?',
         answer:
-          'Beim Osmose-Verfahren arbeiten wir mit entmineralisiertem Wasser. Es löst Schmutz gut und trocknet ohne Streifen ab, chemische Reinigungsmittel sind nicht nötig. Das schont die Umwelt und spart bei großen Glasflächen Zeit.',
+          'Beim Osmose-Verfahren arbeiten wir mit entmineralisiertem Wasser. Es löst Schmutz gut und trocknet ohne Streifen ab, chemische Reinigungsmittel sind nicht nötig. Das spart bei großen Glasflächen Zeit.',
       },
       {
         question: 'Können Sie auch schwer zugängliche Fassaden reinigen?',
         answer:
-          'Ja. Wir setzen Hubsteiger ein und arbeiten bei Bedarf mit zertifizierten Industriekletterern. So reinigen wir auch Glasfronten, die vom Boden aus nicht erreichbar sind.',
+          'Ja. Wir setzen Hubsteiger ein und arbeiten bei Bedarf mit Industriekletterern. So reinigen wir auch Glasfronten, die vom Boden aus nicht erreichbar sind.',
       },
     ],
     ctaTitle: 'Glas- und Fassadenreinigung anfragen',
@@ -336,7 +336,7 @@ export const SERVICES: ServiceData[] = [
     highlights: [
       {
         icon: <FileCheck2 className="w-7 h-7 text-brand" />,
-        title: 'ISO-konforme Prozesse',
+        title: 'Nach Ihren Vorgaben',
         text: 'Abläufe nach ISO 9001/14001-Logik, abgestimmt auf Ihre QM-Vorgaben und SOPs.',
       },
       {
@@ -384,7 +384,7 @@ export const SERVICES: ServiceData[] = [
   {
     slug: 'sonderreinigung-stillstandsservice',
     expressBanner: true,
-    short: 'Grundreinigung & Stillstandsservice',
+    short: 'Grundreinigung, auch in den Betriebsferien',
     path: '/leistungen/sonderreinigung-stillstandsservice',
     name: 'Sonderreinigung & Stillstandsservice',
     tag: 'Außer der Reihe',
@@ -412,7 +412,7 @@ export const SERVICES: ServiceData[] = [
       {
         icon: <BadgeCheck className="w-7 h-7 text-brand" />,
         title: 'Festpreis-Kalkulation',
-        text: 'Wir kalkulieren nach Aufwand und nennen Ihnen einen verbindlichen Preis ohne Nachträge.',
+        text: 'Wir kalkulieren nach Aufwand und nennen Ihnen einen verbindlichen Preis ohne versteckte Nachträge.',
       },
     ],
     scopeTitle: 'Arbeiten außerhalb der Routine',
@@ -449,10 +449,10 @@ export const SERVICES: ServiceData[] = [
   },
   {
     slug: 'winterdienst-hausmeisterservice',
-    short: 'Verkehrssicher durchs ganze Jahr',
+    short: 'Räumen, Streuen, Objektbetreuung',
     path: '/leistungen/winterdienst-hausmeisterservice',
     name: 'Winterdienst & Hausmeisterservice',
-    tag: 'Verkehrssicher',
+    tag: 'Ganzjährig',
     heroTitle: 'Winterdienst und Hausmeisterservice in Villingen-Schwenningen',
     heroLead:
       'Winterdienst bedeutet Räumen und Streuen Ihrer Flächen, damit Sie Ihre Verkehrssicherungspflicht erfüllen. AHAD Cleaning übernimmt das für Unternehmen in Villingen-Schwenningen und dokumentiert jeden Einsatz. Das ganze Jahr über übernimmt der Hausmeisterservice die technische Objektbetreuung.',
@@ -472,7 +472,7 @@ export const SERVICES: ServiceData[] = [
       {
         icon: <AlarmClockCheck className="w-7 h-7 text-accent" />,
         title: 'Einsatzbereit ab 4 Uhr',
-        text: 'Wetterüberwachung und frühe Räumzeiten: Ihre Flächen sind geräumt und gestreut, bevor der Betrieb startet.',
+        text: 'Wetterüberwachung und frühe Räumzeiten: Wir planen die Einsätze so, dass die vereinbarten Flächen vor Betriebsbeginn geräumt und gestreut sind.',
       },
       {
         icon: <ClipboardCheck className="w-7 h-7 text-brand" />,
@@ -485,11 +485,11 @@ export const SERVICES: ServiceData[] = [
       'Vom Schneeräumen vor Betriebsbeginn bis zur Kleinreparatur zwischendurch: Wir halten Ihr Objekt das ganze Jahr sicher und in Ordnung.',
     scope: [
       'Räum- & Streudienst mit Wetterüberwachung',
-      'Dokumentierte Einsatzprotokolle (Haftungsnachweis)',
+      'Einsatzprotokolle mit Zeit, Fläche und Maßnahme',
       'Kontrollgänge & technische Sichtprüfungen',
       'Kleinreparaturen & Lampentausch',
       'Grünpflege & Außenanlagenbetreuung',
-      'Rufbereitschaft für Notfälle',
+      'Kurzfristige Einsätze nach Absprache',
     ],
     faqs: [
       {
@@ -500,7 +500,7 @@ export const SERVICES: ServiceData[] = [
       {
         question: 'Ab wann sind die Flächen geräumt?',
         answer:
-          'Wir überwachen die Wetterlage und beginnen bei Bedarf ab 4 Uhr morgens. Verkehrswege, Zufahrten und Parkflächen sind sicher begehbar, bevor Ihre Mitarbeitenden und Kunden eintreffen.',
+          'Wir überwachen die Wetterlage und beginnen bei Bedarf ab 4 Uhr morgens. Wir planen die Einsätze so, dass die vereinbarten Flächen vor Betriebsbeginn geräumt und gestreut sind.',
       },
       {
         question: 'In welchen Orten bieten Sie Winterdienst an?',
@@ -518,7 +518,7 @@ export const SERVICES: ServiceData[] = [
   },
   {
     slug: 'kuechenabluftreinigung-vdi-2052',
-    short: 'Brandschutzkonform nach VDI 2052',
+    short: 'Mit Fotos und Protokoll',
     path: '/leistungen/kuechenabluftreinigung-vdi-2052',
     name: 'Küchenabluftreinigung (VDI 2052)',
     tag: 'Brandschutz & Hygiene',
@@ -580,18 +580,18 @@ export const SERVICES: ServiceData[] = [
       },
     ],
     ctaTitle: 'Abluftanlage prüfen lassen',
-    ctaLead: 'Wir prüfen Verschmutzungsgrad und Intervall und liefern den Nachweis, den Ihre Versicherung verlangt.',
+    ctaLead: 'Wir prüfen Verschmutzungsgrad und Intervall und dokumentieren die Reinigung mit Fotos und Protokoll. Welchen Nachweis Ihre Versicherung verlangt, klären Sie bitte vorab mit ihr.',
   },
 ];
 
 /**
- * Vertiefende Leistungsseiten zu einzelnen Arbeiten aus den acht Leistungsbereichen.
+ * Vertiefende Leistungsseiten zu einzelnen Arbeiten aus den Leistungsbereichen.
  * Eigene URL für eigene Suchanfragen, aber kein neunter Bereich in Menüs und Zählern.
  */
 export const DETAIL_SERVICES: ServiceData[] = [
   {
     slug: 'maschinenreinigung',
-    short: 'Maschinen & Anlagen',
+    short: 'Nach Herstellervorgaben, mit Protokoll',
     path: '/leistungen/maschinenreinigung',
     name: 'Maschinenreinigung',
     tag: 'Industrie',

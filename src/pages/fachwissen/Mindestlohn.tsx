@@ -157,7 +157,7 @@ export default function FachwissenMindestlohn() {
                     to="/karriere/bewerbung"
                     className="inline-block py-1.5 font-semibold text-mint underline decoration-2 underline-offset-4 hover:text-white"
                   >
-                    Direkt bewerben in {languages.length} Sprachen, ohne Lebenslauf
+                    In vier Schritten bewerben, in {languages.length} Sprachen und ohne Lebenslauf
                   </Link>
                   <span className="block">
                     {languages.map((language, index) => (

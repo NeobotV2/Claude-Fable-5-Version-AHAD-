@@ -23,7 +23,7 @@ type ApiPayload = {
 };
 
 const FIELD_LABELS: Record<string, string> = {
-  contactPerson: 'Ansprechperson',
+  contactPerson: 'Name',
   company: 'Unternehmen',
   companyName: 'Unternehmen',
   email: 'E-Mail',
@@ -33,7 +33,7 @@ const FIELD_LABELS: Record<string, string> = {
   services: 'Leistungen',
   objectType: 'Objektart',
   areaSize: 'Fläche',
-  frequency: 'Turnus',
+  frequency: 'Häufigkeit',
   location: 'Einsatzort',
   preferredTime: 'Zeitfenster',
   name: 'Name',

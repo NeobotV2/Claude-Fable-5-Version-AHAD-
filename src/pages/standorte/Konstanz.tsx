@@ -133,7 +133,7 @@ const LOCAL_FAQS: FAQItem[] = [
       'Wir betreuen Kunden von Radolfzell über Singen und Stockach bis Überlingen und Meersburg, dazu Reichenau, Allensbach und Engen sowie die weitere Bodenseeregion.',
   },
   {
-    question: 'Arbeiten Sie mit umweltschonenden Reinigungsverfahren?',
+    question: 'Wie wählen Sie Reinigungsmittel und Verfahren aus?',
     answer:
       'Die geeigneten Reinigungsmittel und Verfahren legen wir abhängig von Oberfläche, Nutzung, Hygieneanforderungen und den vereinbarten Umweltkriterien fest.',
   },
@@ -162,7 +162,7 @@ export default function StandortKonstanz() {
       <PageHero
         eyebrow="Einsatzgebiet · Bodenseeregion"
         title="Gebäudereinigung in Konstanz"
-        lead="AHAD Cleaning reinigt Büros, Gewerbe- und Industrieobjekte in Konstanz und der Bodenseeregion, von Radolfzell und Singen über Stockach und Überlingen bis Meersburg und Kreuzlingen. Zum Angebot gehören Büro- und Unterhaltsreinigung sowie Fenster-, Industrie-, Bauend- und Sonderreinigung."
+        lead="AHAD Cleaning reinigt Büros, Gewerbe- und Industrieobjekte in Konstanz und der Bodenseeregion, von Radolfzell und Singen über Stockach und Überlingen bis Meersburg. Zum Angebot gehören Büro- und Unterhaltsreinigung sowie Fenster-, Industrie-, Bauend- und Sonderreinigung."
         image={IMG.bodensee}
         imageAlt="Konstanz am Bodensee — Luftaufnahme der Stadt"
         crumbs={[{ label: 'Standorte', href: '/standorte' }, { label: 'Konstanz' }]}
@@ -186,7 +186,7 @@ export default function StandortKonstanz() {
                   'Glas- & Fassadenreinigung',
                   'Unterhaltsreinigung für öffentliche Einrichtungen',
                   'Objektbezogene Einsatz- und Terminplanung',
-                  'Umweltschonende Reinigungsmittel',
+                  'Umweltmanagement nach ISO 14001',
                 ].map((item) => (
                   <li key={item} className="py-3 border-b border-line font-medium text-navy">
                     {item}
@@ -236,7 +236,7 @@ export default function StandortKonstanz() {
           {/* Branchen vor Ort */}
           <div className="section-y-sm border-t border-line">
             <h2 className="display-md text-navy mb-4">Branchen, die wir in Konstanz & am Bodensee betreuen</h2>
-            <p className="text-lg text-slate mb-10 max-w-3xl leading-relaxed">Tourismus, Gesundheit und Gewerbe prägen die Bodenseeregion. Wir reinigen für diese Branchen umweltschonend und diskret im laufenden Betrieb.</p>
+            <p className="text-lg text-slate mb-10 max-w-3xl leading-relaxed">Tourismus, Gesundheit und Gewerbe prägen die Bodenseeregion. Wir reinigen für diese Branchen diskret im laufenden Betrieb.</p>
             <RuleColumns cols={3} items={LOCAL_BRANCHEN.map((entry) => ({ title: entry.title, text: entry.desc, to: entry.to }))} />
           </div>
 
@@ -260,7 +260,7 @@ export default function StandortKonstanz() {
                   etwa die Logistik in der Altstadt.
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 border-t border-white/30">
-                  <p className="py-3.5 border-b border-white/15 font-medium">Umweltschonende Verfahren</p>
+                  <p className="py-3.5 border-b border-white/15 font-medium">Umweltmanagement nach ISO 14001</p>
                   <p className="py-3.5 border-b border-white/15 font-medium">Spezialisierung auf Tourismus</p>
                 </div>
               </div>

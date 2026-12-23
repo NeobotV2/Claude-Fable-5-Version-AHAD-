@@ -59,7 +59,7 @@ export function confirmationFor(
         ['Objekt', lead.data.objectType],
         ['Leistungen', lead.data.services.join(', ')],
         ['Fläche', lead.data.areaSize],
-        ['Turnus', lead.data.frequency],
+        ['Häufigkeit', lead.data.frequency],
       ]
     : [];
   const steps = offer

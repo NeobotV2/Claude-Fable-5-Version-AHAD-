@@ -71,9 +71,17 @@ export default function IndustryPage({ branche }: { branche: BrancheData }) {
           <div className="lg:col-span-5">
             <p className="eyebrow text-mint mb-3">Unser Vorgehen</p>
             <h2 className="display-lg text-white">So lösen wir das für {branche.name}</h2>
-            <ButtonLink to="/ahad-system" variant="white" arrow className="mt-9">
-              Mehr zum AHAD System
-            </ButtonLink>
+            <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
+              <ButtonLink to={offerUrl} variant="white" arrow>
+                Kostenlose Besichtigung anfragen
+              </ButtonLink>
+              <Link
+                to="/ahad-system"
+                className="py-2.5 font-semibold text-white underline decoration-mint decoration-2 underline-offset-4 hover:text-mint"
+              >
+                Mehr zum AHAD System
+              </Link>
+            </div>
           </div>
           <ul className="lg:col-span-7 border-t border-white/30">
             {branche.solutions.map((solution) => (
@@ -130,7 +138,7 @@ export default function IndustryPage({ branche }: { branche: BrancheData }) {
       <CTABand
         ctaTo={offerUrl}
         title={`Reinigung für ${branche.name} anfragen`}
-        lead={`Wir besprechen mit Ihnen die Anforderungen in ${branche.name} und klären Bedarf und nächste Schritte persönlich.`}
+        lead="Beschreiben Sie uns Objekt, Leistungen und Umfang. Den Termin für die Besichtigung stimmen wir persönlich mit Ihnen ab."
       />
     </div>
   );

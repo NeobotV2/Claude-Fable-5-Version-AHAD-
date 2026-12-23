@@ -9,6 +9,7 @@ import FactRow from '@/components/ui/FactRow';
 import RuleColumns from '@/components/ui/RuleColumns';
 import ClientLogos from '@/components/ClientLogos';
 import CTABand from '@/components/CTABand';
+import SalesContact from '@/components/SalesContact';
 import { IMG } from '@/lib/images';
 import { CLAIM_VERIFICATIONS, CLIENT_REFERENCES, EMPLOYEE_COUNT, SITE, STATS, canPublishVerification } from '@/lib/site';
 
@@ -27,7 +28,7 @@ const values = [
   },
   {
     title: 'Verantwortung',
-    text: 'Umweltschonende Verfahren, faire Arbeitsbedingungen und regionale Verwurzelung in Süddeutschland.',
+    text: 'Umweltmanagement nach ISO 14001, faire Arbeitsbedingungen und regionale Verwurzelung in Süddeutschland.',
   },
 ];
 
@@ -70,13 +71,8 @@ export default function Unternehmen() {
 
       <PageHero
         eyebrow="Über uns"
-        title={
-          <>
-            <span className="block">Wir sind die,{' '}</span>
-            <span className="block">die Wort halten.</span>
-          </>
-        }
-        lead="AHAD Cleaning ist ein inhabergeführtes Gebäudedienstleistungsunternehmen aus Villingen-Schwenningen. Wir organisieren die Reinigung Ihrer Gebäude so, dass Sie sich nicht selbst darum kümmern müssen."
+        title="Inhabergeführte Gebäudereinigung aus Villingen-Schwenningen"
+        lead="Wir halten Wort. AHAD Cleaning organisiert die Reinigung Ihrer Gebäude so, dass Sie sich nicht selbst darum kümmern müssen."
         image={IMG.team}
         crumbs={[{ label: 'Unternehmen' }]}
         cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot' }}
@@ -151,6 +147,7 @@ export default function Unternehmen() {
             <h2 id="unternehmensdaten" className="display-md text-navy">
               Die AHAD Cleaning Company GmbH
             </h2>
+            <SalesContact className="mt-8" />
           </div>
           <dl className="lg:col-span-8 border-t border-navy">
             {companyFacts.map((fact) => (
@@ -189,7 +186,7 @@ export default function Unternehmen() {
               Offene Stellen
             </ButtonLink>
             <ButtonLink to="/karriere/bewerbung" variant="outline-light">
-              Direkt bewerben
+              In vier Schritten bewerben
             </ButtonLink>
           </div>
         </div>

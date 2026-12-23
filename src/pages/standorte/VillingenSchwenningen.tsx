@@ -63,7 +63,7 @@ const LOCAL_BRANCHEN = [
   {
     title: 'Medizintechnik, Praxen & Kliniken',
     to: '/branchen/medizintechnik',
-    desc: 'In der Medizintechnik-Region Schwarzwald-Baar gelten hohe Hygieneanforderungen. Wir arbeiten nach dokumentierten, validierten Abläufen und liefern Nachweise für Audits.',
+    desc: 'In der Medizintechnik-Region Schwarzwald-Baar gelten hohe Hygieneanforderungen. Wir reinigen nach Ihren SOPs und Hygieneplänen und dokumentieren die Ausführung.',
   },
   {
     title: 'Handel & Gewerbeobjekte',
@@ -136,9 +136,9 @@ const LOCAL_FAQS: FAQItem[] = [
       'Von unserer Zentrale in Villingen-Schwenningen aus bieten wir Unternehmen Unterhaltsreinigung, Glas- und Fassadenreinigung, Industrie- und Produktionsreinigung, Baureinigung, Sonder- und Grundreinigung sowie Winterdienst und Hausmeisterservice an. Alle Leistungen koordiniert eine feste Objektleitung.',
   },
   {
-    question: 'Wie schnell ist AHAD in Villingen-Schwenningen vor Ort?',
+    question: 'Wie nah ist AHAD an meinem Betrieb?',
     answer:
-      'Unsere rechtliche Unternehmensadresse liegt in Villingen-Schwenningen (Max-Planck-Straße 11). Den möglichen Termin für eine Vor-Ort-Besichtigung stimmen wir objektbezogen mit Ihnen ab.',
+      'Unsere Zentrale liegt in der Max-Planck-Straße 11 in Villingen-Schwenningen. Von hier aus betreuen wir den Schwarzwald-Baar-Kreis.',
   },
   {
     question: 'Reinigen Sie auch in den Industrie- und Gewerbegebieten rund um Villingen-Schwenningen?',
@@ -209,7 +209,7 @@ export default function StandortVS() {
                   'Kurze Anfahrtswege',
                   'Persönliche Ansprechpartner in der Region',
                   'Alle Leistungsbereiche vor Ort',
-                  'Notfall-Service für Bestandskunden',
+                  'Kurzfristige Einsätze nach Absprache',
                   'Kenntnis der regionalen Wirtschaft',
                 ].map((item) => (
                   <li key={item} className="py-3 border-b border-line font-medium text-navy">

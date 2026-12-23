@@ -87,7 +87,7 @@ export const BRANCHEN: BrancheData[] = [
       'In der Medizintechnik hängen Zertifikate und Kundenvertrauen an dokumentierter Sauberkeit. Wir reinigen nach Ihren SOPs: mit festem, geschultem Personal und vollständigen Nachweisen.',
     seoTitle: 'Reinigung für Medizintechnik-Unternehmen | AHAD Cleaning',
     seoDescription:
-      'Auditfähige Reinigung für Medizintechnik und sensible Produktionsbereiche: ISO-konform, nach SOP, vollständig dokumentiert. Für Betriebe in Süddeutschland.',
+      'Auditfähige Reinigung für Medizintechnik und sensible Produktionsbereiche: nach Ihren SOPs, vollständig dokumentiert. Für Betriebe in Süddeutschland.',
     keywords: 'Reinigung Medizintechnik, Reinraumreinigung, ISO 13485 Reinigung, Hygienereinigung',
     icon: <Microscope className="w-6 h-6" />,
     image: IMG.brancheMedizin,
@@ -135,10 +135,10 @@ export const BRANCHEN: BrancheData[] = [
     slug: 'buero-verwaltung',
     path: '/branchen/buero-verwaltung',
     name: 'Büro & Verwaltung',
-    claim: 'Büros, Flure, Sanitärräume',
-    heroTitle: 'Büros, die jeden Tag einen guten Eindruck machen',
+    claim: 'Passend zu Ihren Bürozeiten',
+    heroTitle: 'Büroreinigung, um die sich intern niemand kümmern muss',
     heroLead:
-      'Empfang, Meetingräume, Arbeitsplätze, Sanitär: Wir halten Ihre Büros sauber und gepflegt, ohne dass sich intern jemand darum kümmern muss.',
+      'Empfang, Meetingräume, Arbeitsplätze, Sanitär: Wir halten Ihre Büros sauber und gepflegt.',
     seoTitle: 'Büroreinigung & Verwaltungsgebäude | AHAD Cleaning',
     seoDescription:
       'Büroreinigung für Unternehmen und Verwaltungen: feste Teams, planbare Qualität, digitale Nachweise. Villingen-Schwenningen, Stuttgart, Konstanz.',

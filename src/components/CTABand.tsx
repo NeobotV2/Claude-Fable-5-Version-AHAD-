@@ -15,9 +15,9 @@ interface CTABandProps {
  * (Formular oder Telefon).
  */
 export default function CTABand({
-  title = 'In vier Schritten zur Objektbesichtigung.',
-  lead = 'Beschreiben Sie Objekt, Leistung und Umfang. Wir melden uns persönlich zur Terminabstimmung. Das Angebot erstellen wir nach der Besichtigung.',
-  bullets = ['Bedarfserfassung per Formular', 'Unverbindliche Terminabstimmung', 'Angebot nach der Besichtigung'],
+  title = 'In drei Schritten zum Angebot.',
+  lead = 'Bei der Besichtigung zeigen wir Ihnen anonymisierte Prüfprotokolle und Leistungsverzeichnisse aus laufenden Objekten. Danach erstellen wir Ihr Angebot.',
+  bullets = ['Anfrage per Formular oder Telefon', 'Kostenlose Besichtigung vor Ort', 'Festpreisangebot'],
   ctaTo = '/angebot',
 }: CTABandProps) {
   return (

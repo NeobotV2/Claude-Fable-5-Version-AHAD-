@@ -212,7 +212,8 @@ export const LOCATION_PUBLICATIONS = {
 const PROMISE_CANDIDATES = [
   // Bewusst ohne Fristen (Entscheidung der Geschäftsführung): keine Stunden- oder Tagesangaben.
   { value: '0 €', label: 'für die Objektbesichtigung' },
-  { value: '100 %', label: 'dokumentierte Qualität' },
+  { value: 'Festpreis', label: 'nach Leistungsverzeichnis' },
+  { value: 'Nachbesserung', label: 'kostenfrei bei berechtigter Reklamation' },
 ] as const;
 
 export const PROMISES = canPublishVerification(CLAIM_VERIFICATIONS.serviceLevels)
@@ -230,7 +231,7 @@ const STAT_CANDIDATES = [
   // ohne jedes Jahr nachgepflegt werden zu müssen.
   { value: EMPLOYEE_COUNT, suffix: '', label: 'Mitarbeitende' },
   { value: 10, suffix: '+', label: 'Jahre am Markt' },
-  { value: 8, suffix: '', label: 'Leistungsbereiche' },
+  { value: 10, suffix: '', label: 'Leistungen' },
   { value: 3, suffix: '', label: 'Standorte in Süddeutschland' },
 ] as const;
 
@@ -266,7 +267,7 @@ export const GOOGLE_RATING =
 const TRUST_BADGE_CANDIDATES = [
   { icon: 'badge', label: 'ISO 9001 zertifiziert', sub: 'Qualitätsmanagement', verification: CLAIM_VERIFICATIONS.iso9001 },
   { icon: 'badge', label: 'ISO 14001 zertifiziert', sub: 'Umweltmanagement', verification: CLAIM_VERIFICATIONS.iso14001 },
-  { icon: 'users', label: 'Nur festangestellte Teams', sub: 'sozialversichert & sicherheitsüberprüft', verification: CLAIM_VERIFICATIONS.workforce },
+  { icon: 'users', label: 'Festangestellte Teams', sub: 'sozialversichert', verification: CLAIM_VERIFICATIONS.workforce },
   { icon: 'shield', label: 'Versichert', sub: 'Betriebshaftpflicht', verification: CLAIM_VERIFICATIONS.insurance },
 ] as const;
 
@@ -357,16 +358,25 @@ export const PROOF_POINTS = canPublishVerification(CLAIM_VERIFICATIONS.serviceLe
   : [];
 
 /**
- * Feste Objektleitung mit Gesicht — der wichtigste menschliche
- * Vertrauensanker. PLATZHALTER: echten Namen + Foto nachreichen
- * (Foto nach /public/team/objektleitung.jpg legen).
+ * Feste Objektleitung. Der Text ist eine Aussage des Unternehmens, kein Zitat:
+ * Anführungszeichen erst, wenn eine echte Person sie mit Namen freigibt.
  */
 export const OBJEKTLEITUNG = {
   name: 'Ihre feste Objektleitung',
   role: 'Direkter Ansprechpartner für Ihr Objekt',
   photo: '', // z. B. '/team/objektleitung.jpg' — leer => gebrandeter Platzhalter
-  quote:
-    'Sie erreichen mich direkt am Telefon, ohne Ticketsystem und Warteschleife. Ich kenne Ihr Objekt.',
+  text: 'Ihre Objektleitung erreichen Sie direkt am Telefon, ohne Ticketsystem und Warteschleife.',
+} as const;
+
+/**
+ * Ansprechpartner für Angebote. Name, Funktion und Zitat stehen wörtlich in der
+ * veröffentlichten Meldung zu Güntzel Objekt-Service (ein Test vergleicht beides).
+ */
+export const SALES_CONTACT = {
+  name: 'Muhammet Ali Yerlikaya',
+  role: 'Prokurist und Vertriebsleiter',
+  quote: 'Wir sind selbst ein Familienbetrieb aus Villingen-Schwenningen und kennen diese Arbeit.',
+  quoteSource: '/aktuelles/guentzel-objekt-service-fortfuehrung',
 } as const;
 
 /**
@@ -438,8 +448,9 @@ export interface Review {
  * Echte, öffentliche Google-Rezensionen (Auswahl im Wortlaut).
  * Reihenfolge bewusst nach B2B-Aussagekraft: zuerst die Bewertung, die den
  * vollständigen Ablauf (Vorbesichtigung, Angebot, Ausführung, Dokumentation)
- * beschreibt, dann sachliche Empfehlungen; die saloppste Stimme steht zuletzt.
- * Inhalte unverändert — nur die Anordnung ist kuratiert.
+ * beschreibt, dann sachliche Empfehlungen. Bewertungen zu privaten Aufträgen
+ * (Fenster, Carport) fehlen bewusst; alle stehen im verlinkten Google-Profil.
+ * Inhalte unverändert — nur Auswahl und Anordnung sind kuratiert.
  */
 /** Öffentliche Google-Rezensionen im Wortlaut; Wiedergabe dokumentiert freigegeben. */
 const REVIEW_CANDIDATES: Review[] = [
@@ -454,18 +465,6 @@ const REVIEW_CANDIDATES: Review[] = [
     author: 'Marvin Krüger',
     rating: 5,
     text: 'Kann ich nur empfehlen! Toller Service — sehr freundliche und kompetente Kommunikation. Besser geht es eigentlich nicht mehr.',
-  },
-  {
-    author: 'Annelene Dethlefsen',
-    rating: 5,
-    text:
-      'Tolle Dienstleistung: Fenster und Rahmen von innen und außen inkl. Carport-Überdachung — alles super sauber. Vielen Dank an das Reinigungsteam.',
-  },
-  {
-    author: 'Inge Hauser',
-    rating: 5,
-    text:
-      'Bin mega zufrieden, und der Mann, der unsere Fenster gereinigt hat, war so sympathisch, lieb und nett. Wir waren begeistert! Wir werden im Frühjahr den nächsten Auftrag an Sie weitergeben.',
   },
 ];
 

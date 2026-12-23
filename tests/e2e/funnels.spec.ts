@@ -40,7 +40,7 @@ test('offer funnel completes with one contact channel and preserves PII-free att
   await page.getByRole('button', { name: 'Täglich' }).click();
   await page.getByRole('button', { name: /^Weiter/ }).click();
   await afterStepChange(page);
-  await page.getByLabel('Ansprechperson *').fill('E2E Kontakt');
+  await page.getByLabel('Ihr Name *').fill('E2E Kontakt');
   await page.getByLabel('E-Mail').fill('e2e@example.com');
   await page.getByRole('button', { name: 'Besichtigung anfragen' }).click();
 
@@ -115,6 +115,7 @@ test('application profile reaches the API without WhatsApp consent', async ({ pa
   await page.getByRole('button', { name: 'Bewerbung absenden' }).click();
 
   await expect(page.getByRole('heading', { name: 'Bewerbung gesendet' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Bewerbung gesendet' })).toContainText('Wir melden uns persönlich unter 0170 1234567 bei dir.');
   const payload = captured();
   expect(payload?.type).toBe('job_application');
   expect(payload?.data?.jobId).toBe('reinigungskraft-vs');
@@ -187,7 +188,7 @@ test('on a phone the main button comes first and a missing contact channel focus
   await page.getByRole('button', { name: /^Weiter/ }).click();
   await afterStepChange(page);
   await above(/Besichtigung anfragen/, /Zurück/);
-  await page.getByLabel('Ansprechperson *').fill('E2E Kontakt');
+  await page.getByLabel('Ihr Name *').fill('E2E Kontakt');
   await page.locator('main').getByRole('button', { name: 'Besichtigung anfragen' }).click();
   await expect(page.getByRole('alert')).toContainText('E-Mail-Adresse oder Telefonnummer');
   await expect(page.getByLabel('E-Mail')).toBeFocused();
@@ -213,7 +214,7 @@ test('contact details survive a detour to the contact form and are gone after se
   await page.getByRole('button', { name: 'Täglich' }).click();
   await page.getByRole('button', { name: /^Weiter/ }).click();
   await afterStepChange(page);
-  await page.getByLabel('Ansprechperson *').fill('Eva Beispiel');
+  await page.getByLabel('Ihr Name *').fill('Eva Beispiel');
   await page.getByLabel('E-Mail').fill('eva@example.com');
 
   await page.getByRole('link', { name: 'kurze Nachricht senden' }).click();
@@ -222,7 +223,7 @@ test('contact details survive a detour to the contact form and are gone after se
   expect(await page.evaluate(() => JSON.stringify({ ...sessionStorage, ...localStorage }))).not.toContain('eva@example.com');
 
   await page.goBack();
-  await expect(page.getByLabel('Ansprechperson *')).toHaveValue('Eva Beispiel');
+  await expect(page.getByLabel('Ihr Name *')).toHaveValue('Eva Beispiel');
   await page.locator('main').getByRole('button', { name: 'Besichtigung anfragen' }).click();
   await expect(page.getByRole('heading', { name: 'Anfrage übermittelt' })).toBeVisible();
   await expect(page.getByText('eva@example.com')).toBeVisible();
