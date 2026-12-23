@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import ButtonLink from '@/components/ui/Button';
 import HeadlineText from '@/components/ui/HeadlineText';
 import { SITE } from '@/lib/site';
-import { intrinsicSizeFor, srcSetFor } from '@/lib/images';
+import { heroFocusFor, intrinsicSizeFor, srcSetFor } from '@/lib/images';
 import { jsonLd } from '@/lib/jsonld';
 import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
@@ -25,6 +25,8 @@ interface PageHeroProps {
   lead?: ReactNode;
   image?: string;
   imageAlt?: string;
+  /** Gruppenfoto: steht bis xl in voller Breite unter dem Text, damit niemand abgeschnitten wird. */
+  imageWide?: boolean;
   crumbs?: Crumb[];
   cta?: { label: string; to: string };
   secondaryCta?: { label: string; to?: string; href?: string; onClick?: (e: React.MouseEvent) => void };
@@ -47,6 +49,7 @@ export default function PageHero({
   lead,
   image,
   imageAlt = '',
+  imageWide = false,
   crumbs,
   cta,
   secondaryCta,
@@ -156,16 +159,26 @@ export default function PageHero({
       )}
 
       {image ? (
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-          <div className="flex lg:justify-end">{text}</div>
-          <div className="relative aspect-[3/2] lg:aspect-auto bg-navy/5">
+        <div
+          className={cn(
+            'grid grid-cols-1',
+            imageWide ? 'xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]' : 'lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]',
+          )}
+        >
+          <div className={cn('flex', imageWide ? 'xl:justify-end' : 'lg:justify-end')}>{text}</div>
+          <div
+            className={cn(
+              'relative aspect-[3/2] bg-navy/5',
+              imageWide ? 'lg:aspect-[2/1] xl:aspect-auto' : 'lg:aspect-auto',
+            )}
+          >
             <img
               src={image}
               srcSet={srcSetFor(image)}
               sizes={HERO_SIZES}
               alt={imageAlt}
               {...intrinsicSizeFor(image)}
-              className="absolute inset-0 w-full h-full object-cover"
+              className={cn('absolute inset-0 w-full h-full object-cover', heroFocusFor(image))}
               loading="eager"
               // LCP-Kandidat jeder Unterseite – React 18 reicht nur lowercase `fetchpriority` durch
               {...{ fetchpriority: 'high' }}

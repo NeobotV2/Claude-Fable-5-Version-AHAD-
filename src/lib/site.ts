@@ -45,7 +45,12 @@ export const SITE = {
 } as const;
 
 /** Fertiger WhatsApp-Deeplink mit vorbefülltem Text. */
-export const WHATSAPP_HREF = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(SITE.whatsappText)}`;
+const whatsappHref = (text: string) => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`;
+export const WHATSAPP_HREF = whatsappHref(SITE.whatsappText);
+/** Nach abgeschickter Anfrage: knüpft an, statt noch einmal von vorn zu fragen. */
+export const WHATSAPP_FOLLOW_UP_HREF = whatsappHref(
+  'Guten Tag, ich habe gerade über Ihre Website eine Besichtigung angefragt und möchte etwas ergänzen: ',
+);
 
 /** Pfade, auf denen schwebende Conversion-Elemente (Sticky-Leiste, WhatsApp) verborgen bleiben. */
 export const CONVERSION_HIDDEN_PATHS = ['/angebot', '/karriere/bewerbung', '/admin'] as const;

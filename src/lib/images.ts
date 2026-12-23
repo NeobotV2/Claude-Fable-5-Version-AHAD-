@@ -112,3 +112,16 @@ export const IMG = {
 } as const;
 
 export type ImageKey = keyof typeof IMG;
+
+/**
+ * Bildausschnitt für Seitenköpfe. Dort ist die Fläche höher als breit, mittig beschnitten
+ * verlöre das Foto links Schriftzug oder Gesicht. Klassen statt style-Attribut (CSP).
+ */
+const HERO_FOCUS: Record<string, string> = {
+  [IMG.heroLowAngle]: 'object-left',           // Rückenlogo vollständig
+  [IMG.brancheIndustrie]: 'object-left',       // „ahad-cleaning.de“ auf der Weste
+  [IMG.sonderreinigung]: 'object-[22%_50%]',   // Gesicht nicht am Rand
+  [IMG.branchen]: 'object-[36%_50%]',          // Gesicht und Hand im Bild
+};
+
+export const heroFocusFor = (url: string): string => HERO_FOCUS[url] ?? 'object-center';

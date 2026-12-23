@@ -94,6 +94,7 @@ function isNavItemActive(pathname: string, link: NavItem): boolean {
  */
 export default function Header() {
   const location = useLocation();
+  const isOfferPage = location.pathname.replace(/\/$/, '') === '/angebot';
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mobileActiveDropdown, setMobileActiveDropdown] = useState<string | null>(null);
@@ -508,9 +509,12 @@ export default function Header() {
                 <Phone size={19} aria-hidden="true" />
               </a>
 
-              <ButtonLink to="/angebot" arrow className="hidden sm:inline-flex flex-shrink-0 whitespace-nowrap px-2.5 xl:px-3.5 py-2 xl:py-2.5 text-sm xl:text-nav">
-                Besichtigung anfragen
-              </ButtonLink>
+              {/* Im Anfrageformular würde der Knopf auf Schritt 1 zurückwerfen. */}
+              {!isOfferPage && (
+                <ButtonLink to="/angebot" arrow className="hidden sm:inline-flex flex-shrink-0 whitespace-nowrap px-2.5 xl:px-3.5 py-2 xl:py-2.5 text-sm xl:text-nav">
+                  Besichtigung anfragen
+                </ButtonLink>
+              )}
 
               <button
                 ref={mobileMenuTriggerRef}
@@ -665,9 +669,11 @@ export default function Header() {
             </div>
 
             <div className="p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] border-t border-line flex-shrink-0 space-y-3">
-              <ButtonLink to="/angebot" size="lg" arrow className="w-full" onClick={closeMobileMenuForNavigation}>
-                Besichtigung anfragen
-              </ButtonLink>
+              {!isOfferPage && (
+                <ButtonLink to="/angebot" size="lg" arrow className="w-full" onClick={closeMobileMenuForNavigation}>
+                  Besichtigung anfragen
+                </ButtonLink>
+              )}
               <a href={SITE.phoneHref} className={buttonClasses('outline', 'lg', 'w-full')}>
                 <Phone size={16} aria-hidden="true" />
                 {SITE.phone}

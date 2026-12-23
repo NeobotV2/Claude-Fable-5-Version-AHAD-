@@ -228,7 +228,12 @@ test('contact details survive a detour to the contact form and are gone after se
   await expect(page.getByRole('heading', { name: 'Anfrage übermittelt' })).toBeVisible();
   await expect(page.getByText('eva@example.com')).toBeVisible();
 
-  // „Besichtigung anfragen“ im Kopf öffnet danach ein leeres Formular statt derselben Dankeseite.
+  // Der WhatsApp-Text knüpft an die Anfrage an, im Kopf fehlt der überflüssige Knopf.
+  await expect(page.getByRole('link', { name: 'Per WhatsApp schreiben' })).toHaveAttribute('href', /Besichtigung%20angefragt/);
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Besichtigung anfragen' })).toHaveCount(0);
+
+  // Von einer anderen Seite öffnet „Besichtigung anfragen“ ein leeres Formular statt derselben Dankeseite.
+  await page.getByRole('link', { name: 'Zurück zur Startseite' }).click();
   await page.getByRole('banner').getByRole('link', { name: 'Besichtigung anfragen' }).click();
   await expect(page.getByRole('heading', { name: 'Um welches Objekt geht es?' })).toBeVisible();
   await expect(pressed(page)).toHaveCount(0);
