@@ -39,6 +39,10 @@ Stand: 12. Juli 2026
 - Ohne JavaScript bleiben öffentliche Kerninhalte und Bilder sichtbar; Formulare dürfen einen verständlichen Fallback-Telefonweg zeigen.
 - Bei einem Rollback müssen App und API gemeinsam zurückgerollt werden. Firestore-Regeln nicht auf öffentliche Browser-Creates zurücksetzen; stattdessen die letzte funktionierende Serverversion wiederherstellen.
 
+## Live-Formulartest
+
+`tests-live/` füllt die drei Formulare auf der echten Website aus und erzeugt dabei echte, mit „TEST“ markierte Anfragen. Der Workflow `Live-Formulartest` startet bei jeder Änderung an `tests-live/**` auf dem Arbeitsbranch oder manuell, deshalb vorher ankündigen. Er prüft, dass die interne Mail verschickt wurde (`notificationSent`). Anfragen unter 500 ms Ausfüllzeit verwirft der Spamschutz still mit einer Erfolgsantwort; der Test wartet deshalb vor dem Absenden.
+
 ## Noch externe Freigaben
 
 - Die Vercel-Domainkonfiguration und ein echter Produktions-Testlead können nicht aus dem Repository heraus bestätigt werden.
