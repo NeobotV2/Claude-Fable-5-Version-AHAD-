@@ -173,7 +173,7 @@ export const ISO_CERTIFICATE_DETAILS = {
 
 /** Niederlassungen neben der Zentrale. Besuche nur nach Terminvereinbarung. */
 export const BRANCH_OFFICES = {
-  stuttgart: { name: 'Stuttgart', street: 'Humboldtstraße\u00a028', zip: '70771', city: 'Leinfelden-Echterdingen' },
+  stuttgart: { name: 'Stuttgart', street: 'Humboldtstraße\u00a027', zip: '70771', city: 'Leinfelden-Echterdingen' },
   konstanz: { name: 'Konstanz', street: 'Brückengasse\u00a01b', zip: '78462', city: 'Konstanz' },
 } as const;
 
