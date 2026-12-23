@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { confirmationEnabled, confirmationFor } from '../api/_lib/lead-confirmation.ts';
+import { confirmationEnabled, confirmationFor, confirmationSender } from '../api/_lib/lead-confirmation.ts';
 import { validateLeadPayload, type ValidLead } from '../api/_lib/lead-validation.ts';
 
 const OWN = 'AHAD Cleaning <noreply@ahad-cleaning.de>';
@@ -75,4 +75,18 @@ test('the confirmation names the company as the legal notice does and promises n
     assert.ok(impressum.includes(fact) && mail.text.includes(fact), fact);
   }
   assert.equal(/\d+\s*(h|Std|Stunden|Tagen?|Werktag)/i.test(mail.text), false);
+});
+
+test('customers always get the confirmation from the own domain, never from the test sender', () => {
+  const company = 'AHAD Cleaning <info@ahad-cleaning.de>';
+  for (const configured of [undefined, '', 'AHAD Cleaning <onboarding@resend.dev>', 'AHAD <info@ahad-cleaning.de.evil.example>']) {
+    assert.equal(confirmationSender(configured), company);
+  }
+  assert.equal(confirmationSender(OWN), OWN);
+  assert.equal(confirmationFor(offer(), { from: confirmationSender(undefined) })?.from, company);
+  assert.equal(confirmationFor(offer(), { from: confirmationSender(undefined), flag: 'off' }), null);
+
+  // Die Meldung an AHAD bleibt beim bisherigen Absender.
+  const api = readFileSync(new URL('../api/send-email.ts', import.meta.url), 'utf8');
+  assert.match(api, /const from = process\.env\.RESEND_FROM \|\| 'AHAD Cleaning <onboarding@resend\.dev>';/);
 });

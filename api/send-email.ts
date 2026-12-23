@@ -7,7 +7,7 @@ import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { FieldValue, Timestamp, type DocumentReference } from 'firebase-admin/firestore';
 import { Resend } from 'resend';
 import { getAdminFirestore, StorageNotConfiguredError } from './_lib/firebase-admin.js';
-import { confirmationFor } from './_lib/lead-confirmation.js';
+import { confirmationFor, confirmationSender } from './_lib/lead-confirmation.js';
 import {
   type ValidLead,
   validIdempotencyKey,
@@ -341,7 +341,10 @@ async function sendConfirmation(lead: ValidLead, requestId: string): Promise<boo
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey) return false;
   try {
-    const mail = confirmationFor(lead, { from: process.env.RESEND_FROM, flag: process.env.LEAD_CONFIRMATION });
+    const mail = confirmationFor(lead, {
+      from: confirmationSender(process.env.RESEND_FROM),
+      flag: process.env.LEAD_CONFIRMATION,
+    });
     if (!mail) return false;
     const { idempotencyKey, ...message } = mail;
     const { error } = await new Resend(apiKey).emails.send(message, { idempotencyKey });
