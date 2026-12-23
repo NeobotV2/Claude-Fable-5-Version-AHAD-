@@ -30,6 +30,17 @@ export function senderDomain(from: string): string {
   return address.trim().toLowerCase().split('@')[1] ?? '';
 }
 
+/**
+ * Absender der Bestätigung: `RESEND_FROM`, sobald es auf der eigenen Domain liegt, sonst
+ * die Firmenadresse. Die internen Mails behalten unabhängig davon ihren Absender: Ist die
+ * Domain bei Resend (noch) nicht bestätigt, fällt nur die Bestätigung aus, nie die Meldung
+ * an AHAD.
+ */
+export function confirmationSender(configured: string | undefined): string {
+  const value = configured?.trim() ?? '';
+  return confirmationEnabled(value, undefined) ? value : `AHAD Cleaning <${REPLY_TO}>`;
+}
+
 export function confirmationEnabled(from: string | undefined, flag: string | undefined): boolean {
   if (flag?.trim().toLowerCase() === 'off') return false;
   const domain = senderDomain(from ?? '');
