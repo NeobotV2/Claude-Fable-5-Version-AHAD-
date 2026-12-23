@@ -22,6 +22,8 @@ async function submitAndReport(page: Page, label: string, submit: () => Promise<
   expect.soft(JSON.parse(body).notificationSent, `${label}: interne Mail verschickt`).toBe(true);
   // „stored: true“ meldet auch der Spamschutz; erst mit leadId ist die Anfrage wirklich gespeichert.
   expect.soft(JSON.parse(body).stored && Boolean(JSON.parse(body).leadId), `${label}: in der Datenbank gespeichert`).toBe(true);
+  // Bewerbungen bekommen bewusst keine Bestätigung per E-Mail.
+  if (label !== 'Bewerbung') expect.soft(JSON.parse(body).confirmationSent, `${label}: Bestätigung an den Kunden verschickt`).toBe(true);
   await page.waitForTimeout(1500);
   const alert = page.getByRole('alert');
   if (await alert.count()) console.log(`### ${label}: Fehlermeldung im Formular: ${(await alert.first().innerText()).replace(/\s+/g, ' ')}`);
