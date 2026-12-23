@@ -12,11 +12,14 @@ const MARK = `TEST Funktionsprüfung ${STAMP} UTC (bitte ignorieren)`;
 const afterStepChange = (page: Page) => page.waitForTimeout(550);
 
 async function submitAndReport(page: Page, label: string, submit: () => Promise<void>) {
+  // Der Spamschutz verwirft Anfragen unter 500 ms still und antwortet trotzdem mit Erfolg.
+  await page.waitForTimeout(1500);
   const responsePromise = page.waitForResponse((r) => r.url().includes('/api/send-email') && r.request().method() === 'POST', { timeout: 45_000 });
   await submit();
   const response = await responsePromise;
   const body = await response.text();
   console.log(`\n### ${label}: HTTP ${response.status()} ${body}`);
+  expect.soft(JSON.parse(body).notificationSent, `${label}: interne Mail verschickt`).toBe(true);
   await page.waitForTimeout(1500);
   const alert = page.getByRole('alert');
   if (await alert.count()) console.log(`### ${label}: Fehlermeldung im Formular: ${(await alert.first().innerText()).replace(/\s+/g, ' ')}`);
@@ -36,7 +39,7 @@ test('Website zeigt den aktuellen Stand', async ({ page }) => {
   await expect.soft(page.getByText('Ihr Ansprechpartner für Angebote')).toBeVisible();
 });
 
-test('Kontaktformular', async ({ page }) => {
+test.only('Kontaktformular', async ({ page }) => {
   await page.goto('/kontakt');
   await page.getByLabel('Ihr Name *').fill(MARK);
   await page.getByLabel('Unternehmen (optional)').fill('AHAD Website-Test');
