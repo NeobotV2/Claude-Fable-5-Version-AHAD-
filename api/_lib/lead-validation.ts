@@ -125,6 +125,8 @@ const REQUIREMENTS = [
   'Auditfähige Nachweise',
   'Reinigung im laufenden Betrieb',
   'Hygieneplan / Desinfektion',
+  'Umweltmanagement nach ISO 14001',
+  // Frühere Bezeichnung: Seiten, die beim Besucher noch offen sind, schicken sie weiterhin.
   'Umweltschonende Verfahren',
   'Bestehendes Leistungsverzeichnis (LV)',
 ] as const;

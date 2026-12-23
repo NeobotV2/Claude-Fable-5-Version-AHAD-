@@ -13,7 +13,8 @@ export const translations = {
     next: "Weiter",
     submit: "Bewerbung absenden",
     successTitle: "Bewerbung gesendet",
-    successText: "Vielen Dank für dein Interesse. Wir melden uns bald bei dir.",
+    successText: "Vielen Dank für dein Interesse. Wir melden uns persönlich unter {phone} bei dir.",
+    successWrongNumber: "Stimmt die Nummer nicht? Ruf uns an:",
     backHome: "Zurück zur Startseite",
     step1Title: "Wie möchtest du arbeiten?",
     jobTypes: {
@@ -69,7 +70,8 @@ export const translations = {
     next: "Next",
     submit: "Submit Application",
     successTitle: "Application sent",
-    successText: "Thank you for your interest. We will get back to you shortly.",
+    successText: "Thank you for your interest. We will contact you personally at {phone}.",
+    successWrongNumber: "Is the number wrong? Call us:",
     backHome: "Back to Home",
     step1Title: "How would you like to work?",
     jobTypes: {
@@ -125,7 +127,8 @@ export const translations = {
     next: "İleri",
     submit: "Başvuruyu Gönder",
     successTitle: "Başvuru gönderildi",
-    successText: "İlginiz için teşekkür ederiz. En kısa sürede size döneceğiz.",
+    successText: "İlginiz için teşekkür ederiz. Sizinle {phone} numarası üzerinden bizzat iletişime geçeceğiz.",
+    successWrongNumber: "Numara yanlış mı? Bizi arayın:",
     backHome: "Ana Sayfaya Dön",
     step1Title: "Nasıl çalışmak istersiniz?",
     jobTypes: {
@@ -181,7 +184,8 @@ export const translations = {
     next: "التالي",
     submit: "إرسال الطلب",
     successTitle: "تم إرسال الطلب",
-    successText: "شكراً لاهتمامك. سنتواصل معك قريباً.",
+    successText: "شكراً لاهتمامك. سنتواصل معك شخصياً على الرقم {phone}.",
+    successWrongNumber: "هل الرقم غير صحيح؟ اتصل بنا:",
     backHome: "العودة للرئيسية",
     step1Title: "كيف تود العمل؟",
     jobTypes: {
@@ -237,7 +241,8 @@ export const translations = {
     next: "Далее",
     submit: "Отправить заявку",
     successTitle: "Заявка отправлена",
-    successText: "Благодарим за интерес. Мы свяжемся с вами в ближайшее время.",
+    successText: "Благодарим за интерес. Мы лично свяжемся с вами по номеру {phone}.",
+    successWrongNumber: "Номер указан неверно? Позвоните нам:",
     backHome: "На главную",
     step1Title: "Как вы хотите работать?",
     jobTypes: {
@@ -293,7 +298,8 @@ export const translations = {
     next: "Далі",
     submit: "Надіслати заявку",
     successTitle: "Заявку надіслано",
-    successText: "Дякуємо за інтерес. Ми зв'яжемося з вами найближчим часом.",
+    successText: "Дякуємо за інтерес. Ми особисто зв'яжемося з вами за номером {phone}.",
+    successWrongNumber: "Номер неправильний? Зателефонуйте нам:",
     backHome: "На головну",
     step1Title: "Як ви хочете працювати?",
     jobTypes: {
@@ -349,7 +355,8 @@ export const translations = {
     next: "Dalej",
     submit: "Wyślij aplikację",
     successTitle: "Aplikacja wysłana",
-    successText: "Dziękujemy za zainteresowanie. Skontaktujemy się z Tobą wkrótce.",
+    successText: "Dziękujemy za zainteresowanie. Skontaktujemy się z Tobą osobiście pod numerem {phone}.",
+    successWrongNumber: "Numer się nie zgadza? Zadzwoń do nas:",
     backHome: "Wróć do strony głównej",
     step1Title: "Jak chcesz pracować?",
     jobTypes: {
@@ -405,7 +412,8 @@ export const translations = {
     next: "Înainte",
     submit: "Trimite aplicația",
     successTitle: "Aplicație trimisă",
-    successText: "Vă mulțumim pentru interes. Vă vom contacta în curând.",
+    successText: "Vă mulțumim pentru interes. Vă vom contacta personal la numărul {phone}.",
+    successWrongNumber: "Numărul este greșit? Sunați-ne:",
     backHome: "Înapoi la pagina principală",
     step1Title: "Cum doriți să lucrați?",
     jobTypes: {
@@ -461,7 +469,8 @@ export const translations = {
     next: "Avanti",
     submit: "Invia candidatura",
     successTitle: "Candidatura inviata",
-    successText: "Grazie per l'interesse. Ti contatteremo a breve.",
+    successText: "Grazie per l'interesse. Ti contatteremo personalmente al numero {phone}.",
+    successWrongNumber: "Il numero non è corretto? Chiamaci:",
     backHome: "Torna alla home",
     step1Title: "Come vorresti lavorare?",
     jobTypes: {
@@ -517,7 +526,8 @@ export const translations = {
     next: "Επόμενο",
     submit: "Υποβολή αίτησης",
     successTitle: "Η αίτηση στάλθηκε",
-    successText: "Ευχαριστούμε για το ενδιαφέρον σας. Θα επικοινωνήσουμε μαζί σας σύντομα.",
+    successText: "Ευχαριστούμε για το ενδιαφέρον σας. Θα επικοινωνήσουμε προσωπικά μαζί σας στον αριθμό {phone}.",
+    successWrongNumber: "Ο αριθμός δεν είναι σωστός; Καλέστε μας:",
     backHome: "Επιστροφή στην αρχική",
     step1Title: "Πώς θα θέλατε να εργαστείτε;",
     jobTypes: {
@@ -573,7 +583,8 @@ export const translations = {
     next: "Suivant",
     submit: "Envoyer la candidature",
     successTitle: "Candidature envoyée",
-    successText: "Merci de votre intérêt. Nous vous contacterons prochainement.",
+    successText: "Merci de votre intérêt. Nous vous contacterons personnellement au {phone}.",
+    successWrongNumber: "Le numéro est incorrect ? Appelez-nous :",
     backHome: "Retour à l'accueil",
     step1Title: "Comment souhaitez‑vous travailler ?",
     jobTypes: {

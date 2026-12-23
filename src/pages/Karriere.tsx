@@ -61,7 +61,7 @@ export default function Karriere() {
         lead="Unsere Teams reinigen täglich Betriebe in Süddeutschland. Einsatzort, Arbeitszeit und Vergütung besprechen wir mit Ihnen vor dem Start."
         image={IMG.karriere}
         crumbs={[{ label: 'Karriere' }]}
-        cta={{ label: 'Interesse in vier Schritten senden', to: '/karriere/bewerbung' }}
+        cta={{ label: 'In vier Schritten bewerben', to: '/karriere/bewerbung' }}
         secondaryCta={{
           label: 'Einsatzprofile ansehen',
           href: '#offene-stellen',
@@ -122,7 +122,7 @@ export default function Karriere() {
                 </p>
               </div>
               <ButtonLink to="/karriere/bewerbung" variant="white" arrow className="flex-shrink-0 self-start sm:self-auto">
-                Bewerben
+                In vier Schritten bewerben
               </ButtonLink>
             </div>
 
@@ -156,7 +156,7 @@ export default function Karriere() {
             ]}
           />
           <ButtonLink to="/karriere/bewerbung" size="lg" arrow className="mt-12">
-            Interesse in vier Schritten senden
+            In vier Schritten bewerben
           </ButtonLink>
         </div>
       </section>

@@ -46,7 +46,7 @@ export default function Leistungen() {
 
       <PageHero
         eyebrow="Leistungen"
-        title="Gebäudereinigung: acht Leistungen, ein Qualitätssystem"
+        title="Gebäudereinigung: zehn Leistungen, ein Qualitätssystem"
         lead="Ob Büro, Halle oder Baustelle: Jede Leistung läuft über das AHAD System aus Analyse, Handling, Audit und Dokumentation."
         image={IMG.heroLowAngle}
         crumbs={[{ label: 'Leistungen' }]}

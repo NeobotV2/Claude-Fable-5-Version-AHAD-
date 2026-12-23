@@ -1,170 +1,170 @@
 {
   "/": {
-    "lastmod": "2026-12-22",
-    "hash": "20cc5fe95642aa60"
+    "lastmod": "2026-12-23",
+    "hash": "f4bbb7adff9ff6cd"
   },
   "/leistungen": {
-    "lastmod": "2026-12-22",
-    "hash": "dac995eb69283bdc"
+    "lastmod": "2026-12-23",
+    "hash": "5ee7213501afca43"
   },
   "/leistungen/unterhaltsreinigung": {
-    "lastmod": "2026-12-22",
-    "hash": "e5fd95c93e40c715"
+    "lastmod": "2026-12-23",
+    "hash": "76536bf8465d337a"
   },
   "/leistungen/industrie-produktionsreinigung": {
-    "lastmod": "2026-12-22",
-    "hash": "68611ed5db3d85ec"
+    "lastmod": "2026-12-23",
+    "hash": "0d73a7454c6398ac"
   },
   "/leistungen/maschinenreinigung": {
-    "lastmod": "2026-12-22",
-    "hash": "3553990ddbbbec0d"
+    "lastmod": "2026-12-23",
+    "hash": "5401660af125f520"
   },
   "/leistungen/glas-fassadenreinigung": {
-    "lastmod": "2026-12-22",
-    "hash": "919b04b0b7fa9ee8"
+    "lastmod": "2026-12-23",
+    "hash": "36b976e637922015"
   },
   "/leistungen/baureinigung": {
-    "lastmod": "2026-12-22",
-    "hash": "0f1bd748a0e71d3c"
+    "lastmod": "2026-12-23",
+    "hash": "285e0e8af1f0119b"
   },
   "/leistungen/medizintechnik-reinigung": {
-    "lastmod": "2026-12-22",
-    "hash": "25252fb4bae3411b"
+    "lastmod": "2026-12-23",
+    "hash": "9fd4c10b21c39cce"
   },
   "/leistungen/sonderreinigung-stillstandsservice": {
-    "lastmod": "2026-12-22",
-    "hash": "2f588ffc268fe250"
+    "lastmod": "2026-12-23",
+    "hash": "1e346722ae96fb9c"
   },
   "/leistungen/teppichreinigung": {
-    "lastmod": "2026-12-22",
-    "hash": "e98bf68d7944ef1f"
+    "lastmod": "2026-12-23",
+    "hash": "daf322715b467e46"
   },
   "/leistungen/winterdienst-hausmeisterservice": {
-    "lastmod": "2026-12-22",
-    "hash": "e395cffd926f3728"
+    "lastmod": "2026-12-23",
+    "hash": "71d67e8053a905a8"
   },
   "/leistungen/kuechenabluftreinigung-vdi-2052": {
-    "lastmod": "2026-12-22",
-    "hash": "f77a9c80fa1cf88b"
+    "lastmod": "2026-12-23",
+    "hash": "5f729426d2dcc7ff"
   },
   "/branchen": {
-    "lastmod": "2026-12-22",
-    "hash": "a23bf08d89172be6"
+    "lastmod": "2026-12-23",
+    "hash": "9598cc885a0e95bc"
   },
   "/branchen/industrie-produktion": {
-    "lastmod": "2026-12-22",
-    "hash": "a10334e35c7373c2"
+    "lastmod": "2026-12-23",
+    "hash": "4240661b083e0987"
   },
   "/branchen/medizintechnik": {
-    "lastmod": "2026-12-22",
-    "hash": "70a779d93929fd45"
+    "lastmod": "2026-12-23",
+    "hash": "97241e0298724071"
   },
   "/branchen/buero-verwaltung": {
-    "lastmod": "2026-12-22",
-    "hash": "34b3ccf02ea6008c"
+    "lastmod": "2026-12-23",
+    "hash": "dc47c03b6909e86c"
   },
   "/branchen/gewerbeobjekte": {
-    "lastmod": "2026-12-22",
-    "hash": "f930e7b1631522bb"
+    "lastmod": "2026-12-23",
+    "hash": "800ad4159eb3ad21"
   },
   "/branchen/hotellerie-objektbetrieb": {
-    "lastmod": "2026-12-22",
-    "hash": "2f69ab74952b1971"
+    "lastmod": "2026-12-23",
+    "hash": "1f629e748effb429"
   },
   "/ahad-system": {
-    "lastmod": "2026-11-27",
-    "hash": "96b010d2abcaaf8e"
+    "lastmod": "2026-12-23",
+    "hash": "02511d6d1a6ee451"
   },
   "/unternehmen": {
-    "lastmod": "2026-11-30",
-    "hash": "9313e45a71927772"
+    "lastmod": "2026-12-23",
+    "hash": "804eda32a0fddc01"
   },
   "/referenzen": {
-    "lastmod": "2026-11-30",
-    "hash": "63f452c85f969fa7"
+    "lastmod": "2026-12-23",
+    "hash": "61bfab6893c86b44"
   },
   "/standorte": {
-    "lastmod": "2026-11-27",
-    "hash": "4beb6843fe7d3dff"
+    "lastmod": "2026-12-23",
+    "hash": "454c43b9fc699217"
   },
   "/standorte/villingen-schwenningen": {
-    "lastmod": "2026-12-22",
-    "hash": "9e9c0ad53b8891dd"
+    "lastmod": "2026-12-23",
+    "hash": "4923ba4ffaef9de3"
   },
   "/standorte/stuttgart": {
-    "lastmod": "2026-12-22",
-    "hash": "4333fcc48167a80d"
+    "lastmod": "2026-12-23",
+    "hash": "db0c4eebf267c582"
   },
   "/standorte/konstanz": {
-    "lastmod": "2026-12-22",
-    "hash": "2e4226524ea0b6e1"
+    "lastmod": "2026-12-23",
+    "hash": "683c4bf966c9c1f1"
   },
   "/standorte/donaueschingen": {
-    "lastmod": "2026-12-22",
-    "hash": "117006cde4fd3f74"
+    "lastmod": "2026-12-23",
+    "hash": "c940f84d2274271c"
   },
   "/standorte/tuttlingen": {
-    "lastmod": "2026-12-22",
-    "hash": "54d22a139b2762f0"
+    "lastmod": "2026-12-23",
+    "hash": "2b91e2a2b8ed3768"
   },
   "/karriere": {
-    "lastmod": "2026-11-27",
-    "hash": "b0a9bab0e9ba1ac4"
+    "lastmod": "2026-12-23",
+    "hash": "e8d10c50f86c534c"
   },
   "/fachwissen": {
-    "lastmod": "2026-12-14",
-    "hash": "75f6e73997fa850e"
+    "lastmod": "2026-12-23",
+    "hash": "42f8a05f264f98c4"
   },
   "/aktuelles": {
-    "lastmod": "2026-11-27",
-    "hash": "63b37cae49d22e87"
+    "lastmod": "2026-12-23",
+    "hash": "486096ca3536d0de"
   },
   "/aktuelles/guentzel-objekt-service-fortfuehrung": {
     "lastmod": "2026-09-01",
-    "hash": "0d5f7f4ebc04154c"
+    "hash": "4439dd474640dc5a"
   },
   "/fachwissen/unterhaltsreinigung-unternehmen-reinigungsintervalle": {
     "lastmod": "2026-07-13",
-    "hash": "10d588205a56bc15"
+    "hash": "a4f2e57036b93caa"
   },
   "/fachwissen/iso-9001-iso-14001-gebaeudereinigung-unternehmen": {
     "lastmod": "2026-07-13",
-    "hash": "6c58e51c966d4891"
+    "hash": "67c3739e278f009d"
   },
   "/fachwissen/industrie-produktionsreinigung-ohne-prozessstoerung": {
     "lastmod": "2026-07-13",
-    "hash": "81c06366c280d304"
+    "hash": "1ed500087df7a5a4"
   },
   "/fachwissen/reinigungsfirma-wechseln-checkliste-tipps": {
     "lastmod": "2026-07-13",
-    "hash": "6bc22ab8d147043e"
+    "hash": "1b7b76362802b9d6"
   },
   "/fachwissen/leistungsverzeichnis-gebaeudereinigung-erstellen": {
     "lastmod": "2026-07-13",
-    "hash": "84ed7d0fcae17e2a"
+    "hash": "ff0f21944b0c9f0c"
   },
   "/fachwissen/kuechenabluftreinigung-vdi-2052-pflicht-ablauf-nachweis": {
     "lastmod": "2026-07-13",
-    "hash": "12b0c0ac90c3965e"
+    "hash": "80881b195a0ee00c"
   },
   "/fachwissen/was-kostet-gebaeudereinigung-stundensatz-preise": {
     "lastmod": "2026-07-13",
-    "hash": "41e44718addc6fd5"
+    "hash": "58cd9b4a9d1efc90"
   },
   "/fachwissen/checkliste-reinigungsangebot": {
     "lastmod": "2026-07-13",
-    "hash": "961c9c1a3f88681a"
+    "hash": "b2b72d33c3d5821b"
   },
   "/fachwissen/raeum-und-streupflicht-unternehmen": {
     "lastmod": "2026-10-18",
-    "hash": "d2d189506ff120c6"
+    "hash": "be7a058174122f62"
   },
   "/fachwissen/mindestlohn-gebaeudereinigung": {
     "lastmod": "2026-11-27",
-    "hash": "553431505f9e46bb"
+    "hash": "7106caa98acc630e"
   },
   "/kontakt": {
-    "lastmod": "2026-12-22",
-    "hash": "15a8524727bcd32c"
+    "lastmod": "2026-12-23",
+    "hash": "1fbe94823800c1fb"
   }
 }

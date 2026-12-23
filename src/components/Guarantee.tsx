@@ -24,7 +24,7 @@ export default function Guarantee({ dark = false }: { dark?: boolean }) {
         <SectionHeading
           eyebrow="Das AHAD-Versprechen"
           title="Drei Zusagen, auf die Sie sich berufen können."
-          lead="Wenn etwas nicht stimmt, bessern wir kostenfrei nach."
+          lead="Es geht um Nachbesserung, Preis und Laufzeit."
           dark={dark}
           className="max-w-3xl mb-12"
         />
@@ -44,9 +44,9 @@ export default function Guarantee({ dark = false }: { dark?: boolean }) {
           </dl>
 
           {/* Objektleitung */}
-          <figure className={cn('lg:col-span-4 self-start border-l-2 pl-6', dark ? 'border-mint' : 'border-accent')}>
-            <blockquote className={cn('text-lg font-medium leading-relaxed', dark ? 'text-white' : 'text-navy')}>„{OBJEKTLEITUNG.quote}“</blockquote>
-            <figcaption className="mt-5 flex items-center gap-3.5">
+          <div className={cn('lg:col-span-4 self-start border-l-2 pl-6', dark ? 'border-mint' : 'border-accent')}>
+            <p className={cn('text-lg font-medium leading-relaxed', dark ? 'text-white' : 'text-navy')}>{OBJEKTLEITUNG.text}</p>
+            <div className="mt-5 flex items-center gap-3.5">
               {OBJEKTLEITUNG.photo ? (
                 <img
                   src={OBJEKTLEITUNG.photo}
@@ -65,7 +65,7 @@ export default function Guarantee({ dark = false }: { dark?: boolean }) {
                 <span className={cn('block font-semibold', dark ? 'text-white' : 'text-navy')}>{OBJEKTLEITUNG.name}</span>
                 <span className={cn('block', dark ? 'text-ondark/85' : 'text-slate')}>{OBJEKTLEITUNG.role}</span>
               </span>
-            </figcaption>
+            </div>
             <div className={cn('mt-5 pt-4 border-t', dark ? 'border-white/15' : 'border-line')}>
               <a
                 href={SITE.phoneHref}
@@ -76,7 +76,7 @@ export default function Guarantee({ dark = false }: { dark?: boolean }) {
               </a>
               <p className={cn('text-caption mt-0.5', dark ? 'text-ondark/85' : 'text-slate')}>{SITE.hours}</p>
             </div>
-          </figure>
+          </div>
         </div>
       </div>
     </section>

@@ -2,6 +2,7 @@ import SEO from '@/components/SEO';
 import PageHero from '@/components/PageHero';
 import SectionHeading from '@/components/ui/SectionHeading';
 import CTABand from '@/components/CTABand';
+import ButtonLink from '@/components/ui/Button';
 import ClientLogos from '@/components/ClientLogos';
 import LinkList from '@/components/ui/LinkList';
 import RuleColumns from '@/components/ui/RuleColumns';
@@ -38,13 +39,8 @@ export default function Referenzen() {
 
       <PageHero
         eyebrow="Referenzen"
-        title={
-          <>
-            <span className="block">Für wen{' '}</span>
-            <span className="block">wir arbeiten.</span>
-          </>
-        }
-        lead="Auftraggeber aus Industrie, Verwaltung und Mittelstand und was sie über die Zusammenarbeit mit uns sagen."
+        title="Unsere Auftraggeber und was sie über uns sagen."
+        lead="Wir reinigen für Industrie, Verwaltung und Mittelstand. Hier sehen Sie, für wen wir arbeiten und wie Sie uns selbst prüfen können."
         image={IMG.handshake}
         crumbs={[{ label: 'Referenzen' }]}
         cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot' }}
@@ -63,14 +59,8 @@ export default function Referenzen() {
         </section>
       )}
 
-      {/* Hervorgehobene, echte Kundenstimme (namentlich, mit Freigabe) */}
-      <FeaturedTestimonial />
-
-      {/* Echte Google-Bewertungen statt anonymer Zitate */}
-      <Reviews />
-
-      {/* Angebot für alle, denen Logos und Zitate nicht genügen */}
-      <section className="section-y bg-white border-t border-line">
+      {/* Referenzgespräch direkt unter den Logos: der stärkste Nachweis für vorsichtige Einkäufer */}
+      <section className="section-y bg-paper border-t border-line">
         <div className="container-page">
           <SectionHeading
             eyebrow="Weiter prüfen"
@@ -79,11 +69,28 @@ export default function Referenzen() {
             className="mb-12"
           />
           <RuleColumns cols={2} items={REFERENZ_PRINZIPIEN} />
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <ButtonLink to="/kontakt" arrow>
+              Referenzgespräch anfragen
+            </ButtonLink>
+            <p className="text-slate">
+              Oder rufen Sie uns an:{' '}
+              <a href={SITE.phoneHref} className="inline-block py-2 font-semibold text-accent underline underline-offset-4">
+                {SITE.phone}
+              </a>
+            </p>
+          </div>
         </div>
       </section>
 
+      {/* Hervorgehobene, echte Kundenstimme (namentlich, mit Freigabe) */}
+      <FeaturedTestimonial />
+
+      {/* Echte Google-Bewertungen statt anonymer Zitate */}
+      <Reviews />
+
       {/* Branchen, in denen wir arbeiten — belegbare Substanz statt Zahlen */}
-      <section className="section-y bg-paper border-t border-line">
+      <section className="section-y bg-white border-t border-line">
         <div className="container-page">
           <SectionHeading
             eyebrow="Einsatzfelder"
@@ -95,12 +102,6 @@ export default function Referenzen() {
             cols={3}
             items={BRANCHEN.map((branche) => ({ to: branche.path, title: branche.name, sub: branche.claim }))}
           />
-          <p className="mt-8 text-slate">
-            Sie möchten mit einem Bestandskunden sprechen? Rufen Sie uns an:{' '}
-            <a href={SITE.phoneHref} className="font-semibold text-accent underline underline-offset-4">
-              {SITE.phone}
-            </a>
-          </p>
         </div>
       </section>
 

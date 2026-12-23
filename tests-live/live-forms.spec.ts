@@ -8,6 +8,9 @@ import { expect, test, type Page } from '@playwright/test';
 const STAMP = new Date().toISOString().slice(0, 16).replace('T', ' ');
 const MARK = `TEST Funktionsprüfung ${STAMP} UTC (bitte ignorieren)`;
 
+/** Schutz gegen Doppeltipp: Klicks direkt nach einem Schrittwechsel zählen nicht. */
+const afterStepChange = (page: Page) => page.waitForTimeout(550);
+
 async function submitAndReport(page: Page, label: string, submit: () => Promise<void>) {
   const responsePromise = page.waitForResponse((r) => r.url().includes('/api/send-email') && r.request().method() === 'POST', { timeout: 45_000 });
   await submit();
@@ -20,10 +23,19 @@ async function submitAndReport(page: Page, label: string, submit: () => Promise<
   return response;
 }
 
+test('Startseite zeigt den aktuellen Stand', async ({ page }) => {
+  await page.goto('/');
+  const text = await page.locator('main').innerText();
+  console.log(`\n### Startseite: Zusagen=${text.includes('Drei Zusagen')} Vorher/Nachher-Behauptung=${text.includes('von uns betreuten Objekt')}`);
+  await expect.soft(page.getByRole('heading', { name: /Drei Zusagen/ })).toBeVisible();
+  expect.soft(text).not.toContain('von uns betreuten Objekt');
+  expect.soft(await page.locator('img[src*="vorher"], img[src*="nachher"]').count()).toBe(0);
+});
+
 test('Kontaktformular', async ({ page }) => {
   await page.goto('/kontakt');
   await page.getByLabel('Ihr Name *').fill(MARK);
-  await page.getByLabel('Unternehmen *').fill('AHAD Website-Test');
+  await page.getByLabel('Unternehmen (optional)').fill('AHAD Website-Test');
   await page.getByLabel('E-Mail').fill('info@ahad-cleaning.de');
   await page.getByLabel('Ihre Nachricht *').fill(`${MARK}. Automatischer Funktionstest des Kontaktformulars.`);
   const res = await submitAndReport(page, 'Kontakt', () => page.getByRole('button', { name: 'Nachricht senden' }).click());
@@ -41,10 +53,13 @@ test('Angebots-Funnel', async ({ page }) => {
     await expect(page.getByRole('button', { name: /^Weiter/ })).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 20_000 });
   console.log(`### Angebot: Klicks bis Schritt 2: ${attempts}`);
+  await afterStepChange(page);
   await page.getByRole('button', { name: /^Weiter/ }).click();
+  await afterStepChange(page);
   await page.getByRole('button', { name: 'Unter 500 m²' }).click();
   await page.getByRole('button', { name: 'Täglich' }).click();
   await page.getByRole('button', { name: /^Weiter/ }).click();
+  await afterStepChange(page);
   await page.getByLabel('Ansprechperson *').fill(MARK);
   await page.getByLabel('E-Mail').fill('info@ahad-cleaning.de');
   const res = await submitAndReport(page, 'Angebot', () => page.getByRole('button', { name: 'Besichtigung anfragen' }).click());
@@ -58,12 +73,16 @@ test('Bewerbungs-Funnel', async ({ page }) => {
     await page.getByRole('button', { name: /Deutsch/ }).click();
     await expect(page.getByRole('button', { name: /Vollzeit:/ })).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 20_000 });
+  await afterStepChange(page);
   await page.getByRole('button', { name: /Vollzeit:/ }).click();
+  await afterStepChange(page);
   await page.getByRole('button', { name: /Hausmeisterservice/ }).click();
+  await afterStepChange(page);
   await page.getByRole('button', { name: 'Ja, ich habe Erfahrung' }).click();
   await page.getByRole('button', { name: 'Ab sofort' }).click();
   await page.getByRole('radio', { name: 'Ich habe ein Auto' }).check();
   await page.getByRole('button', { name: 'Weiter' }).click();
+  await afterStepChange(page);
   await page.getByLabel('Vor- und Nachname').fill(MARK);
   await page.getByLabel('Handynummer').fill('07721 9447915');
   const res = await submitAndReport(page, 'Bewerbung', () => page.getByRole('button', { name: 'Bewerbung absenden' }).click());

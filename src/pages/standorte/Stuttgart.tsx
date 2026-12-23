@@ -16,7 +16,7 @@ const LOCAL_SERVICES = [
   {
     title: 'Industrie- & Produktionsreinigung in Stuttgart',
     to: '/leistungen/industrie-produktionsreinigung',
-    desc: 'Reinigung für Produktionsbetriebe und Weltmarktführer der Region im laufenden Betrieb, nach UVV und mit Nachweisen für Audits.',
+    desc: 'Reinigung für Produktionsbetriebe der Region im laufenden Betrieb, nach UVV und mit Nachweisen für Audits.',
   },
   {
     title: 'Glas- & Fassadenreinigung in Stuttgart',
@@ -90,9 +90,9 @@ const LOCAL_FAQS: FAQItem[] = [
       'Im Großraum Stuttgart bieten wir Unternehmen Unterhaltsreinigung, Industrie- und Produktionsreinigung, Glas- und Fassadenreinigung, Baureinigung, Sonder- und Grundreinigung sowie Winterdienst und Hausmeisterservice an. Alle Leistungen koordiniert eine feste Objektleitung.',
   },
   {
-    question: 'Wie schnell ist AHAD im Großraum Stuttgart vor Ort?',
+    question: 'Kommen Sie für die Besichtigung nach Stuttgart?',
     answer:
-      'Der Großraum Stuttgart gehört zu unserem Einsatzgebiet. Ob und wann eine Vor-Ort-Besichtigung möglich ist, stimmen wir objektbezogen mit Ihnen ab.',
+      'Ja. Der Großraum Stuttgart gehört zu unserem Einsatzgebiet. Den Termin stimmen wir persönlich mit Ihnen ab.',
   },
   {
     question: 'Reinigen Sie auch Produktions- und Industriebetriebe im Raum Stuttgart?',
@@ -228,7 +228,7 @@ export default function StandortStuttgart() {
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 border-t border-white/30">
                   <p className="py-3.5 border-b border-white/15 font-medium">Einsatzplanung für die Region</p>
-                  <p className="py-3.5 border-b border-white/15 font-medium">Erfahrung mit Industrie-Standards</p>
+                  <p className="py-3.5 border-b border-white/15 font-medium">Reinigung nach Ihrem Schichtplan</p>
                 </div>
               </div>
             </div>

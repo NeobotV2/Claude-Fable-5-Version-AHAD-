@@ -33,7 +33,7 @@ const navLinks: NavItem[] = [
       { name: 'Baureinigung', href: '/leistungen/baureinigung', description: 'Termingerechte Übergaben' },
       { name: 'Medizintechnik & Reinraum', href: '/leistungen/medizintechnik-reinigung', description: 'Mit Nachweisen für Audits' },
       { name: 'Sonderreinigung', href: '/leistungen/sonderreinigung-stillstandsservice', description: 'Grundreinigung & Stillstand' },
-      { name: 'Winterdienst & Hausmeister', href: '/leistungen/winterdienst-hausmeisterservice', description: 'Verkehrssicher durchs Jahr' },
+      { name: 'Winterdienst & Hausmeister', href: '/leistungen/winterdienst-hausmeisterservice', description: 'Räumen, Streuen, Objektbetreuung' },
       { name: 'Küchenabluftreinigung', href: '/leistungen/kuechenabluftreinigung-vdi-2052', description: 'Nach VDI 2052, mit Nachweis' },
     ],
     extraLinks: [
@@ -46,7 +46,7 @@ const navLinks: NavItem[] = [
     href: '/branchen',
     sublinks: [
       { name: 'Industrie & Produktion', href: '/branchen/industrie-produktion', description: 'Im laufenden Schichtbetrieb' },
-      { name: 'Medizintechnik', href: '/branchen/medizintechnik', description: 'Validierte Hygiene & Nachweise' },
+      { name: 'Medizintechnik', href: '/branchen/medizintechnik', description: 'Reinigung nach Ihren SOPs' },
       { name: 'Büro & Verwaltung', href: '/branchen/buero-verwaltung', description: 'Diskrete Standards im Alltag' },
       { name: 'Gewerbeobjekte', href: '/branchen/gewerbeobjekte', description: 'Große Flächen nach festem Plan' },
       { name: 'Hotellerie & Objektbetrieb', href: '/branchen/hotellerie-objektbetrieb', description: 'Abgestimmt auf den Gästebetrieb' },

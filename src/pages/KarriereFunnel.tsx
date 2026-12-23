@@ -187,7 +187,17 @@ export default function KarriereFunnel() {
             <Check size={40} aria-hidden="true" />
           </div>
           <h1 ref={successRef} tabIndex={-1} className="text-2xl font-bold text-navy mb-4 outline-none">{t.successTitle}</h1>
-          <p className="text-slate mb-8">{t.successText}</p>
+          <p className="text-slate">
+            {t.successText.split('{phone}')[0]}
+            <bdi dir="ltr" className="font-semibold text-navy whitespace-nowrap">{data.phone}</bdi>
+            {t.successText.split('{phone}')[1]}
+          </p>
+          <p className="mt-3 mb-8 text-slate">
+            {t.successWrongNumber}{' '}
+            <a href={SITE.phoneHref} className="inline-block py-2 font-semibold text-accent underline underline-offset-4">
+              <bdi dir="ltr">{SITE.phone}</bdi>
+            </a>
+          </p>
           <Link to="/" className="block w-full bg-accent text-white py-4 rounded-xl font-bold hover:bg-accent-dark transition-colors">
             {t.backHome}
           </Link>

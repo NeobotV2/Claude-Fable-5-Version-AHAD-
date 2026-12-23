@@ -133,7 +133,7 @@ const REQUIREMENTS = [
   'Auditfähige Nachweise',
   'Reinigung im laufenden Betrieb',
   'Hygieneplan / Desinfektion',
-  'Umweltschonende Verfahren',
+  'Umweltmanagement nach ISO 14001',
   'Bestehendes Leistungsverzeichnis (LV)',
 ];
 const STEP_LABELS = ['Objekt', 'Leistungen', 'Umfang', 'Kontakt'];
@@ -174,7 +174,7 @@ function readSafeDraft(): { form: Partial<FormData>; step: Step; applied: Applie
       services: list(parsed.form.services, 9),
       areaSize: text(parsed.form.areaSize),
       frequency: text(parsed.form.frequency),
-      anforderungen: list(parsed.form.anforderungen, 8),
+      anforderungen: list(parsed.form.anforderungen, 8).filter((item) => REQUIREMENTS.includes(item)),
       serviceDetails: {
         glassAccess: text(rawDetails.glassAccess),
         productionMode: text(rawDetails.productionMode),
@@ -621,7 +621,7 @@ export default function AngebotsFunnel() {
             <section key="step-3" aria-labelledby="offer-step-3" className="space-y-7">
               <div><h2 id="offer-step-3" className="font-headline text-2xl md:text-3xl font-bold text-navy mb-2">Umfang und besondere Anforderungen</h2><p className="text-slate">Eine grobe Einschätzung genügt für die Terminvorbereitung.</p></div>
               <ChoiceGroup legend="Ungefähre Fläche" options={AREA_SIZES} value={formData.areaSize} onChange={(areaSize) => setFormData((current) => ({ ...current, areaSize }))} />
-              <ChoiceGroup legend="Gewünschter Turnus" options={FREQUENCIES} value={formData.frequency} onChange={(frequency) => setFormData((current) => ({ ...current, frequency }))} />
+              <ChoiceGroup legend="Wie oft brauchen Sie uns?" options={FREQUENCIES} value={formData.frequency} onChange={(frequency) => setFormData((current) => ({ ...current, frequency }))} />
 
               {has('Glas-') && <TextField id="offer-glass" label="Zugänglichkeit der Glasflächen" value={formData.serviceDetails.glassAccess} onChange={(value) => updateDetails('glassAccess', value)} placeholder="z. B. ebenerdig, Hubsteiger, Innenhof …" />}
               {has('Industrie') && <TextField id="offer-production" label="Produktions- und Schichtbetrieb" value={formData.serviceDetails.productionMode} onChange={(value) => updateDetails('productionMode', value)} placeholder="z. B. 2-Schicht-Betrieb, Anlagenreinigung im Stillstand …" />}
@@ -660,7 +660,7 @@ export default function AngebotsFunnel() {
                 back={back}
                 next={next}
                 nextDisabled={!formData.areaSize || !formData.frequency}
-                hint={!formData.areaSize || !formData.frequency ? 'Bitte wählen Sie ungefähre Fläche und gewünschten Turnus.' : undefined}
+                hint={!formData.areaSize || !formData.frequency ? 'Bitte wählen Sie die ungefähre Fläche und wie oft Sie uns brauchen.' : undefined}
               />
             </section>
           )}
@@ -692,7 +692,7 @@ export default function AngebotsFunnel() {
               <form onSubmit={handleSubmit} className="space-y-4" aria-busy={isSubmitting}>
                 <div className="absolute -left-[10000px]" aria-hidden><label htmlFor="offer-website">Website</label><input id="offer-website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(event) => setHoneypot(event.target.value)} /></div>
                 <div className="grid md:grid-cols-2 gap-4">
-                  <TextInput className="md:col-span-2" id="offer-person" label="Ansprechperson" placeholder="z. B. Max Mustermann" required autoComplete="name" value={formData.contactPerson} onChange={(contactPerson) => setFormData((current) => ({ ...current, contactPerson }))} />
+                  <TextInput className="md:col-span-2" id="offer-person" label="Ihr Name" placeholder="z. B. Max Mustermann" required autoComplete="name" value={formData.contactPerson} onChange={(contactPerson) => setFormData((current) => ({ ...current, contactPerson }))} />
                   <TextInput
                     inputRef={emailRef}
                     id="offer-email"

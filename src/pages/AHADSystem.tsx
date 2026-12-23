@@ -70,7 +70,7 @@ export default function AHADSystem() {
 
       <PageHero
         eyebrow="Unser Verfahren"
-        title="Vier Schritte, nach denen wir arbeiten."
+        title="Das AHAD System: Gebäudereinigung in vier Schritten."
         lead="AHAD steht für Analyse, Handling, Audit und Dokumentation. Nach diesen vier Schritten planen, führen und prüfen wir die Reinigung Ihres Objekts."
         image={IMG.heroArchitecture}
         crumbs={[{ label: 'AHAD System' }]}

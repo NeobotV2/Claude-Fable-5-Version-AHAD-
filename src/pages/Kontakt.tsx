@@ -1,6 +1,7 @@
 import SEO from '@/components/SEO';
 import PageHero from '@/components/PageHero';
 import ContactForm from '@/components/ContactForm';
+import SalesContact from '@/components/SalesContact';
 import ButtonLink from '@/components/ui/Button';
 import { HQ_LOCAL_BUSINESS_SCHEMA, SITE, WHATSAPP_HREF } from '@/lib/site';
 
@@ -91,6 +92,7 @@ export default function Kontakt() {
 
           {/* Direkte Wege */}
           <div className="lg:col-span-5">
+            <SalesContact className="mb-10" />
             <h2 className="pb-4 border-b border-navy font-semibold text-navy">Direkt erreichen</h2>
             <dl>
               {contactChannels.map((channel) => (
@@ -105,8 +107,7 @@ export default function Kontakt() {
             </dl>
 
             <div className="mt-10 bg-navy text-white p-6 sm:p-8 lg:p-6 xl:p-8">
-              <p className="eyebrow text-mint mb-2">Online-Anfrage</p>
-              <h3 className="text-xl font-bold mb-2.5">Digitale Objektaufnahme</h3>
+              <h3 className="text-xl font-bold mb-2.5">Besichtigung direkt anfragen</h3>
               <p className="text-ondark mb-6 leading-relaxed">
                 In vier Schritten erfassen Sie die wichtigsten Daten zu Ihrem Objekt. Damit bereiten wir die
                 Besichtigung und das Angebot vor.
