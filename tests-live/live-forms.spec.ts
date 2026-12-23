@@ -39,7 +39,7 @@ test('Website zeigt den aktuellen Stand', async ({ page }) => {
   await expect.soft(page.getByText('Ihr Ansprechpartner für Angebote')).toBeVisible();
 });
 
-test.only('Kontaktformular', async ({ page }) => {
+test('Kontaktformular', async ({ page }) => {
   await page.goto('/kontakt');
   await page.getByLabel('Ihr Name *').fill(MARK);
   await page.getByLabel('Unternehmen (optional)').fill('AHAD Website-Test');
