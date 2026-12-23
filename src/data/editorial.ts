@@ -469,12 +469,12 @@ export const EDITORIAL_ARTICLES = {
   },
   'mindestlohn-gebaeudereinigung': {
     slug: 'mindestlohn-gebaeudereinigung',
-    headline: 'Mindestlohn in der Gebäudereinigung 2026 und Ausblick 2027',
+    headline: 'Mindestlohn in der Gebäudereinigung 2027: Was ab Januar gilt',
     description:
-      'Branchenmindestlöhne seit 1. Januar 2026, Stand der Tarifrunde, gesetzlicher Mindestlohn 2027 und die Folgen für Stundensätze, Verträge und Auftraggeber.',
-    listingTitle: 'Mindestlohn Gebäudereinigung 2026 und Ausblick 2027',
+      'Der Branchenmindestlohn läuft Ende 2026 aus, ab Januar 2027 gilt der gesetzliche Mindestlohn. Stand der Tarifrunde und Folgen für Beschäftigte, Stundensätze und Verträge.',
+    listingTitle: 'Mindestlohn Gebäudereinigung 2027: Was ab Januar gilt',
     listingDescription:
-      'Was Lohngruppe 1 und 6 seit Januar 2026 vorschreiben, wo die Tarifrunde steht und wie Auftraggeber Preisanpassung und Haftung einordnen.',
+      'Warum der Branchenmindestlohn wegfällt, was ab Januar 2027 gilt und wie Auftraggeber Preisanpassung und Haftung einordnen.',
     cluster: 'planen-kalkulieren',
     topic: 'Lohn & Tarif',
     format: 'Leitfaden',
@@ -485,8 +485,13 @@ export const EDITORIAL_ARTICLES = {
     related: ['was-kostet-gebaeudereinigung-stundensatz-preise', 'checkliste-reinigungsangebot'],
     image: '/images/ahad/karriere.webp',
     datePublished: '2026-10-18',
-    dateModified: '2026-11-27',
+    dateModified: '2026-12-23',
     changeLog: [
+      {
+        date: '2026-12-23',
+        text: 'Vierte Verhandlungsrunde ergänzt: am 8. Dezember 2026 gescheitert. Der Branchenmindestlohn läuft am 31. Dezember 2026 aus, ab Januar gelten 14,60 Euro. Neu sind die Antworten zu bestehenden Löhnen und möglichen Streiks.',
+        sectionId: 'tarifrunde-2027',
+      },
       {
         date: '2026-11-27',
         text: 'Zweite und dritte Verhandlungsrunde ergänzt (22.\u00a0Oktober und 3.\u00a0November 2026, beide ohne Einigung). Neu ist das Angebot der Arbeitgeber: 15,30\u00a0Euro in Lohngruppe\u00a01 ab Mai 2027.',
@@ -576,9 +581,21 @@ export const EDITORIAL_ARTICLES = {
         'https://www.handwerksblatt.de/betriebsfuehrung/gebaeudereiniger-dritte-tarifverhandlung-endet-ergebnislos',
         '2026-11-27',
       ),
+      official(
+        '§ 4 TVG – Wirkung der Rechtsnormen (Absatz 5: Weitergeltung nach Ablauf)',
+        'Bundesministerium der Justiz / Bundesamt für Justiz',
+        'https://www.gesetze-im-internet.de/tvg/__4.html',
+        '2026-12-23',
+      ),
+      guidance(
+        'Gebäudereiniger ohne Tarifvertrag: Branchenmindestlohn fällt weg (4. Runde, 8. Dezember 2026)',
+        'Deutsche Handwerks Zeitung',
+        'https://www.deutsche-handwerks-zeitung.de/gebaeudereiniger-ohne-tarifvertrag-branchenmindestlohn-faellt-weg-387597/',
+        '2026-12-23',
+      ),
     ],
     orientationNote:
-      'Redaktionsstand 27. November 2026: Die Werte für 2026 beruhen auf der Zehnten Verordnung über zwingende Arbeitsbedingungen in der Gebäudereinigung, die am 31. Dezember 2026 ausläuft. Ein Tarifabschluss für 2027 lag zu diesem Zeitpunkt nicht vor; auch die dritte Verhandlungsrunde am 3. November 2026 endete ohne Einigung. Vertrags- und Haftungsfragen sind im Einzelfall rechtlich zu prüfen; der Beitrag ist keine Rechtsberatung.',
+      'Redaktionsstand 23. Dezember 2026: Die Zehnte Verordnung über zwingende Arbeitsbedingungen in der Gebäudereinigung läuft am 31. Dezember 2026 aus. Die vierte Verhandlungsrunde endete am 8. Dezember 2026 ohne Ergebnis, ein Tarifabschluss für 2027 lag nicht vor. Lohn-, Vertrags- und Haftungsfragen sind im Einzelfall rechtlich zu prüfen; der Beitrag ist keine Rechtsberatung.',
     reviewer: noReviewer,
   },
 } as const satisfies Record<EditorialArticleSlug, EditorialArticle>;

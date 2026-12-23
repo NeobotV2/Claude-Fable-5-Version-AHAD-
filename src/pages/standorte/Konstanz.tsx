@@ -5,7 +5,7 @@ import CustomerProof from '@/components/CustomerProof';
 import CTABand from '@/components/CTABand';
 import RuleColumns from '@/components/ui/RuleColumns';
 import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
-import { CLAIM_VERIFICATIONS, ORG_REF, SITE, canPublishVerification } from '@/lib/site';
+import { BRANCH_OFFICES, branchSchema, CLAIM_VERIFICATIONS, ORG_REF, SITE, canPublishVerification } from '@/lib/site';
 import { IMG } from '@/lib/images';
 
 // Konstanz nutzt die zentrale Hauptnummer (keine separate Standortnummer).
@@ -116,7 +116,14 @@ const KONSTANZ_REVIEWS = canPublishVerification(CLAIM_VERIFICATIONS.customerRevi
   ? KONSTANZ_REVIEW_CANDIDATES
   : [];
 
+const OFFICE = BRANCH_OFFICES.konstanz;
+const OFFICE_SCHEMA = branchSchema('konstanz');
+
 const LOCAL_FAQS: FAQItem[] = [
+  {
+    question: 'Hat AHAD Cleaning eine Niederlassung in Konstanz?',
+    answer: `Ja. Unsere Niederlassung liegt in der ${OFFICE.street} in ${OFFICE.zip} ${OFFICE.city}. Besuche sind nach Terminvereinbarung möglich. Die Zentrale ist in Villingen-Schwenningen.`,
+  },
   {
     question: 'Welche Reinigungsleistungen bietet AHAD in Konstanz?',
     answer:
@@ -157,10 +164,10 @@ export default function StandortKonstanz() {
         title="Gebäudereinigung Konstanz & Bodensee | AHAD Cleaning"
         description="Gebäudereinigung in Konstanz, Singen und am Bodensee: Büro- und Unterhaltsreinigung, Fenster-, Industrie-, Bauend- und Sonderreinigung für Unternehmen."
         keywords="Gebäudereinigung Konstanz, Reinigungsfirma Konstanz, Büroreinigung Konstanz, Gebäudereinigung Bodensee, Unterhaltsreinigung Konstanz"
-        schema={[regionalServiceSchema, faqSchemaFrom(LOCAL_FAQS)]}
+        schema={[regionalServiceSchema, faqSchemaFrom(LOCAL_FAQS), ...(OFFICE_SCHEMA ? [OFFICE_SCHEMA] : [])]}
       />
       <PageHero
-        eyebrow="Einsatzgebiet · Bodenseeregion"
+        eyebrow="Niederlassung · Bodenseeregion"
         title="Gebäudereinigung in Konstanz"
         lead="AHAD Cleaning reinigt Büros, Gewerbe- und Industrieobjekte in Konstanz und der Bodenseeregion, von Radolfzell und Singen über Stockach und Überlingen bis Meersburg. Zum Angebot gehören Büro- und Unterhaltsreinigung sowie Fenster-, Industrie-, Bauend- und Sonderreinigung."
         image={IMG.bodensee}
@@ -197,6 +204,17 @@ export default function StandortKonstanz() {
             <div className="lg:col-span-5">
               <h3 className="pb-4 border-b border-navy font-semibold text-navy">Kontakt Region Konstanz</h3>
               <div>
+                <div className="grid grid-cols-[7.5rem_1fr] gap-x-4 py-3.5 border-b border-line">
+                  <p className="text-body-sm text-slate">Niederlassung</p>
+                  <div className="font-medium">
+                    <p className="text-navy">
+                      {OFFICE.street}
+                      <br />
+                      {OFFICE.zip} {OFFICE.city}
+                    </p>
+                    <p className="mt-1 text-caption font-normal text-slate">Besuche nach Terminvereinbarung</p>
+                  </div>
+                </div>
                 <div className="grid grid-cols-[7.5rem_1fr] gap-x-4 py-3.5 border-b border-line">
                   <p className="text-body-sm text-slate">Einsatzgebiet</p>
                   <div className="font-medium">

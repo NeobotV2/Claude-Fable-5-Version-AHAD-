@@ -55,7 +55,7 @@ export default function FachwissenIntervalle() {
         "name": "Wie wirkt sich der Tariflohn auf die Reinigungskosten aus?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Der jeweils geltende Branchenmindestlohn ist ein wichtiger Kalkulationsbestandteil, aber nicht der einzige. Zum Angebot gehören unter anderem Lohnneben- und Ausfallkosten, Objektleitung, Material, Maschinen, Anfahrt und Wagnis. Veränderte Intervalle wirken zunächst auf die geplanten Arbeitsstunden; ihre Wirkung auf den Gesamtpreis muss für den konkreten Leistungsumfang berechnet werden."
+          "text": "Der jeweils geltende Mindestlohn, gesetzlich oder für die Branche, ist ein wichtiger Kalkulationsbestandteil, aber nicht der einzige. Zum Angebot gehören unter anderem Lohnneben- und Ausfallkosten, Objektleitung, Material, Maschinen, Anfahrt und Wagnis. Veränderte Intervalle wirken zunächst auf die geplanten Arbeitsstunden; ihre Wirkung auf den Gesamtpreis muss für den konkreten Leistungsumfang berechnet werden."
         }
       },
       {

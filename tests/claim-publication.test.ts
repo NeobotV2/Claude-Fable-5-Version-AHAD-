@@ -60,10 +60,11 @@ test('the headquarters entry is gated by the claim register and never guesses co
   const site = read('src/lib/site.ts');
   const entry = site.slice(site.indexOf('export const HQ_LOCAL_BUSINESS_SCHEMA'));
 
-  // Nur mit gültiger Freigabe; Stuttgart und Konstanz bleiben gesperrt.
+  // Nur mit gültiger Freigabe, auch für die Niederlassungen Stuttgart und Konstanz.
   assert.match(entry, /= HQ\.publishAsLocalBusiness\s*\? \{[\s\S]*: null;/);
-  assert.match(site, /stuttgartBranch: pendingVerification\('Operations'\)/);
-  assert.match(site, /konstanzBranch: pendingVerification\('Operations'\)/);
+  assert.match(site, /stuttgartBranch: releasedVerification\('Geschäftsführung', 'freigaben\/niederlassung-stuttgart-/);
+  assert.match(site, /konstanzBranch: releasedVerification\('Geschäftsführung', 'freigaben\/niederlassung-konstanz-/);
+  assert.match(site, /if \(!publication\.publishAsLocalBusiness\) return null;/);
   // Koordinaten erscheinen nur, wenn ein geprüfter Wert eingetragen ist.
   assert.match(site, /publishGeo: canPublishVerification\(CLAIM_VERIFICATIONS\.hqGeo\) && HQ_GEO !== null/);
   assert.match(entry, /HQ\.publishGeo && HQ_GEO\s*\? \{ geo: \{ '@type': 'GeoCoordinates'/);
@@ -75,7 +76,7 @@ test('the headquarters entry is gated by the claim register and never guesses co
   assert.equal(entry.includes('hasCredential'), false);
 });
 
-test('regional pages publish Service area markup without branch addresses or geo coordinates', () => {
+test('regional pages publish Service area markup, branch addresses come from the central data', () => {
   const pages = [
     read('src/pages/standorte/Stuttgart.tsx'),
     read('src/pages/standorte/Konstanz.tsx'),
@@ -95,8 +96,12 @@ test('regional pages publish Service area markup without branch addresses or geo
     pages.map((page) => page.includes('HQ_LOCAL_BUSINESS_SCHEMA')),
     [false, false, true, false, false],
   );
-  assert.equal(pages[0].includes('Humboldtstraße 27'), false);
-  assert.equal(pages[1].includes('Brückengasse 1b'), false);
+  // Niederlassungen nur bei Stuttgart und Konstanz, die Adresse steht an genau einer Stelle.
+  assert.deepEqual(
+    pages.map((page) => page.includes('branchSchema(')),
+    [true, true, false, false, false],
+  );
+  for (const page of pages.slice(0, 2)) assert.doesNotMatch(page, /Humboldtstra(ß|ss)e|Brückengasse/);
 });
 
 test('unverified aggregate ratings, references and featured testimonial are gated in consumers', () => {

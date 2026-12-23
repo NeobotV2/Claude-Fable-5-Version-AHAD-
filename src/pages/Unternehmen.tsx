@@ -11,7 +11,18 @@ import ClientLogos from '@/components/ClientLogos';
 import CTABand from '@/components/CTABand';
 import SalesContact from '@/components/SalesContact';
 import { IMG } from '@/lib/images';
-import { CLAIM_VERIFICATIONS, CLIENT_REFERENCES, EMPLOYEE_COUNT, SITE, STATS, canPublishVerification } from '@/lib/site';
+import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
+import {
+  BRANCH_OFFICES,
+  CLIENT_REFERENCES,
+  EMPLOYEE_COUNT,
+  ISO_CERTIFICATES,
+  ISO_CERTIFICATE_DETAILS,
+  ORGANIZATION_SCHEMA,
+  SALES_CONTACT,
+  SITE,
+  STATS,
+} from '@/lib/site';
 
 const values = [
   {
@@ -43,22 +54,63 @@ const milestones = [
   { year: 'Heute', text: `Rund ${EMPLOYEE_COUNT} Mitarbeiterinnen und Mitarbeiter in der Region Schwarzwald-Baar-Heuberg, zertifiziert nach ISO 9001 und ISO 14001.` },
 ];
 
-const isoCertified =
-  canPublishVerification(CLAIM_VERIFICATIONS.iso9001) && canPublishVerification(CLAIM_VERIFICATIONS.iso14001);
+const isoCertified = ISO_CERTIFICATES.length === 2;
+const officeAddress = (office: { street: string; zip: string; city: string }) => `${office.street}, ${office.zip} ${office.city}`;
 
 /** Feste Unternehmensangaben an einer Stelle: dieselben Werte wie Impressum und strukturierte Daten. */
 const companyFacts: { label: string; value: string }[] = [
   { label: 'Firma', value: SITE.legalName },
   { label: 'Sitz', value: `${SITE.address.street}, ${SITE.address.zip} ${SITE.address.city}` },
+  { label: 'Niederlassungen', value: `Stuttgart: ${officeAddress(BRANCH_OFFICES.stuttgart)} · Konstanz: ${officeAddress(BRANCH_OFFICES.konstanz)}` },
   { label: SITE.management.role, value: SITE.management.name },
   { label: 'Gegründet', value: String(SITE.foundingYear) },
   { label: 'Mitarbeitende', value: `rund ${EMPLOYEE_COUNT}` },
   ...(isoCertified
-    ? [{ label: 'Zertifizierungen', value: 'ISO 9001 (Qualitätsmanagement) und ISO 14001 (Umweltmanagement)' }]
+    ? [
+        {
+          label: 'Zertifizierungen',
+          value: `${ISO_CERTIFICATES.map((c) => `${c.norm} (${c.topic}), Zertifikat Nr.\u00a0${c.number}`).join(' · ')}. Ausgestellt von der ${ISO_CERTIFICATE_DETAILS.issuer}, gültig bis ${ISO_CERTIFICATE_DETAILS.validUntilText}. Geltungsbereich: ${ISO_CERTIFICATE_DETAILS.scope}.`,
+        },
+      ]
     : []),
   { label: 'Handelsregister', value: `${SITE.register.court}, ${SITE.register.number}` },
   { label: 'USt-IdNr.', value: SITE.vatId },
 ];
+
+/** Antworten auf Fragen, die Einkäufer und Suchdienste zur Firma stellen. Nur Angaben, die oben belegt sind. */
+const faqs: FAQItem[] = [
+  {
+    question: 'Wer führt AHAD Cleaning?',
+    answer: `${SITE.management.role} der ${SITE.legalName} ist ${SITE.management.name}. Ansprechpartner für Angebote ist ${SALES_CONTACT.name}, ${SALES_CONTACT.role}.`,
+  },
+  {
+    question: 'Seit wann gibt es AHAD Cleaning und wie viele Menschen arbeiten dort?',
+    answer: `AHAD Cleaning ist seit ${SITE.foundingYear} am Markt und beschäftigt rund ${EMPLOYEE_COUNT} Mitarbeiterinnen und Mitarbeiter. Im September 2026 hat AHAD den Geschäftsbetrieb von Güntzel Objekt-Service aus Villingen-Schwenningen übernommen.`,
+  },
+  {
+    question: 'Wo hat AHAD Cleaning Standorte?',
+    answer: `Die Zentrale liegt in der ${SITE.address.street} in ${SITE.address.zip} ${SITE.address.city}. Niederlassungen gibt es in ${BRANCH_OFFICES.stuttgart.city} bei Stuttgart und in ${BRANCH_OFFICES.konstanz.city}.`,
+  },
+  ...(isoCertified
+    ? [
+        {
+          question: 'Ist AHAD Cleaning zertifiziert?',
+          answer: `Ja, nach ISO 9001:2015 für Qualitätsmanagement und ISO 14001:2015 für Umweltmanagement. Die Zertifikate hat die ${ISO_CERTIFICATE_DETAILS.issuer}, ausgestellt. Sie gelten bis ${ISO_CERTIFICATE_DETAILS.validUntilText}, die erste Zertifizierung war 2015.`,
+        },
+      ]
+    : []),
+];
+
+const { '@context': _context, ...organization } = ORGANIZATION_SCHEMA;
+const aboutSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  '@id': `${SITE.url}/unternehmen#webpage`,
+  url: `${SITE.url}/unternehmen`,
+  name: 'Über AHAD Cleaning',
+  inLanguage: 'de-DE',
+  mainEntity: organization,
+};
 
 export default function Unternehmen() {
   return (
@@ -67,6 +119,7 @@ export default function Unternehmen() {
         title="Über uns: Das Unternehmen | AHAD Cleaning"
         description="AHAD Cleaning aus Villingen-Schwenningen: inhabergeführte Gebäudereinigung für Gewerbekunden in Süddeutschland, mit festen Abläufen und persönlicher Betreuung."
         keywords="AHAD Cleaning Unternehmen, Gebäudereinigung Firma Villingen-Schwenningen, Reinigungsunternehmen Süddeutschland"
+        schema={[aboutSchema, faqSchemaFrom(faqs)]}
       />
 
       <PageHero
@@ -158,6 +211,18 @@ export default function Unternehmen() {
               </div>
             ))}
           </dl>
+        </div>
+      </section>
+
+      {/* Häufige Fragen zur Firma */}
+      <section className="section-y bg-paper border-t border-line">
+        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10">
+          <div className="lg:col-span-4">
+            <SectionHeading eyebrow="Häufige Fragen" title="Fragen zu AHAD Cleaning" />
+          </div>
+          <div className="lg:col-span-8">
+            <Accordion items={faqs} />
+          </div>
         </div>
       </section>
 

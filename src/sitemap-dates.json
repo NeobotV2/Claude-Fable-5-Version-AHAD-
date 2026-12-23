@@ -9,7 +9,7 @@
   },
   "/leistungen/unterhaltsreinigung": {
     "lastmod": "2026-12-23",
-    "hash": "76536bf8465d337a"
+    "hash": "b1c94d2c407998ac"
   },
   "/leistungen/industrie-produktionsreinigung": {
     "lastmod": "2026-12-23",
@@ -21,7 +21,7 @@
   },
   "/leistungen/glas-fassadenreinigung": {
     "lastmod": "2026-12-23",
-    "hash": "36b976e637922015"
+    "hash": "869d38427cb18dbe"
   },
   "/leistungen/baureinigung": {
     "lastmod": "2026-12-23",
@@ -53,31 +53,31 @@
   },
   "/branchen/industrie-produktion": {
     "lastmod": "2026-12-23",
-    "hash": "4240661b083e0987"
+    "hash": "1a91eb6d7f7231cd"
   },
   "/branchen/medizintechnik": {
     "lastmod": "2026-12-23",
-    "hash": "97241e0298724071"
+    "hash": "c9817e4aab442396"
   },
   "/branchen/buero-verwaltung": {
     "lastmod": "2026-12-23",
-    "hash": "dc47c03b6909e86c"
+    "hash": "f176871c905c7cab"
   },
   "/branchen/gewerbeobjekte": {
     "lastmod": "2026-12-23",
-    "hash": "800ad4159eb3ad21"
+    "hash": "748ab8e70334c1ad"
   },
   "/branchen/hotellerie-objektbetrieb": {
     "lastmod": "2026-12-23",
-    "hash": "9db2099ede02d02e"
+    "hash": "73833878b44734f8"
   },
   "/ahad-system": {
     "lastmod": "2026-12-23",
-    "hash": "02511d6d1a6ee451"
+    "hash": "141c3da2b69ca043"
   },
   "/unternehmen": {
     "lastmod": "2026-12-23",
-    "hash": "164077b92e89e8ce"
+    "hash": "0d5acd8b234b1966"
   },
   "/referenzen": {
     "lastmod": "2026-12-23",
@@ -85,7 +85,7 @@
   },
   "/standorte": {
     "lastmod": "2026-12-23",
-    "hash": "454c43b9fc699217"
+    "hash": "059f2b077cd7e50c"
   },
   "/standorte/villingen-schwenningen": {
     "lastmod": "2026-12-23",
@@ -93,11 +93,11 @@
   },
   "/standorte/stuttgart": {
     "lastmod": "2026-12-23",
-    "hash": "db0c4eebf267c582"
+    "hash": "d117c60dd1e54ef6"
   },
   "/standorte/konstanz": {
     "lastmod": "2026-12-23",
-    "hash": "683c4bf966c9c1f1"
+    "hash": "b2f0956d434aad59"
   },
   "/standorte/donaueschingen": {
     "lastmod": "2026-12-23",
@@ -113,7 +113,7 @@
   },
   "/fachwissen": {
     "lastmod": "2026-12-23",
-    "hash": "42f8a05f264f98c4"
+    "hash": "61654509e16c00d8"
   },
   "/aktuelles": {
     "lastmod": "2026-12-23",
@@ -125,7 +125,7 @@
   },
   "/fachwissen/unterhaltsreinigung-unternehmen-reinigungsintervalle": {
     "lastmod": "2026-07-13",
-    "hash": "55d22b3a61d71384"
+    "hash": "70792c81014ece54"
   },
   "/fachwissen/iso-9001-iso-14001-gebaeudereinigung-unternehmen": {
     "lastmod": "2026-07-13",
@@ -149,7 +149,7 @@
   },
   "/fachwissen/was-kostet-gebaeudereinigung-stundensatz-preise": {
     "lastmod": "2026-07-13",
-    "hash": "58cd9b4a9d1efc90"
+    "hash": "855c45acb765f312"
   },
   "/fachwissen/checkliste-reinigungsangebot": {
     "lastmod": "2026-07-13",
@@ -160,8 +160,8 @@
     "hash": "637b9411ae0161bd"
   },
   "/fachwissen/mindestlohn-gebaeudereinigung": {
-    "lastmod": "2026-11-27",
-    "hash": "7106caa98acc630e"
+    "lastmod": "2026-12-23",
+    "hash": "d4504f794f2e67c3"
   },
   "/kontakt": {
     "lastmod": "2026-12-23",

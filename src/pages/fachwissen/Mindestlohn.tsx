@@ -19,6 +19,16 @@ const tableWrapperClass =
 
 const faqItems = [
   {
+    question: 'Wie hoch ist der Mindestlohn in der Gebäudereinigung 2027?',
+    answer:
+      'Ab dem 1. Januar 2027 gilt der gesetzliche Mindestlohn von 14,60 Euro als allgemeine Untergrenze. Der Branchenmindestlohn von 15,00 Euro (Lohngruppe 1) und 18,40 Euro (Lohngruppe 6) läuft am 31. Dezember 2026 aus, weil auch die vierte Tarifrunde am 8. Dezember 2026 ohne Ergebnis endete. Wer einen eigenen tariflichen Anspruch hat, kann weiterhin mehr verlangen.',
+  },
+  {
+    question: 'Sinkt mein Lohn in der Gebäudereinigung ab Januar 2027?',
+    answer:
+      'Nicht automatisch. Was im Arbeitsvertrag vereinbart ist, gilt weiter. Sind Beschäftigte und Betrieb tarifgebunden, gelten die Tariflöhne nach § 4 Abs. 5 Tarifvertragsgesetz auch nach Ablauf weiter, bis eine andere Abmachung sie ersetzt. Für neue Verträge ohne Tarifbindung ist der gesetzliche Mindestlohn von 14,60 Euro die Untergrenze. Im Einzelfall hilft eine arbeitsrechtliche Beratung.',
+  },
+  {
     question: 'Wie hoch ist der Mindestlohn in der Gebäudereinigung 2026?',
     answer:
       'Seit dem 1. Januar 2026 beträgt das Mindeststundenentgelt in Lohngruppe 1 (Innen- und Unterhaltsreinigung) 15,00 Euro und in Lohngruppe 6 (Glas- und Fassadenreinigung) 18,40 Euro brutto. Grundlage ist die Zehnte Verordnung über zwingende Arbeitsbedingungen in der Gebäudereinigung, die bis zum 31. Dezember 2026 gilt.',
@@ -26,17 +36,17 @@ const faqItems = [
   {
     question: 'Gilt der Branchenmindestlohn auch für Betriebe ohne Tarifbindung?',
     answer:
-      'Ja. Die Verordnung beruht auf dem Arbeitnehmer-Entsendegesetz und erstreckt die tariflichen Mindestlöhne der Lohngruppen 1 und 6 auf alle Arbeitgeber der Branche, auch auf Arbeitgeber mit Sitz im Ausland. Für die übrigen Lohngruppen des Tarifvertrags gilt diese Erstreckung nicht.',
-  },
-  {
-    question: 'Wie hoch ist der Mindestlohn in der Gebäudereinigung 2027?',
-    answer:
-      'Stand 27. November 2026 steht er noch nicht fest. Auch die dritte Verhandlungsrunde am 3. November 2026 in Köln endete ohne Einigung, ein weiterer Termin ist nicht bekannt. Die IG BAU fordert 2,00 Euro mehr pro Stunde für alle Lohngruppen bei zwölf Monaten Laufzeit, also 17,00 Euro in Lohngruppe 1 und 20,40 Euro in Lohngruppe 6. Der Bundesinnungsverband bot zuletzt 24 Monate Laufzeit ab Januar 2027 an: Lohngruppe 1 bis Ende April 2027 unverändert 15,00 Euro, ab 1. Mai 2027 15,30 Euro (plus 2 Prozent) und ab 1. Januar 2028 15,58 Euro (plus 1,8 Prozent).',
+      'Ja, solange die Verordnung gilt, also bis zum 31. Dezember 2026. Sie beruht auf dem Arbeitnehmer-Entsendegesetz und erstreckt die tariflichen Mindestlöhne der Lohngruppen 1 und 6 auf alle Arbeitgeber der Branche, auch auf Arbeitgeber mit Sitz im Ausland. Für die übrigen Lohngruppen des Tarifvertrags gilt diese Erstreckung nicht.',
   },
   {
     question: 'Wie hoch ist der gesetzliche Mindestlohn 2027?',
     answer:
       'Nach der Fünften Verordnung zur Anpassung der Höhe des Mindestlohns (MiLoV5) steigt der allgemeine gesetzliche Mindestlohn zum 1. Januar 2027 von 13,90 Euro auf 14,60 Euro brutto je Zeitstunde. Liegt ein Branchenmindestlohn darüber, gilt der höhere Branchenwert.',
+  },
+  {
+    question: 'Drohen 2027 Streiks in der Gebäudereinigung?',
+    answer:
+      'Möglich sind sie. Die Friedenspflicht endet am 31. Dezember 2026, und die IG BAU berät über Warnstreiks ab Januar 2027. Ein Termin war am 23. Dezember 2026 nicht bekannt. Auftraggeber sollten mit ihrem Dienstleister klären, wie wichtige Bereiche bei einem Ausfall gereinigt werden.',
   },
   {
     question: 'Darf eine Reinigungsfirma bei laufendem Vertrag die Preise erhöhen?',
@@ -66,8 +76,8 @@ export default function FachwissenMindestlohn() {
     <article>
       <SEO
         ogType="article"
-        title="Mindestlohn Gebäudereinigung 2026 & 2027 | AHAD"
-        description="Mindestlohn Gebäudereinigung: 15,00 € in Lohngruppe 1 und 18,40 € in Lohngruppe 6 seit 2026, Stand der Tarifrunde 2027, Preisanpassung und Auftraggeberhaftung."
+        title="Mindestlohn Gebäudereinigung 2027: Was jetzt gilt | AHAD"
+        description="Mindestlohn Gebäudereinigung 2027: Die 15,00 € aus dem Branchentarif laufen aus, ab Januar gelten 14,60 €. Stand der Tarifrunde, Preise und Haftung."
         keywords="Mindestlohn Gebäudereinigung 2026, Mindestlohn Gebäudereinigung 2027, Tariflohn Gebäudereinigung, Lohngruppe 1 Gebäudereinigung, Tarifrunde Gebäudereinigung, Auftraggeberhaftung Mindestlohn"
         schema={[articleSchema, faqSchema]}
       />
@@ -76,8 +86,8 @@ export default function FachwissenMindestlohn() {
         compact
         titleSize="lg"
         eyebrow="Fachwissen · Lohn & Tarif"
-        title="Mindestlohn in der Gebäudereinigung 2026 und Ausblick 2027"
-        lead="Seit 1. Januar 2026 gelten in der Gebäudereinigung mindestens 15,00 Euro in Lohngruppe 1 und 18,40 Euro in Lohngruppe 6. Die Verordnung läuft Ende 2026 aus, ein Tarifergebnis für 2027 steht noch aus. Für Auftraggeber geht es um Stundensätze, Preisanpassung und Haftung."
+        title="Mindestlohn in der Gebäudereinigung 2027: Was ab Januar gilt"
+        lead="Ab 1. Januar 2027 gilt in der Gebäudereinigung der gesetzliche Mindestlohn von 14,60 Euro. Der Branchenmindestlohn von 15,00 Euro läuft Ende 2026 aus, weil am 8. Dezember auch die vierte Tarifrunde scheiterte. Was das für Beschäftigte und Auftraggeber bedeutet, steht hier."
         image={IMG.karriere}
         imageAlt=""
         crumbs={[{ label: 'Fachwissen', href: '/fachwissen' }, { label: 'Mindestlohn Gebäudereinigung' }]}
@@ -170,7 +180,7 @@ export default function FachwissenMindestlohn() {
                 </p>
               </div>
               <ButtonLink to="/karriere" variant="white" arrow className="flex-shrink-0 self-start sm:self-auto">
-                Offene Stellen ansehen
+                Jobs bei AHAD ansehen
               </ButtonLink>
             </aside>
 
@@ -183,13 +193,14 @@ export default function FachwissenMindestlohn() {
                 <CalendarClock className="mt-0.5 h-6 w-6 shrink-0 text-brand" aria-hidden="true" />
                 <div>
                   <p className="font-headline text-lg font-bold text-navy">
-                    Stand: <time dateTime="2026-11-27">27. November 2026</time>
+                    Stand: <time dateTime="2026-12-23">23. Dezember 2026</time>
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-slate">
-                    Ein Tarifabschluss für 2027 liegt nicht vor; auch die dritte Runde am 3. November 2026 blieb
-                    ohne Einigung. Die Branchenmindestlöhne von 15,00 und 18,40 Euro gelten nach der bestehenden
-                    Verordnung bis zum 31. Dezember 2026. Gibt es bis dahin keinen Abschluss mit neuer Verordnung,
-                    gilt für nicht tarifgebundene Arbeitgeber ab Januar 2027 nur der gesetzliche Mindestlohn.
+                    Es gibt keinen Tarifabschluss für 2027. Die vierte Runde in Frankfurt endete in der Nacht zum
+                    8. Dezember 2026 ohne Ergebnis, weitere Verhandlungen sind in diesem Jahr nicht geplant. Die
+                    Branchenmindestlöhne von 15,00 und 18,40 Euro gelten deshalb nur noch bis zum
+                    31. Dezember 2026. Ab 1. Januar 2027 gilt für Beschäftigte ohne eigenen tariflichen Anspruch
+                    der gesetzliche Mindestlohn von 14,60 Euro.
                   </p>
                 </div>
               </div>
@@ -204,14 +215,16 @@ export default function FachwissenMindestlohn() {
                 ],
                 [
                   'Angebot der Arbeitgeber',
-                  'Der Bundesinnungsverband bot zuletzt 24 Monate Laufzeit ab Januar 2027 an: Lohngruppe 1 bis Ende April 2027 unverändert 15,00 Euro, ab 1. Mai 2027 15,30 Euro (plus 2 Prozent) und ab 1. Januar 2028 15,58 Euro (plus 1,8 Prozent). Die Forderung der IG BAU lehnt der Verband ab.',
+                  'Der Bundesinnungsverband bot zuletzt 24 Monate Laufzeit ab Januar 2027 an: Lohngruppe 1 bis Ende April 2027 unverändert 15,00 Euro, ab 1. Mai 2027 15,47 Euro (plus 3,13 Prozent) und ab 1. Januar 2028 15,79 Euro (plus 2,07 Prozent). Die IG BAU lehnte ab.',
                 ],
                 [
                   '1. Verhandlungsrunde',
                   '9. September 2026 in Düsseldorf, ohne Ergebnis. Nach Angaben der IG BAU legten die Arbeitgeber kein Angebot vor.',
                 ],
                 ['2. Verhandlungsrunde', '22. Oktober 2026 in Köln, ohne Einigung. Die Arbeitgeber legten ein erstes Angebot vor.'],
-                ['3. Verhandlungsrunde', '3. November 2026 in Köln, nach rund zwölf Stunden ohne Einigung. Ein weiterer Termin ist nicht bekannt.'],
+                ['3. Verhandlungsrunde', '3. November 2026 in Köln, nach rund zwölf Stunden ohne Einigung.'],
+                ['4. Verhandlungsrunde', '7. und 8. Dezember 2026 in Frankfurt am Main, ohne Ergebnis. Nach Angaben beider Seiten gibt es 2026 keine weitere Runde.'],
+                ['Wie es weitergeht', 'Die Friedenspflicht endet am 31. Dezember 2026. Die IG BAU berät über Warnstreiks ab Januar 2027; ein Termin war am 23. Dezember 2026 nicht bekannt.'],
               ].map(([label, text]) => (
                 <li key={label} className="flex items-start gap-3 rounded-xl border border-line bg-white p-4 text-sm text-slate">
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
@@ -237,16 +250,21 @@ export default function FachwissenMindestlohn() {
               ab dem 1. Januar 2026 und 14,60 Euro ab dem 1. Januar 2027, jeweils brutto je Zeitstunde.
             </p>
             <p>
-              Liegt ein Branchenmindestlohn über dem gesetzlichen Mindestlohn, gilt der höhere Branchenwert. Tritt zum
-              1. Januar 2027 keine Nachfolgeverordnung für die Gebäudereinigung in Kraft, bleibt für Arbeitgeber ohne
-              Tarifbindung der gesetzliche Mindestlohn von 14,60 Euro die allgemeine Untergrenze. Für tarifgebundene
-              Betriebe gelten zusätzlich die tarifvertraglichen Regeln.
+              Bis zum 31. Dezember 2026 geht der höhere Branchenmindestlohn vor. Eine Nachfolgeverordnung gibt es ohne
+              Tarifabschluss nicht. Ab 1. Januar 2027 sind deshalb 14,60 Euro die allgemeine Untergrenze, 40 Cent
+              weniger als bisher in Lohngruppe 1.
+            </p>
+            <p>
+              Das heißt nicht, dass bestehende Löhne sinken. Arbeitsvertragliche Zusagen gelten weiter. Für beiderseits
+              Tarifgebundene gelten die Regeln des ausgelaufenen Tarifvertrags nach § 4 Abs. 5 Tarifvertragsgesetz
+              fort, bis eine andere Abmachung sie ersetzt. Die niedrigere Grenze betrifft vor allem neue Verträge ohne
+              Tarifbindung.
             </p>
 
             <div className={tableWrapperClass} role="region" aria-label="Lohnuntergrenzen 2026 und 2027 im Überblick" tabIndex={0}>
               <table className="w-full min-w-[640px] border-collapse text-left text-sm">
                 <caption className="caption-top bg-paper px-4 py-3 text-left font-headline font-bold text-navy">
-                  Lohnuntergrenzen im Überblick (brutto je Stunde, Stand 27. November 2026)
+                  Lohnuntergrenzen im Überblick (brutto je Stunde, Stand 23. Dezember 2026)
                 </caption>
                 <thead className="bg-navy text-white">
                   <tr>
@@ -259,17 +277,17 @@ export default function FachwissenMindestlohn() {
                   <tr>
                     <th scope="row" className="bg-paper px-4 py-4 font-bold text-navy">Gesetzlicher Mindestlohn</th>
                     <td className="px-4 py-4">13,90 €</td>
-                    <td className="px-4 py-4">14,60 € (beschlossen)</td>
+                    <td className="px-4 py-4">14,60 €</td>
                   </tr>
                   <tr>
                     <th scope="row" className="bg-paper px-4 py-4 font-bold text-navy">Gebäudereinigung Lohngruppe 1</th>
                     <td className="px-4 py-4">15,00 €</td>
-                    <td className="px-4 py-4">offen; IG BAU fordert 17,00 €, Arbeitgeber bieten 15,30 € ab Mai 2027</td>
+                    <td className="px-4 py-4">kein Branchenmindestlohn; IG BAU fordert 17,00 €, Arbeitgeber boten 15,47 € ab Mai 2027</td>
                   </tr>
                   <tr>
                     <th scope="row" className="bg-paper px-4 py-4 font-bold text-navy">Gebäudereinigung Lohngruppe 6</th>
                     <td className="px-4 py-4">18,40 €</td>
-                    <td className="px-4 py-4">offen; IG BAU fordert 20,40 €</td>
+                    <td className="px-4 py-4">kein Branchenmindestlohn; IG BAU fordert 20,40 €</td>
                   </tr>
                 </tbody>
               </table>
@@ -320,6 +338,11 @@ export default function FachwissenMindestlohn() {
               betroffen sind, sind als Kostenelementeklauseln vom Preisklauselverbot ausgenommen (§ 1 Abs. 2 Nr. 3
               Preisklauselgesetz). Ob eine konkrete Klausel wirksam ist, hängt von ihrer Formulierung ab. Ohne
               vertragliche Grundlage muss eine Preisänderung in der Regel neu vereinbart werden.
+            </p>
+            <p>
+              Prüfen Sie jetzt die Bezugsgröße: Knüpft Ihre Klausel an den Branchenmindestlohn an, fehlt dieser Wert ab
+              Januar 2027 zunächst. Klären Sie mit Ihrem Dienstleister schriftlich, was bis zu einem neuen
+              Tarifabschluss gilt.
             </p>
             <ul className="not-prose my-8 space-y-3">
               {[
@@ -404,7 +427,7 @@ export default function FachwissenMindestlohn() {
                 <div>
                   <h3 className="font-headline text-lg font-bold text-navy">Prüfpunkte für den Vertrag</h3>
                   <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate">
-                    <li>Zusicherung, dass mindestens der jeweils geltende Branchenmindestlohn gezahlt wird</li>
+                    <li>Zusicherung, dass mindestens der jeweils geltende Mindestlohn gezahlt wird, gesetzlich oder für die Branche</li>
                     <li>Einsatz von Nachunternehmern nur nach vorheriger Zustimmung und mit derselben Zusicherung</li>
                     <li>Vereinbarte Nachweise, etwa eine schriftliche Bestätigung des Dienstleisters</li>
                     <li>Freistellung im Innenverhältnis und Kündigungsrecht bei Verstößen</li>
