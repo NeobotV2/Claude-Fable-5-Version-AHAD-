@@ -1,5 +1,6 @@
 import SEO from '@/components/SEO';
 import PageHero from '@/components/PageHero';
+import CustomerProof from '@/components/CustomerProof';
 import CTABand from '@/components/CTABand';
 import RuleColumns from '@/components/ui/RuleColumns';
 import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
@@ -188,7 +189,7 @@ export default function StandortVS() {
         image={IMG.heroArchitecture}
         imageAlt="AHAD Cleaning Zentrale in Villingen-Schwenningen"
         crumbs={[{ label: 'Standorte', href: '/standorte' }, { label: 'Villingen-Schwenningen' }]}
-        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot' }}
+        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot?ort=villingen-schwenningen' }}
         secondaryCta={{ label: SITE.phone, href: SITE.phoneHref }}
       />
 
@@ -336,7 +337,10 @@ export default function StandortVS() {
         </div>
       </section>
 
+      <CustomerProof />
+
       <CTABand
+        ctaTo="/angebot?ort=villingen-schwenningen"
         title="Ihr Objekt in Villingen-Schwenningen?"
         lead="Wir besichtigen Ihr Objekt zu einem abgestimmten Termin und erstellen danach ein Angebot."
       />

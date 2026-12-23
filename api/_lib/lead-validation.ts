@@ -77,7 +77,15 @@ export type ValidationResult =
   | { ok: false; issues: ValidationIssue[] };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const PHONE_RE = /^[+()\d][+()\d\s./-]{4,39}$/;
+/**
+ * Telefonnummern großzügig annehmen: Zusätze wie „(mobil)“, „Tel.“ oder „ab 16 Uhr“
+ * sind für das Team hilfreich und dürfen keine Anfrage kosten. Nötig sind nur
+ * mindestens fünf Ziffern und keine Zeichen, die in einer Nummer nichts verloren haben.
+ */
+const PHONE_CHARS_RE = /^[\p{L}\d\s+()./:,;-]{5,40}$/u;
+const isPhone = (value: string) =>
+  PHONE_CHARS_RE.test(value) && !/:\/\/|www\./i.test(value) && (value.match(/\d/g)?.length ?? 0) >= 5;
+const PHONE_MESSAGE = 'Bitte prüfen Sie die Telefonnummer.';
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const CONTACT_SERVICES = [
@@ -90,6 +98,8 @@ const CONTACT_SERVICES = [
   'Winterdienst & Hausmeisterservice',
   'Küchenabluftreinigung',
   'Sonstiges',
+  // Vorgabe im Formular, solange der Absender nichts gewählt hat.
+  'Noch offen',
 ] as const;
 
 const OBJECT_TYPES = [
@@ -167,7 +177,9 @@ function text(
     : normalized.replace(/\p{Cc}/gu, ' ')
   ).trim();
   const min = options.optional ? 0 : (options.min ?? 1);
-  if (value.length < min) issues.push({ field, message: 'Pflichtfeld fehlt.' });
+  if (value.length < min) {
+    issues.push({ field, message: value ? `Bitte mindestens ${min} Zeichen eingeben.` : 'Bitte ausfüllen.' });
+  }
   if (value.length > options.max) issues.push({ field, message: `Maximal ${options.max} Zeichen.` });
   return value;
 }
@@ -274,8 +286,8 @@ export function validateLeadPayload(payload: unknown): ValidationResult {
     const message = text(data, 'message', issues, { min: 5, max: 3000, multiline: true });
     const privacyNoticeAccepted = booleanValue(data, 'privacyNoticeAccepted', issues);
     const attribution = lenientAttribution(data);
-    if (email && !EMAIL_RE.test(email)) issues.push({ field: 'email', message: 'Ungültige E-Mail-Adresse.' });
-    if (phone && !PHONE_RE.test(phone)) issues.push({ field: 'phone', message: 'Ungültige Telefonnummer.' });
+    if (email && !EMAIL_RE.test(email)) issues.push({ field: 'email', message: 'Bitte prüfen Sie die E-Mail-Adresse.' });
+    if (phone && !isPhone(phone)) issues.push({ field: 'phone', message: PHONE_MESSAGE });
     if (!email && !phone) issues.push({ field: 'email', message: 'E-Mail oder Telefon ist erforderlich.' });
     if (!privacyNoticeAccepted) issues.push({ field: 'privacyNoticeAccepted', message: 'Der Datenschutzhinweis muss bestätigt werden.' });
     return issues.length ? { ok: false, issues } : {
@@ -305,8 +317,8 @@ export function validateLeadPayload(payload: unknown): ValidationResult {
     ) as OfferData['serviceDetails'];
     const attribution = lenientAttribution(data);
     const privacyNoticeAccepted = booleanValue(data, 'privacyNoticeAccepted', issues);
-    if (email && !EMAIL_RE.test(email)) issues.push({ field: 'email', message: 'Ungültige E-Mail-Adresse.' });
-    if (phone && !PHONE_RE.test(phone)) issues.push({ field: 'phone', message: 'Ungültige Telefonnummer.' });
+    if (email && !EMAIL_RE.test(email)) issues.push({ field: 'email', message: 'Bitte prüfen Sie die E-Mail-Adresse.' });
+    if (phone && !isPhone(phone)) issues.push({ field: 'phone', message: PHONE_MESSAGE });
     if (!email && !phone) issues.push({ field: 'email', message: 'E-Mail oder Telefon ist erforderlich.' });
     if (!privacyNoticeAccepted) issues.push({ field: 'privacyNoticeAccepted', message: 'Der Datenschutzhinweis muss bestätigt werden.' });
     return issues.length ? { ok: false, issues } : {
@@ -336,7 +348,7 @@ export function validateLeadPayload(payload: unknown): ValidationResult {
   const sourcePath = 'sourcePath' in data ? text(data, 'sourcePath', issues, { max: 300, optional: true }) : undefined;
   const attribution = 'attribution' in data ? lenientAttribution(data) : undefined;
   if (startDate !== 'Sofort' && !DATE_RE.test(startDate)) issues.push({ field: 'startDate', message: 'Datum im Format YYYY-MM-DD oder „Sofort“ erwartet.' });
-  if (phone && !PHONE_RE.test(phone)) issues.push({ field: 'phone', message: 'Ungültige Telefonnummer.' });
+  if (phone && !isPhone(phone)) issues.push({ field: 'phone', message: PHONE_MESSAGE });
   if (!privacyNoticeAccepted) issues.push({ field: 'privacyNoticeAccepted', message: 'Der Datenschutzhinweis muss bestätigt werden.' });
   return issues.length ? { ok: false, issues } : {
     ok: true,

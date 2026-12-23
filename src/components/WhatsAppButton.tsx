@@ -27,6 +27,7 @@ export default function WhatsAppButton() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Erst ab 1360 px: Darunter läge der Knopf über Pfeilen und Pluszeichen am rechten Rand.
   return (
     <>
       {shown && !hidden && (
@@ -36,7 +37,7 @@ export default function WhatsAppButton() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="AHAD Cleaning per WhatsApp kontaktieren"
-          className="fixed right-4 z-40 w-12 h-12 rounded-full bg-whatsapp text-white transition-[filter] hover:brightness-95 hidden lg:grid place-items-center shadow-lifted bottom-6 animate-fade-in"
+          className="fixed right-4 z-40 w-12 h-12 rounded-full bg-whatsapp text-white transition-[filter] hover:brightness-95 hidden min-[1360px]:grid place-items-center shadow-lifted bottom-6 animate-fade-in"
         >
           <WhatsAppGlyph size={22} />
         </a>

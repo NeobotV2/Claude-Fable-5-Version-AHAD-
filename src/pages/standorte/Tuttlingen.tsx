@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import SEO from '@/components/SEO';
 import PageHero from '@/components/PageHero';
+import CustomerProof from '@/components/CustomerProof';
 import CTABand from '@/components/CTABand';
 import RuleColumns from '@/components/ui/RuleColumns';
 import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
@@ -165,10 +166,10 @@ export default function StandortTuttlingen() {
         eyebrow="Einsatzgebiet · Landkreis Tuttlingen"
         title="Gebäudereinigung und Reinraumreinigung in Tuttlingen"
         lead="Für Hersteller und Zulieferer der Medizintechnik, für Büros und für Produktionsbetriebe in Tuttlingen und im Landkreis übernehmen wir die Reinigung nach Ihren Hygiene- und QM-Vorgaben. Koordiniert wird jedes Objekt von unserer Zentrale in Villingen-Schwenningen aus."
-        image={IMG.medizintechnik}
+        image={IMG.brancheMedizin}
         imageAlt="Hygienische Flächendesinfektion mit Einweghandschuhen"
         crumbs={[{ label: 'Standorte', href: '/standorte' }, { label: 'Tuttlingen' }]}
-        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot' }}
+        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot?ort=tuttlingen' }}
         secondaryCta={{ label: SITE.phone, href: SITE.phoneHref }}
       />
 
@@ -327,7 +328,10 @@ export default function StandortTuttlingen() {
         </div>
       </section>
 
+      <CustomerProof />
+
       <CTABand
+        ctaTo="/angebot?ort=tuttlingen"
         title="Ihr Objekt in Tuttlingen?"
         lead="Wir besprechen Ihre Hygiene- und Dokumentationsvorgaben vertraulich, besichtigen die Bereiche zu einem abgestimmten Termin und erstellen danach ein Angebot."
       />

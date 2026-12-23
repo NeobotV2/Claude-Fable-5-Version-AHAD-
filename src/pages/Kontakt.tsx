@@ -67,7 +67,7 @@ export default function Kontakt() {
         <ol className="mt-10 pt-6 border-t border-line grid grid-cols-1 sm:grid-cols-3 gap-x-8 gap-y-3 max-w-3xl">
           {[
             { value: '1', label: 'Anfrage per Formular, Telefon oder E-Mail' },
-            { value: '2', label: 'Besichtigung in der Regel binnen 48 h' },
+            { value: '2', label: 'Kostenlose Besichtigung nach Absprache' },
             { value: '3', label: 'Angebot im Anschluss' },
           ].map((promise) => (
             <li key={promise.label} className="flex items-baseline gap-3">
@@ -104,7 +104,7 @@ export default function Kontakt() {
               ))}
             </dl>
 
-            <div className="mt-10 bg-navy text-white p-6 sm:p-8">
+            <div className="mt-10 bg-navy text-white p-6 sm:p-8 lg:p-6 xl:p-8">
               <p className="eyebrow text-mint mb-2">Online-Anfrage</p>
               <h3 className="text-xl font-bold mb-2.5">Digitale Objektaufnahme</h3>
               <p className="text-ondark mb-6 leading-relaxed">

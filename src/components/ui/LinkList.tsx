@@ -38,7 +38,7 @@ export default function LinkList({ items, cols = 1, heading, large = false, clas
       <ul className={cn('grid grid-cols-1 gap-x-8', COLS[cols], !heading && 'border-t border-navy')}>
         {items.map((item) => (
           <li key={item.to} className="border-b border-line">
-            <Link to={item.to} className="group flex items-center gap-5 sm:gap-7 py-4">
+            <Link to={item.to} className="group flex items-center gap-3 min-[360px]:gap-5 sm:gap-7 py-4">
               {item.image && (
                 <SmartImage src={item.image} alt="" sizes="160px" className="w-24 sm:w-36 aspect-[3/2] flex-shrink-0" />
               )}

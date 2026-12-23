@@ -1,75 +1,75 @@
 {
   "/": {
-    "lastmod": "2026-12-14",
-    "hash": "9eddb0cadd8f6d1d"
+    "lastmod": "2026-12-22",
+    "hash": "20cc5fe95642aa60"
   },
   "/leistungen": {
-    "lastmod": "2026-12-14",
-    "hash": "179baecba00d0726"
+    "lastmod": "2026-12-22",
+    "hash": "dac995eb69283bdc"
   },
   "/leistungen/unterhaltsreinigung": {
-    "lastmod": "2026-12-14",
-    "hash": "5abbe507f6043961"
+    "lastmod": "2026-12-22",
+    "hash": "e5fd95c93e40c715"
   },
   "/leistungen/industrie-produktionsreinigung": {
-    "lastmod": "2026-12-14",
-    "hash": "3cb33a5e925039d2"
+    "lastmod": "2026-12-22",
+    "hash": "68611ed5db3d85ec"
   },
   "/leistungen/maschinenreinigung": {
-    "lastmod": "2026-12-14",
-    "hash": "96ce66007d3af423"
+    "lastmod": "2026-12-22",
+    "hash": "3553990ddbbbec0d"
   },
   "/leistungen/glas-fassadenreinigung": {
-    "lastmod": "2026-12-14",
-    "hash": "39326247ffb729c9"
+    "lastmod": "2026-12-22",
+    "hash": "919b04b0b7fa9ee8"
   },
   "/leistungen/baureinigung": {
-    "lastmod": "2026-12-14",
-    "hash": "b0395fbd5d794526"
+    "lastmod": "2026-12-22",
+    "hash": "0f1bd748a0e71d3c"
   },
   "/leistungen/medizintechnik-reinigung": {
-    "lastmod": "2026-12-14",
-    "hash": "20fbf04ebaaf1a65"
+    "lastmod": "2026-12-22",
+    "hash": "25252fb4bae3411b"
   },
   "/leistungen/sonderreinigung-stillstandsservice": {
-    "lastmod": "2026-12-14",
-    "hash": "dd86c02944908947"
+    "lastmod": "2026-12-22",
+    "hash": "2f588ffc268fe250"
   },
   "/leistungen/teppichreinigung": {
-    "lastmod": "2026-12-14",
-    "hash": "0a3e14798dd403a0"
+    "lastmod": "2026-12-22",
+    "hash": "e98bf68d7944ef1f"
   },
   "/leistungen/winterdienst-hausmeisterservice": {
-    "lastmod": "2026-12-14",
-    "hash": "022bf27169386cc7"
+    "lastmod": "2026-12-22",
+    "hash": "e395cffd926f3728"
   },
   "/leistungen/kuechenabluftreinigung-vdi-2052": {
-    "lastmod": "2026-12-14",
-    "hash": "3955c28f88d0e112"
+    "lastmod": "2026-12-22",
+    "hash": "f77a9c80fa1cf88b"
   },
   "/branchen": {
-    "lastmod": "2026-12-14",
-    "hash": "79ca5ae36aee492f"
+    "lastmod": "2026-12-22",
+    "hash": "a23bf08d89172be6"
   },
   "/branchen/industrie-produktion": {
-    "lastmod": "2026-11-27",
-    "hash": "f57d77b43f673032"
+    "lastmod": "2026-12-22",
+    "hash": "a10334e35c7373c2"
   },
   "/branchen/medizintechnik": {
-    "lastmod": "2026-11-27",
-    "hash": "d1670d7a6e2369a3"
+    "lastmod": "2026-12-22",
+    "hash": "70a779d93929fd45"
   },
   "/branchen/buero-verwaltung": {
-    "lastmod": "2026-11-27",
-    "hash": "1127b0676692115a"
+    "lastmod": "2026-12-22",
+    "hash": "34b3ccf02ea6008c"
   },
   "/branchen/gewerbeobjekte": {
-    "lastmod": "2026-11-27",
-    "hash": "2e62a5a2a458ced4"
+    "lastmod": "2026-12-22",
+    "hash": "f930e7b1631522bb"
   },
   "/branchen/hotellerie-objektbetrieb": {
-    "lastmod": "2026-11-27",
-    "hash": "eb390f53ecb392c0"
+    "lastmod": "2026-12-22",
+    "hash": "2f69ab74952b1971"
   },
   "/ahad-system": {
     "lastmod": "2026-11-27",
@@ -88,24 +88,24 @@
     "hash": "4beb6843fe7d3dff"
   },
   "/standorte/villingen-schwenningen": {
-    "lastmod": "2026-11-30",
-    "hash": "87ce780be7856f5a"
+    "lastmod": "2026-12-22",
+    "hash": "9e9c0ad53b8891dd"
   },
   "/standorte/stuttgart": {
-    "lastmod": "2026-12-14",
-    "hash": "55820f13731cef48"
+    "lastmod": "2026-12-22",
+    "hash": "4333fcc48167a80d"
   },
   "/standorte/konstanz": {
-    "lastmod": "2026-11-30",
-    "hash": "350d3277c4f2c94e"
+    "lastmod": "2026-12-22",
+    "hash": "2e4226524ea0b6e1"
   },
   "/standorte/donaueschingen": {
-    "lastmod": "2026-11-27",
-    "hash": "c913b0adbb1d7662"
+    "lastmod": "2026-12-22",
+    "hash": "117006cde4fd3f74"
   },
   "/standorte/tuttlingen": {
-    "lastmod": "2026-11-27",
-    "hash": "7954f21ea0d7b49d"
+    "lastmod": "2026-12-22",
+    "hash": "54d22a139b2762f0"
   },
   "/karriere": {
     "lastmod": "2026-11-27",
@@ -145,7 +145,7 @@
   },
   "/fachwissen/kuechenabluftreinigung-vdi-2052-pflicht-ablauf-nachweis": {
     "lastmod": "2026-07-13",
-    "hash": "08cc8a7d4bd3f4c4"
+    "hash": "12b0c0ac90c3965e"
   },
   "/fachwissen/was-kostet-gebaeudereinigung-stundensatz-preise": {
     "lastmod": "2026-07-13",
@@ -164,7 +164,7 @@
     "hash": "553431505f9e46bb"
   },
   "/kontakt": {
-    "lastmod": "2026-12-14",
-    "hash": "d3c95281ba782d44"
+    "lastmod": "2026-12-22",
+    "hash": "15a8524727bcd32c"
   }
 }

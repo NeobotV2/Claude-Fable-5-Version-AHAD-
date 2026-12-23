@@ -8,7 +8,7 @@ import { readAttribution, rememberAttribution } from './analytics';
 export type LeadType = 'contact' | 'offer_lead' | 'job_application';
 
 export type SubmitLeadResult =
-  | { ok: true; duplicate: boolean; notificationSent: boolean }
+  | { ok: true; duplicate: boolean; notificationSent: boolean; confirmationSent: boolean }
   | { ok: false; kind: 'validation'; message: string; fields: Record<string, string> }
   | { ok: false; kind: 'rate_limited' | 'rejected' | 'network'; message: string; code: string };
 
@@ -17,6 +17,8 @@ type ApiPayload = {
   accepted?: boolean;
   duplicate?: boolean;
   notificationSent?: boolean;
+  /** Der Absender hat eine Eingangsbestätigung per E-Mail bekommen. */
+  confirmationSent?: boolean;
   error?: { code?: string; message?: string; fields?: Record<string, string> };
 };
 
@@ -41,6 +43,9 @@ const FIELD_LABELS: Record<string, string> = {
   mobility: 'Mobilität',
   experience: 'Erfahrung',
 };
+
+/** Länger als die Funktion auf dem Server regulär braucht (Speichern, zwei E-Mails). */
+const SUBMIT_TIMEOUT_MS = 30_000;
 
 export const GENERIC_SUBMIT_ERROR =
   'Die Anfrage konnte nicht übermittelt werden. Bitte versuchen Sie es erneut oder rufen Sie uns direkt an.';
@@ -77,9 +82,14 @@ export async function submitLead(input: {
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
     let response: Response;
+    // Ohne Grenze bliebe bei hängender Verbindung ewig „Wird übermittelt…“ stehen.
+    // Eine Wiederholung nutzt denselben Schlüssel und erzeugt keine doppelte Anfrage.
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS);
     try {
       response = await fetch('/api/send-email', {
         method: 'POST',
+        signal: controller.signal,
         headers: { 'Content-Type': 'application/json', 'Idempotency-Key': input.idempotency.current },
         body: JSON.stringify({
           type: input.type,
@@ -90,12 +100,19 @@ export async function submitLead(input: {
         }),
       });
     } catch {
-      return { ok: false, kind: 'network', message: GENERIC_SUBMIT_ERROR, code: 'NETWORK' };
+      return { ok: false, kind: 'network', message: GENERIC_SUBMIT_ERROR, code: controller.signal.aborted ? 'TIMEOUT' : 'NETWORK' };
+    } finally {
+      window.clearTimeout(timeout);
     }
 
     const result = (await response.json().catch(() => null)) as ApiPayload | null;
     if (response.ok && result?.success === true && result.accepted === true) {
-      return { ok: true, duplicate: result.duplicate === true, notificationSent: result.notificationSent === true };
+      return {
+        ok: true,
+        duplicate: result.duplicate === true,
+        notificationSent: result.notificationSent === true,
+        confirmationSent: result.confirmationSent === true,
+      };
     }
 
     const code = result?.error?.code;

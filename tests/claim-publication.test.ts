@@ -127,10 +127,30 @@ test('ISO article is informational and uses a local responsive image', () => {
   const pageHero = read('src/components/PageHero.tsx');
 
   assert.equal(article.includes('images.unsplash.com'), false);
-  assert.match(article, /image=\{IMG\.medizintechnik\}/);
+  assert.match(article, /image=\{IMG\.treppenhaus\}/);
   assert.match(pageHero, /srcSet=\{srcSetFor\(image\)\}/);
   // Der Seitenkopf blendet nichts ein: kein Motion-Wrapper, Inhalt steht sofort.
   assert.equal(pageHero.includes('motion/react'), false);
   assert.equal(article.includes('zertifizierten Dienstleister wie dem'), false);
   assert.equal(article.includes('Wir setzen auf zertifizierte Prozesse'), false);
+});
+
+test('service, industry and location pages show released customer proof', () => {
+  const proof = read('src/components/CustomerProof.tsx');
+  assert.match(proof, /FEATURED_TESTIMONIAL_PUBLISHABLE \? T : null/);
+  assert.match(proof, /<ClientLogos layout="marquee" \/>/);
+  for (const page of [
+    'src/components/ServicePage.tsx',
+    'src/components/IndustryPage.tsx',
+    ...['VillingenSchwenningen', 'Stuttgart', 'Konstanz', 'Donaueschingen', 'Tuttlingen'].map((name) => `src/pages/standorte/${name}.tsx`),
+  ]) {
+    assert.match(read(page), /<CustomerProof \/>/, page);
+  }
+
+  // Der Auszug ist der unveränderte Anfang des freigegebenen Zitats, bis zu einem Satzende.
+  const site = read('src/lib/site.ts');
+  const quote = site.match(/\n {2}quote:\s*'(Die Firma AHAD[^']+)'/)?.[1] ?? '';
+  const excerpt = site.match(/\n {2}excerpt:\s*'([^']+)'/)?.[1] ?? '';
+  assert.ok(excerpt.length > 80 && excerpt.endsWith('.'));
+  assert.ok(quote.startsWith(`${excerpt} `));
 });

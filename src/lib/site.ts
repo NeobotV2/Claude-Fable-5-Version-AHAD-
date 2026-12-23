@@ -207,12 +207,12 @@ export const LOCATION_PUBLICATIONS = {
 /**
  * Vertriebsversprechen — überall identisch kommuniziert.
  * WICHTIG: Diese Zusagen stehen öffentlich auf der Website und müssen
- * operativ abgesichert sein (Erreichbarkeit, Besichtigungskapazität,
- * Angebotsdurchlaufzeit), sonst kippt das Vertrauensargument.
+ * operativ abgesichert sein, sonst kippt das Vertrauensargument.
  */
 const PROMISE_CANDIDATES = [
-  { value: '48h', label: 'bis zur Objektbesichtigung' },
-  { value: '100%', label: 'dokumentierte Qualität' },
+  // Bewusst ohne Fristen (Entscheidung der Geschäftsführung): keine Stunden- oder Tagesangaben.
+  { value: '0 €', label: 'für die Objektbesichtigung' },
+  { value: '100 %', label: 'dokumentierte Qualität' },
 ] as const;
 
 export const PROMISES = canPublishVerification(CLAIM_VERIFICATIONS.serviceLevels)
@@ -347,7 +347,7 @@ export const GUARANTEES = canPublishVerification(CLAIM_VERIFICATIONS.serviceLeve
  * ergänzen — bis dahin nur, wofür AHAD vertraglich einsteht.
  */
 const PROOF_POINT_CANDIDATES = [
-  { value: '48 h', label: 'bis Objektbesichtigung', sub: 'in der Regel vor Ort' },
+  { value: '0 €', label: 'für die Objektbesichtigung', sub: 'kostenlos und unverbindlich' },
   { value: '1', label: 'feste Objektleitung', sub: 'pro Objekt' },
   { value: '100 %', label: 'dokumentierte Leistung', sub: 'für Audits nachweisbar' },
 ] as const;
@@ -376,6 +376,8 @@ export const OBJEKTLEITUNG = {
  */
 export interface FeaturedTestimonialData {
   quote: string;
+  /** Zusammenhängender Anfang des Zitats (ganze Sätze, unverändert) für Unterseiten. */
+  excerpt: string;
   person: string;
   personRole: string;
   company: string;
@@ -394,6 +396,8 @@ export interface FeaturedTestimonialData {
 export const FEATURED_TESTIMONIAL: FeaturedTestimonialData | null = {
   quote:
     'Die Firma AHAD Cleaning Company GmbH ist ein sehr zuverlässiger und flexibler Partner, der auch auf kurzfristigen Reinigungsbedarf schnell reagiert. Die gute Erreichbarkeit und die engagierte Kundenbetreuung machen die Zusammenarbeit besonders angenehm. Neben der Grundreinigung unserer Hallen vor und nach den Veranstaltungen übernimmt das Team während der Veranstaltungen die Toilettenbetreuung und den Reinigungsdienst. Darüber hinaus werden die Unterhaltsreinigung unserer Büroräume sowie Glas- und Sonderreinigungen ganzjährig bei uns durchgeführt.',
+  excerpt:
+    'Die Firma AHAD Cleaning Company GmbH ist ein sehr zuverlässiger und flexibler Partner, der auch auf kurzfristigen Reinigungsbedarf schnell reagiert. Die gute Erreichbarkeit und die engagierte Kundenbetreuung machen die Zusammenarbeit besonders angenehm.',
   person: 'Diana Graupner',
   personRole: 'Leitung Veranstaltungskoordination',
   company: 'SMA Südwest Messe- und Ausstellungs-GmbH',

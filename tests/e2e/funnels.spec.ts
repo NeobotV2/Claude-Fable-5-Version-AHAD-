@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 
+/**
+ * Ein Klick an derselben Stelle direkt nach einem Schrittwechsel gilt als Doppeltipp
+ * und wird ignoriert (useDoubleTapGuard). Tests klicken schneller als Menschen.
+ */
+const afterStepChange = (page: Page) => page.waitForTimeout(550);
+
 type CapturedLead = { type?: string; data?: Record<string, unknown>; idempotencyKey?: string };
 
 async function captureLeadEndpoint(page: Page) {
@@ -27,15 +33,22 @@ test('offer funnel completes with one contact channel and preserves PII-free att
   await page.goto('/angebot?service=unterhaltsreinigung&utm_source=e2e&utm_campaign=funnel');
 
   await page.getByRole('button', { name: /Büro & Verwaltung/ }).click();
+  await afterStepChange(page);
   await page.getByRole('button', { name: /^Weiter/ }).click();
+  await afterStepChange(page);
   await page.getByRole('button', { name: 'Unter 500 m²' }).click();
   await page.getByRole('button', { name: 'Täglich' }).click();
   await page.getByRole('button', { name: /^Weiter/ }).click();
+  await afterStepChange(page);
   await page.getByLabel('Ansprechperson *').fill('E2E Kontakt');
   await page.getByLabel('E-Mail').fill('e2e@example.com');
   await page.getByRole('button', { name: 'Besichtigung anfragen' }).click();
 
   await expect(page.getByRole('heading', { name: /Anfrage übermittelt/i })).toBeVisible();
+  // Die Dankeseite nennt den Ablauf und den angegebenen Kontaktweg, aber keine
+  // Bestätigungsmail, solange der Server keine verschickt hat.
+  await expect(page.getByText('e2e@example.com')).toBeVisible();
+  await expect(page.getByText(/Bestätigung per E-Mail/)).toHaveCount(0);
   const payload = captured();
   expect(payload?.type).toBe('offer_lead');
   expect(payload?.idempotencyKey).toMatch(/^[A-Za-z0-9_-]{16,128}$/);
@@ -48,6 +61,7 @@ test('offer funnel completes with one contact channel and preserves PII-free att
 test('browser back button returns to the previous funnel step instead of leaving', async ({ page }) => {
   await page.goto('/angebot');
   await page.getByRole('button', { name: /Büro & Verwaltung/ }).click();
+  await afterStepChange(page);
   await expect(page.getByRole('heading', { name: 'Welche Leistungen benötigen Sie?' })).toBeVisible();
 
   await page.goBack();
@@ -73,6 +87,8 @@ test('contact form accepts email without phone and optional company through the 
   expect(captured()?.type).toBe('contact');
   expect(captured()?.data?.company).toBe('');
   expect(captured()?.data?.phone).toBe('');
+  // Ohne Auswahl darf keine Leistung gemeldet werden.
+  expect(captured()?.data?.serviceType).toBe('Noch offen');
 });
 
 test('application profile reaches the API without WhatsApp consent', async ({ page }) => {
@@ -86,11 +102,14 @@ test('application profile reaches the API without WhatsApp consent', async ({ pa
     await expect(page.getByRole('button', { name: /Vollzeit:/ })).toBeVisible({ timeout: 1_500 });
   }).toPass({ timeout: 15_000 });
   await page.getByRole('button', { name: /Vollzeit:/ }).click();
+  await afterStepChange(page);
   await page.getByRole('button', { name: /Unterhaltsreinigung/ }).click();
+  await afterStepChange(page);
   await page.getByRole('button', { name: 'Ja, ich habe Erfahrung' }).click();
   await page.getByRole('button', { name: 'Ab sofort' }).click();
   await page.getByRole('radio', { name: 'Ich habe ein Auto' }).check();
   await page.getByRole('button', { name: 'Weiter' }).click();
+  await afterStepChange(page);
   await page.getByLabel('Vor- und Nachname').fill('E2E Bewerber');
   await page.getByLabel('Handynummer').fill('0170 1234567');
   await page.getByRole('button', { name: 'Bewerbung absenden' }).click();
@@ -100,4 +119,138 @@ test('application profile reaches the API without WhatsApp consent', async ({ pa
   expect(payload?.type).toBe('job_application');
   expect(payload?.data?.jobId).toBe('reinigungskraft-vs');
   expect(payload?.data?.whatsappOptIn).toBe(false);
+});
+
+const pressed = (page: Page) => page.locator('main button[aria-pressed="true"]');
+
+test('the form preselects the service of the page the visitor comes from last', async ({ page }) => {
+  const step2 = page.getByRole('heading', { name: 'Welche Leistungen benötigen Sie?' });
+
+  await page.goto('/leistungen/unterhaltsreinigung');
+  await page.locator('main a[href^="/angebot"]').first().click();
+  await page.getByRole('button', { name: /Büro & Verwaltung/ }).click();
+  await afterStepChange(page);
+  await expect(step2).toBeVisible();
+  await expect(pressed(page)).toHaveText([/Unterhaltsreinigung/]);
+
+  // Zweiter Besuch über eine andere Leistung: Die Objektart ist bekannt, die
+  // nie bestätigte alte Vorauswahl ist weg.
+  await page.goto('/leistungen/glas-fassadenreinigung');
+  await page.locator('main a[href^="/angebot"]').first().click();
+  await expect(step2).toBeVisible();
+  await expect(pressed(page)).toHaveText([/Glas- & Fassadenreinigung/]);
+});
+
+test('an industry page skips step 1 and a location page suggests the region', async ({ page }) => {
+  await page.goto('/branchen/medizintechnik');
+  await page.locator('main a[href^="/angebot"]').first().click();
+  await expect(page.getByRole('heading', { name: 'Welche Leistungen benötigen Sie?' })).toBeVisible();
+  await expect(page.locator('main')).toContainText('Medizintechnik & sensible Bereiche');
+  await page.getByRole('button', { name: 'Ändern', exact: true }).click();
+  await expect(pressed(page)).toHaveText(/Medizintechnik & sensible Bereiche/);
+
+  await page.goto('/standorte/stuttgart');
+  await page.locator('main a[href^="/angebot"]').first().click();
+  await page.getByRole('button', { name: /Büro & Verwaltung/ }).click();
+  await afterStepChange(page);
+  await page.getByRole('button', { name: /^Unterhaltsreinigung/ }).click();
+  await page.getByRole('button', { name: /^Weiter/ }).click();
+  await afterStepChange(page);
+  await page.getByRole('button', { name: 'Unter 500 m²' }).click();
+  await page.getByRole('button', { name: 'Täglich' }).click();
+  await page.getByRole('button', { name: /^Weiter/ }).click();
+  await afterStepChange(page);
+  await expect(page.getByLabel(/PLZ \/ Ort/)).toHaveValue('Raum Stuttgart');
+});
+
+test('on a phone the main button comes first and a missing contact channel focuses its field', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/angebot?service=unterhaltsreinigung&objekt=buero-verwaltung');
+  const above = async (first: RegExp, second: RegExp) => {
+    const a = await page.locator('main').getByRole('button', { name: first }).boundingBox();
+    const b = await page.locator('main').getByRole('button', { name: second }).boundingBox();
+    expect(a!.y).toBeLessThan(b!.y);
+  };
+  await expect(page.getByRole('heading', { name: 'Welche Leistungen benötigen Sie?' })).toBeVisible();
+  await above(/^Weiter/, /Zurück/);
+  await page.getByRole('button', { name: /^Weiter/ }).click();
+  await afterStepChange(page);
+
+  // Zusatzwünsche sind eingeklappt, bleiben aber erreichbar.
+  await expect(page.getByRole('button', { name: 'Auditfähige Nachweise' })).toBeHidden();
+  await page.getByRole('button', { name: /Besondere Wünsche/ }).click();
+  await page.getByRole('button', { name: 'Auditfähige Nachweise' }).click();
+  await expect(page.getByRole('button', { name: /Besondere Wünsche/ })).toContainText('1 gewählt');
+
+  await page.getByRole('button', { name: 'Unter 500 m²' }).click();
+  await page.getByRole('button', { name: 'Täglich' }).click();
+  await page.getByRole('button', { name: /^Weiter/ }).click();
+  await afterStepChange(page);
+  await above(/Besichtigung anfragen/, /Zurück/);
+  await page.getByLabel('Ansprechperson *').fill('E2E Kontakt');
+  await page.locator('main').getByRole('button', { name: 'Besichtigung anfragen' }).click();
+  await expect(page.getByRole('alert')).toContainText('E-Mail-Adresse oder Telefonnummer');
+  await expect(page.getByLabel('E-Mail')).toBeFocused();
+});
+
+test('a double tap on step 1 selects nothing on step 2', async ({ page }) => {
+  await page.goto('/angebot');
+  const card = page.getByRole('button', { name: /Büro & Verwaltung/ });
+  await expect(card).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  await card.dblclick();
+  await expect(page.getByRole('heading', { name: 'Welche Leistungen benötigen Sie?' })).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(pressed(page)).toHaveCount(0);
+});
+
+test('contact details survive a detour to the contact form and are gone after sending', async ({ page }) => {
+  await captureLeadEndpoint(page);
+  await page.goto('/angebot?service=unterhaltsreinigung&objekt=buero-verwaltung');
+  await page.getByRole('button', { name: /^Weiter/ }).click();
+  await afterStepChange(page);
+  await page.getByRole('button', { name: 'Unter 500 m²' }).click();
+  await page.getByRole('button', { name: 'Täglich' }).click();
+  await page.getByRole('button', { name: /^Weiter/ }).click();
+  await afterStepChange(page);
+  await page.getByLabel('Ansprechperson *').fill('Eva Beispiel');
+  await page.getByLabel('E-Mail').fill('eva@example.com');
+
+  await page.getByRole('link', { name: 'kurze Nachricht senden' }).click();
+  await expect(page.getByLabel('Ihr Name *')).toHaveValue('Eva Beispiel');
+  await expect(page.getByLabel('E-Mail')).toHaveValue('eva@example.com');
+  expect(await page.evaluate(() => JSON.stringify({ ...sessionStorage, ...localStorage }))).not.toContain('eva@example.com');
+
+  await page.goBack();
+  await expect(page.getByLabel('Ansprechperson *')).toHaveValue('Eva Beispiel');
+  await page.locator('main').getByRole('button', { name: 'Besichtigung anfragen' }).click();
+  await expect(page.getByRole('heading', { name: 'Anfrage übermittelt' })).toBeVisible();
+  await expect(page.getByText('eva@example.com')).toBeVisible();
+
+  // „Besichtigung anfragen“ im Kopf öffnet danach ein leeres Formular statt derselben Dankeseite.
+  await page.getByRole('banner').getByRole('link', { name: 'Besichtigung anfragen' }).click();
+  await expect(page.getByRole('heading', { name: 'Um welches Objekt geht es?' })).toBeVisible();
+  await expect(pressed(page)).toHaveCount(0);
+});
+
+test('a rejected phone number is marked at its own field', async ({ page }) => {
+  await page.route('**/api/send-email', (route) =>
+    route.fulfill({
+      status: 400,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        success: false,
+        error: { code: 'VALIDATION_ERROR', message: 'Bitte prüfen Sie Ihre Eingaben.', fields: { phone: 'Bitte prüfen Sie die Telefonnummer.' } },
+      }),
+    }),
+  );
+  await page.goto('/kontakt');
+  await page.getByLabel('Ihr Name *').fill('E2E Kontakt');
+  await page.getByLabel('E-Mail').fill('kontakt@example.com');
+  await page.getByLabel('Telefon').fill('123');
+  await page.getByLabel('Ihre Nachricht *').fill('Automatisierter Test.');
+  await page.getByRole('button', { name: 'Nachricht senden' }).click();
+  await expect(page.getByLabel('Telefon')).toBeFocused();
+  await expect(page.getByLabel('Telefon')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByLabel('E-Mail')).not.toHaveAttribute('aria-invalid', 'true');
 });

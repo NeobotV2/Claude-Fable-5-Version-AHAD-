@@ -1,5 +1,6 @@
 import SEO from '@/components/SEO';
 import PageHero from '@/components/PageHero';
+import CustomerProof from '@/components/CustomerProof';
 import CTABand from '@/components/CTABand';
 import RuleColumns from '@/components/ui/RuleColumns';
 import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
@@ -132,7 +133,7 @@ export default function StandortStuttgart() {
         image={IMG.stuttgart}
         imageAlt="Stuttgart — Schlossplatz mit Neuem Schloss"
         crumbs={[{ label: 'Standorte', href: '/standorte' }, { label: 'Stuttgart' }]}
-        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot' }}
+        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot?ort=stuttgart' }}
         secondaryCta={{ label: SITE.phone, href: SITE.phoneHref }}
       />
 
@@ -241,7 +242,10 @@ export default function StandortStuttgart() {
         </div>
       </section>
 
+      <CustomerProof />
+
       <CTABand
+        ctaTo="/angebot?ort=stuttgart"
         title="Ihr Objekt im Großraum Stuttgart?"
         lead="Wir besichtigen Ihr Objekt zu einem abgestimmten Termin und erstellen danach ein Angebot. Betreut wird es von einer festen Objektleitung."
       />

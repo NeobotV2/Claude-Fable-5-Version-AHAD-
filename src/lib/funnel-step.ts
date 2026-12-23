@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useRef, type MouseEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 type StepState = { funnelStep?: number; funnelPushed?: boolean } | null;
@@ -42,4 +42,28 @@ export function useHistoryStep(max: number, reachable: number = max) {
   }, [goTo, navigate, state?.funnelPushed, step]);
 
   return { step, next, back, goTo, hasStoredStep: typeof state?.funnelStep === 'number' };
+}
+
+/**
+ * Schutz vor Doppelklick und Doppeltipp: Der erste Klick wechselt den Schritt,
+ * der zweite träfe sonst eine Auswahl des nächsten Schritts, die niemand wollte.
+ * Ignoriert wird nur ein Klick an derselben Stelle kurz nach einem Wechsel.
+ * Als onClickCapture am Rahmen des Formulars verwenden.
+ */
+export function useDoubleTapGuard(step: number) {
+  const last = useRef<{ x: number; y: number; time: number; step: number } | null>(null);
+  return useCallback(
+    (event: MouseEvent) => {
+      const previous = last.current;
+      const samePlace = previous !== null && Math.hypot(event.clientX - previous.x, event.clientY - previous.y) < 24;
+      // detail 0 = per Tastatur ausgelöst, dort gibt es keinen Doppeltipp.
+      if (event.detail > 0 && previous && previous.step !== step && samePlace && event.timeStamp - previous.time < 500) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      last.current = { x: event.clientX, y: event.clientY, time: event.timeStamp, step };
+    },
+    [step],
+  );
 }

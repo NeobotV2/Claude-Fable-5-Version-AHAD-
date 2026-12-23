@@ -55,6 +55,10 @@ export default function AnalyticsBridge() {
       } else if (path === '/angebot') {
         rememberAttribution(window.location.href);
         trackEvent('Offer CTA Click', where);
+      } else if (path === '/kontakt') {
+        // Damit das Kontaktformular die zuletzt gesehene Leistung vorschlägt, nicht die
+        // Einstiegsseite. Aus dem Angebots-Funnel heraus bleibt die Herkunft erhalten.
+        if (location.pathname !== '/angebot') rememberAttribution(window.location.href);
       } else if (path === '/karriere/bewerbung') {
         trackEvent('Application CTA Click', where);
       } else if (path === '/karriere' && placement) {

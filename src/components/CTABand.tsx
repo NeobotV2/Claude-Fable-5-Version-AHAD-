@@ -40,7 +40,7 @@ export default function CTABand({
           </ol>
         </div>
 
-        <div className="lg:col-span-5 lg:pl-8 flex flex-col gap-3">
+        <div className="lg:col-span-5 xl:pl-8 flex flex-col gap-3">
           <ButtonLink to={ctaTo} variant="white" size="lg" arrow className="w-full">
             Kostenlose Besichtigung anfragen
           </ButtonLink>

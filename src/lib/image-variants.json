@@ -46,9 +46,25 @@
       960
     ]
   },
+  "fuhrpark.webp": {
+    "width": 1000,
+    "height": 1499,
+    "variants": [
+      480,
+      960
+    ]
+  },
   "gewerbe.webp": {
-    "width": 1280,
-    "height": 854,
+    "width": 1400,
+    "height": 934,
+    "variants": [
+      480,
+      960
+    ]
+  },
+  "glas-aussen.webp": {
+    "width": 1200,
+    "height": 800,
     "variants": [
       480,
       960
@@ -70,11 +86,12 @@
     ]
   },
   "hero-hq-wide.webp": {
-    "width": 1280,
-    "height": 854,
+    "width": 2000,
+    "height": 1334,
     "variants": [
       480,
-      960
+      960,
+      1440
     ]
   },
   "hero-hq.webp": {
@@ -88,6 +105,14 @@
   "industrie-detail.webp": {
     "width": 1100,
     "height": 734,
+    "variants": [
+      480,
+      960
+    ]
+  },
+  "industrie-fahrerin.webp": {
+    "width": 1400,
+    "height": 934,
     "variants": [
       480,
       960
@@ -112,6 +137,14 @@
   "konstanz.webp": {
     "width": 1280,
     "height": 854,
+    "variants": [
+      480,
+      960
+    ]
+  },
+  "kueche.webp": {
+    "width": 1100,
+    "height": 1649,
     "variants": [
       480,
       960
@@ -149,14 +182,6 @@
       960
     ]
   },
-  "nachher.webp": {
-    "width": 1280,
-    "height": 720,
-    "variants": [
-      480,
-      960
-    ]
-  },
   "sonder-detail.webp": {
     "width": 1100,
     "height": 734,
@@ -165,9 +190,25 @@
       960
     ]
   },
+  "sonder-dusche.webp": {
+    "width": 1200,
+    "height": 800,
+    "variants": [
+      480,
+      960
+    ]
+  },
   "sonder.webp": {
     "width": 1280,
     "height": 854,
+    "variants": [
+      480,
+      960
+    ]
+  },
+  "spiegel.webp": {
+    "width": 1400,
+    "height": 934,
     "variants": [
       480,
       960
@@ -188,6 +229,22 @@
       960
     ]
   },
+  "teppich-sauger.webp": {
+    "width": 1200,
+    "height": 800,
+    "variants": [
+      480,
+      960
+    ]
+  },
+  "treppenhaus.webp": {
+    "width": 1400,
+    "height": 934,
+    "variants": [
+      480,
+      960
+    ]
+  },
   "unterhalt-detail.webp": {
     "width": 1100,
     "height": 734,
@@ -201,14 +258,6 @@
     "height": 1280,
     "variants": [
       480
-    ]
-  },
-  "vorher.webp": {
-    "width": 1280,
-    "height": 720,
-    "variants": [
-      480,
-      960
     ]
   }
 }

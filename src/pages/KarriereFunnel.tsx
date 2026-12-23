@@ -8,7 +8,8 @@ import { jobProfile } from '@/data/jobs';
 import { trackEvent, useFunnelAbandonment } from '@/lib/analytics';
 import { currentAttribution, describeFieldErrors, submitLead } from '@/lib/submit-lead';
 import { SITE } from '@/lib/site';
-import { useHistoryStep } from '@/lib/funnel-step';
+import { useDoubleTapGuard, useHistoryStep } from '@/lib/funnel-step';
+import { forgetForm, recallForm, rememberForm } from '@/lib/form-memory';
 
 type FunnelData = {
   jobType: string;
@@ -41,8 +42,9 @@ const INITIAL_DATA: FunnelData = {
 };
 
 export default function KarriereFunnel() {
-  const [lang, setLang] = useState<Language | null>(null);
-  const [data, setData] = useState<FunnelData>(INITIAL_DATA);
+  // Eingaben bleiben erhalten, solange die Website offen ist (nur im Arbeitsspeicher).
+  const [lang, setLang] = useState<Language | null>(() => recallForm<{ lang: Language | null }>('application-language').lang ?? null);
+  const [data, setData] = useState<FunnelData>(() => ({ ...INITIAL_DATA, ...recallForm<FunnelData>('application') }));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [submitError, setSubmitError] = useState(false);
@@ -57,11 +59,18 @@ export default function KarriereFunnel() {
   // Schritt im Browser-Verlauf: Die Zurück-Taste führt einen Schritt zurück.
   const reachable = !data.jobType ? 1 : !data.department ? 2 : !data.experience || !data.startDate || !data.mobility ? 3 : 4;
   const { step, next: nextStep, back: prevStep } = useHistoryStep(4, reachable);
+  const doubleTapGuard = useDoubleTapGuard(step);
 
   useFunnelAbandonment('Application Funnel', step, isSuccess, {
     language: lang || 'unselected',
     jobId: data.jobId || 'initiative',
   });
+
+  useEffect(() => {
+    if (isSuccess) return;
+    rememberForm('application', data);
+    rememberForm('application-language', { lang });
+  }, [data, isSuccess, lang]);
 
   const t = lang ? translations[lang] : translations.de;
   const isRtl = lang ? languages.find(l => l.id === lang)?.rtl : false;
@@ -84,7 +93,7 @@ export default function KarriereFunnel() {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     const timer = window.setTimeout(() => cardRef.current?.focus({ preventScroll: true }), 80);
     return () => window.clearTimeout(timer);
-  }, [step]);
+  }, [lang, step]);
 
   useEffect(() => {
     if (isSuccess) window.setTimeout(() => successRef.current?.focus(), 0);
@@ -121,6 +130,7 @@ export default function KarriereFunnel() {
     setIsSubmitting(false);
 
     if (result.ok) {
+      forgetForm('application');
       setIsSuccess(true);
       trackEvent('Application Funnel Success', { language: lang || 'de', jobId: data.jobId || 'initiative' });
       return;
@@ -199,11 +209,12 @@ export default function KarriereFunnel() {
       <div
         ref={cardRef}
         tabIndex={-1}
+        onClickCapture={doubleTapGuard}
         className="max-w-2xl mx-auto outline-none"
       >
         <p className="sr-only" role="status">{t.step} {step} {t.of} 4</p>
         {selectedProfile && (
-          <div className="mb-5 rounded-xl border border-accent/25 bg-accent/8 p-4 text-sm text-navy">
+          <div lang="de" dir="ltr" className="mb-5 rounded-xl border border-accent/25 bg-accent/8 p-4 text-sm text-navy">
             <strong>Gewähltes Einsatzprofil:</strong> {selectedProfile.title} · {selectedProfile.region}. Ob die Stelle aktuell frei ist, bestätigen wir dir persönlich.
           </div>
         )}
@@ -226,7 +237,7 @@ export default function KarriereFunnel() {
               <span className="text-xs font-bold text-accent">{Math.round(progress)}%</span>
             </span>
           </div>
-          <div className="h-2 bg-line rounded-full overflow-hidden" role="progressbar" aria-valuemin={1} aria-valuemax={4} aria-valuenow={step} aria-valuetext={`${t.step} ${step} ${t.of} 4`}>
+          <div className="h-2 bg-line rounded-full overflow-hidden" role="progressbar" aria-label={t.title} aria-valuemin={1} aria-valuemax={4} aria-valuenow={step} aria-valuetext={`${t.step} ${step} ${t.of} 4`}>
             <div className="h-full bg-accent transition-[width] duration-200" style={{ width: `${progress}%` }} />
           </div>
         </div>
@@ -389,7 +400,7 @@ export default function KarriereFunnel() {
                                 überlagert das leere Feld und verschwindet bei Fokus (Chromium
                                 rendert getippte Segmente sonst unsichtbar) oder gewähltem Datum. */}
                             {!hasDate && (
-                              <span className="pointer-events-none absolute inset-y-0 start-4 flex items-center font-bold text-slate/60 peer-focus:hidden">
+                              <span className="pointer-events-none absolute inset-y-0 start-4 flex items-center font-bold text-slate peer-focus:hidden">
                                 {t.startFrom}
                               </span>
                             )}
@@ -421,7 +432,7 @@ export default function KarriereFunnel() {
                       </label>
                     ))}
                     <div className="p-3 bg-white rounded-xl border-2 border-line has-[:checked]:border-accent has-[:focus-within]:border-accent sm:col-span-2 transition-colors">
-                      <div className="flex items-center gap-3 mb-2">
+                      <label className="flex items-center gap-3 mb-2 cursor-pointer">
                         <input
                           type="radio"
                           name="mobility"
@@ -431,7 +442,7 @@ export default function KarriereFunnel() {
                           className="w-5 h-5 accent-accent"
                         />
                         <span className="font-bold text-navy">{t.mobOnlyIn}</span>
-                      </div>
+                      </label>
                       <label htmlFor="career-location" className="sr-only">{t.locationPlaceholder}</label>
                       <input
                         id="career-location"
@@ -550,7 +561,7 @@ export default function KarriereFunnel() {
                 </div>
 
                 <div className="space-y-3">
-                  <p className="text-xs text-slate leading-relaxed">
+                  <p lang="de" dir="ltr" className="text-xs text-slate leading-relaxed">
                     Wir nutzen deine Angaben, um deine Bewerbung zu bearbeiten. <Link to="/datenschutz" target="_blank" rel="noopener noreferrer" className="underline font-semibold">{t.privacyLink} (öffnet neuen Tab)</Link>
                   </p>
 
@@ -567,8 +578,8 @@ export default function KarriereFunnel() {
                     </button>
                     <button 
                       type="submit"
-                      disabled={isSubmitting}
-                      className="flex-[2] py-3 bg-accent text-white rounded-xl font-bold disabled:opacity-50 hover:bg-accent-dark transition-colors flex items-center justify-center gap-2"
+                      aria-disabled={isSubmitting}
+                      className="flex-[2] py-3 bg-accent text-white rounded-xl font-bold aria-disabled:opacity-60 aria-disabled:cursor-progress hover:bg-accent-dark transition-colors flex items-center justify-center gap-2"
                     >
                       {isSubmitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Send size={18} aria-hidden="true" />}
                       {t.submit}

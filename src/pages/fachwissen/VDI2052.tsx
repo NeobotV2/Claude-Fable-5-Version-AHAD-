@@ -71,8 +71,8 @@ export default function FachwissenVDI2052() {
         eyebrow="Fachwissen · Hygiene & Brandschutz"
         title="Küchenabluft nach VDI 2052 Blatt 2 prüfen und dokumentieren"
         lead="Belastung, Anlagenzustand und geltende Vorgaben bestimmen, wann und in welchem Umfang gereinigt wird. Dazu gehören eine festgelegte Leistungsgrenze, geregelte Freigaben und ein Protokoll, das auch nicht zugängliche Bereiche ausweist."
-        image={IMG.kuechenabluft}
-        imageAlt="Reinigung einer gewerblichen Küchenabluftanlage"
+        image={IMG.kueche}
+        imageAlt="Reinigung in einer Küche"
         crumbs={[{ label: 'Fachwissen', href: '/fachwissen' }, { label: 'VDI 2052 Blatt 2' }]}
       />
 

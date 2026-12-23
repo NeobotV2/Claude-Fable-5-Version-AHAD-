@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import SEO from '@/components/SEO';
 import PageHero from '@/components/PageHero';
+import CustomerProof from '@/components/CustomerProof';
 import CTABand from '@/components/CTABand';
 import RuleColumns from '@/components/ui/RuleColumns';
 import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
@@ -173,10 +174,10 @@ export default function StandortDonaueschingen() {
         eyebrow="Einsatzgebiet · Baar"
         title="Gebäudereinigung in Donaueschingen und Hüfingen"
         lead="Von unserer Zentrale in Villingen-Schwenningen aus übernehmen wir die Reinigung von Büros, Praxen, Gewerbe- und Produktionsflächen in Donaueschingen, Hüfingen, Bräunlingen und den umliegenden Gemeinden der Baar."
-        image={IMG.heroMain}
+        image={IMG.hausmeister}
         imageAlt="AHAD-Fahrzeuge vor der Zentrale in Villingen-Schwenningen"
         crumbs={[{ label: 'Standorte', href: '/standorte' }, { label: 'Donaueschingen' }]}
-        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot' }}
+        cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot?ort=donaueschingen' }}
         secondaryCta={{ label: SITE.phone, href: SITE.phoneHref }}
       />
 
@@ -317,7 +318,10 @@ export default function StandortDonaueschingen() {
         </div>
       </section>
 
+      <CustomerProof />
+
       <CTABand
+        ctaTo="/angebot?ort=donaueschingen"
         title="Ihr Objekt in Donaueschingen oder Hüfingen?"
         lead="Wir besichtigen Ihr Objekt zu einem abgestimmten Termin und erstellen danach ein Angebot. Den Winterdienst vereinbaren Sie am besten vor Saisonbeginn."
       />

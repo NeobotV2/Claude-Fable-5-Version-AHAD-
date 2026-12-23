@@ -74,24 +74,29 @@ export const IMG = {
   unterhaltDetail: local('unterhalt-detail.webp'),      // Flächenwischen, Brustlogo
   industrie: local('industrie.webp'),                   // Aufsitz-Scheuersaugmaschine
   industrieDetail: local('industrie-detail.webp'),      // Hände am Maschinensteuer
-  kuechenabluft: local('kuechenabluft.webp'),           // Lamellen-/Filterreinigung (echt)
+  industrieFahrerin: local('industrie-fahrerin.webp'),  // Fahrerin von vorn, Brustlogo
+  // Übergang: Küche mit Spüle. Ein eigenes Foto von Haube, Filter oder Kanal fehlt noch.
+  kueche: local('kueche.webp'),
+  // glas.webp und bau.webp zeigen dieselbe Aufnahme in zwei Ausschnitten: nie nebeneinander verwenden.
   glasfassade: local('glas.webp'),                      // Glasfassade Atrium
   glasDetail: local('glas-detail.webp'),                // Glasreinigung innen
   baureinigung: local('bau.webp'),                      // Glasreinigung Neubau/Atrium
-  bauDetail: local('bau.webp'),
-  medizintechnik: local('medizintechnik.webp'),        // Hygienische Flächendesinfektion, Einweghandschuhe (echt)
-  medizinDetail: local('medizin-detail.webp'),          // AHAD-Flächendesinfektion, Nitrilhandschuh (echt)
+  bauDetail: local('glas-aussen.webp'),                 // Fensterreinigung außen
+  treppenhaus: local('treppenhaus.webp'),               // Geländer im Treppenhaus
   sonderreinigung: local('sonder.webp'),                // Sanitär-Grundreinigung
-  sonderDetail: local('sonder-detail.webp'),            // Saugdüse auf Teppich
+  sonderDusche: local('sonder-dusche.webp'),            // Grundreinigung Sanitärwand
+  teppich: local('sonder-detail.webp'),                 // Saugdüse auf Teppich
+  teppichSauger: local('teppich-sauger.webp'),          // Sauger mit AHAD-Logo
   winterdienst: local('brand-back.webp'),
-  hausmeister: local('hero-hq.webp'),
+  hausmeister: local('fuhrpark.webp'),                  // Fahrzeuge im Freien
 
   // ── Branchen ───────────────────────────────────────────────────────
   brancheIndustrie: local('branche-industrie.webp'),             // Aufsitz-Scheuersaugmaschine (echt)
   brancheMedizin: local('branche-medizin.webp'),                 // Hygiene mit Mundschutz & Handschuhen (echt)
-  brancheBuero: local('branche-buero.webp'),                     // Reinigung modernes Foyer (echt)
+  brancheBuero: local('treppenhaus.webp'),                       // Treppenhaus eines Verwaltungsgebäudes
   brancheGewerbe: local('gewerbe.webp'),                         // Markt/Großfläche (echt)
-  brancheHotel: local('branche-hotel.webp'),                     // Reinigung Lounge-/Gastrobereich am Pool (echt)
+  brancheHotel: local('branche-buero.webp'),                     // Sitzbereich Lounge/Gastronomie (echt)
+  branchen: local('spiegel.webp'),                               // Spiegelreinigung Umkleide
 
   // ── Unternehmen / Team / Karriere (echte AHAD-Fotos) ──────────────
   team: local('team.webp'),                              // Geschäftsführung
@@ -100,13 +105,10 @@ export const IMG = {
   karriere: local('karriere.webp'),                      // Team mit Reinigungswagen
 
   // ── Standorte / Region ────────────────────────────────────────────
-  schwarzwald: local('hero-hq-wide.webp'),
+  schwarzwald: local('fuhrpark.webp'),
   bodensee: local('konstanz.webp'),   // echtes Konstanz-Stadtfoto (Luftaufnahme Bodensee)
   stuttgart: local('stuttgart.webp'), // echtes Stuttgart-Stadtfoto (Schlossplatz)
 
-  // ── Vorher / Nachher (echtes AHAD-Objekt) ─────────────────────────
-  vorher: local('vorher.webp'),
-  nachher: local('nachher.webp'),
 } as const;
 
 export type ImageKey = keyof typeof IMG;

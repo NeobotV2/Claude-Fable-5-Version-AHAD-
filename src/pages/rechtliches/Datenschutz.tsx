@@ -102,7 +102,9 @@ export default function Datenschutz() {
             <p className="text-slate mt-4">
               Für die E-Mail-Benachrichtigung über eingegangene Anfragen nutzen wir zusätzlich den Versanddienst
               Resend (Resend, Inc., 2261 Market Street #5039, San Francisco, CA 94114, USA). Dabei werden die im
-              Formular angegebenen Daten zur Zustellung der Benachrichtigung an uns verarbeitet. Rechtsgrundlage ist
+              Formular angegebenen Daten zur Zustellung der Benachrichtigung an uns verarbeitet. Geben Sie eine
+              E-Mail-Adresse an, können wir Ihnen darüber auch eine Eingangsbestätigung mit den gewählten Eckdaten
+              (z. B. Objektart und Leistungen) senden. Rechtsgrundlage ist
               Art. 6 Abs. 1 lit. b bzw. f DSGVO; die Übermittlung in die USA erfolgt auf Basis der
               EU-Standardvertragsklauseln. Details: https://resend.com/legal/privacy-policy
             </p>

@@ -152,20 +152,22 @@ export default function AHADSystem() {
               aria-label="Vergleich: Reinigung ohne System und mit dem AHAD System"
               tabIndex={0}
             >
-              <table className="w-full text-left text-sm border-collapse bg-white">
-                <thead>
-                  <tr>
-                    <th className="pr-5 py-4 font-semibold text-navy w-[22%]">&nbsp;</th>
-                    <th className="px-5 py-4 font-semibold text-slate w-[39%]">Reinigung ohne System</th>
-                    <th className="px-5 py-4 font-semibold text-white bg-navy w-[39%]">Das AHAD System</th>
+              {/* Am Handy steht das Thema als eigene Zeile, darunter beide Spalten gleich breit:
+                  So ist der Vergleich ohne seitliches Wischen zu sehen. */}
+              <table role="table" className="block sm:table w-full text-left text-sm border-collapse bg-white">
+                <thead role="rowgroup" className="block sm:table-header-group">
+                  <tr role="row" className="grid grid-cols-2 sm:table-row">
+                    <th role="columnheader" className="hidden sm:table-cell pr-5 py-4 font-semibold text-navy w-[22%]">&nbsp;</th>
+                    <th role="columnheader" className="pr-3 sm:px-5 py-4 font-semibold text-slate sm:w-[39%]">Reinigung ohne System</th>
+                    <th role="columnheader" className="px-3 sm:px-5 py-4 font-semibold text-white bg-navy sm:w-[39%]">Das AHAD System</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line">
+                <tbody role="rowgroup" className="block sm:table-row-group divide-y divide-line">
                   {VERGLEICH.map((row) => (
-                    <tr key={row.thema}>
-                      <td className="pr-5 py-4 font-semibold text-navy align-top">{row.thema}</td>
-                      <td className="px-5 py-4 text-slate align-top">{row.ohne}</td>
-                      <td className="px-5 py-4 text-navy font-medium align-top bg-paper">{row.ahad}</td>
+                    <tr role="row" key={row.thema} className="grid grid-cols-2 sm:table-row">
+                      <td role="cell" className="col-span-2 pt-4 pb-2 sm:pb-4 sm:pr-5 sm:py-4 font-semibold text-navy align-top">{row.thema}</td>
+                      <td role="cell" className="pr-3 pb-4 sm:px-5 sm:py-4 text-slate align-top hyphens-auto [hyphenate-limit-chars:14_5_5]">{row.ohne}</td>
+                      <td role="cell" className="px-3 pt-2 pb-4 sm:px-5 sm:py-4 text-navy font-medium align-top bg-paper hyphens-auto [hyphenate-limit-chars:14_5_5]">{row.ahad}</td>
                     </tr>
                   ))}
                 </tbody>

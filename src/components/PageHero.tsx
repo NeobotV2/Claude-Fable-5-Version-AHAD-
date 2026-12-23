@@ -13,8 +13,11 @@ export interface Crumb {
   href?: string;
 }
 
-/** Sichtbare Bildbreite: ab lg rund 42 % der Seite, darunter volle Breite. */
-const HERO_SIZES = '(min-width: 1024px) 42vw, 100vw';
+/**
+ * Ab lg füllt das Foto 42 % der Seite, ist dort aber höher als breit. Querformate werden
+ * dafür deutlich größer gebraucht als ihre sichtbare Breite, sonst wirken sie unscharf.
+ */
+const HERO_SIZES = '(min-width: 1024px) 75vw, 100vw';
 
 interface PageHeroProps {
   eyebrow?: string;

@@ -289,14 +289,6 @@
      Mint auf dem dunklen Foto (siehe .hero--photo). */
   .hero-accent { color: var(--color-accent); }
 
-  /* Textlink mit Pfeil — die zweite Aktionsebene neben dem Button. */
-  .text-link {
-    @apply inline-flex items-center gap-2 py-2.5 -my-2.5 font-semibold text-accent underline-offset-4 decoration-2 transition-colors hover:text-accent-dark hover:underline;
-  }
-  .text-link-light {
-    @apply inline-flex items-center gap-2 py-2.5 -my-2.5 font-semibold text-white underline-offset-4 decoration-2 transition-colors hover:text-mint hover:underline;
-  }
-
   @media (min-width: 390px) {
     .display-lg {
       font-size: clamp(1.6rem, 3.4vw, 2.5rem);
@@ -375,6 +367,16 @@ textarea::placeholder {
 
 /* ── Logo-Laufband (Startseite) ─────────────────────────────────────── */
 @layer components {
+  /* Textlink mit Pfeil — die zweite Aktionsebene neben dem Button.
+     Bewusst in „components“: In „utilities“ überschrieb die Regel Abstände (mt-7) und
+     Ein-/Ausblenden (sm:hidden) direkt am Link. */
+  .text-link {
+    @apply inline-flex items-center gap-2 py-2.5 -my-2.5 font-semibold text-accent underline-offset-4 decoration-2 transition-colors hover:text-accent-dark hover:underline;
+  }
+  .text-link-light {
+    @apply inline-flex items-center gap-2 py-2.5 -my-2.5 font-semibold text-white underline-offset-4 decoration-2 transition-colors hover:text-mint hover:underline;
+  }
+
   .marquee-track {
     display: flex;
     overflow: hidden;
@@ -389,8 +391,9 @@ textarea::placeholder {
     padding: 0.5rem 1.75rem;
     animation: marquee 45s linear infinite;
   }
-  .marquee:hover .marquee-row,
-  .marquee:focus-within .marquee-row,
+  /* Nur das Band selbst: Läge der Knopf mit im Auslöser, bliebe es nach
+     „weiterlaufen lassen“ stehen, bis man woanders klickt. */
+  .marquee-track:hover .marquee-row,
   .marquee[data-paused='true'] .marquee-row {
     animation-play-state: paused;
   }
