@@ -3,9 +3,9 @@ import { expect, test } from '@playwright/test';
 /**
  * Freigegebene Referenzen und Kundenstimmen (Register in src/lib/site.ts,
  * Freigabe 2026-09-01) müssen sichtbar sein; strukturierte Claims ohne
- * Nachweis (Bewertungs-Aggregat, Filialen, Geo, Zertifikate) bleiben gesperrt.
- * Der Unternehmenseintrag des Hauptsitzes (Freigabe 2026-11-17) steht nur auf
- * der Startseite, der Kontaktseite und der Hauptsitz-Seite.
+ * Nachweis (Bewertungs-Aggregat, Geo) bleiben gesperrt. Der Unternehmenseintrag des
+ * Hauptsitzes (Freigabe 2026-11-17) steht nur auf der Startseite, der Kontaktseite und
+ * der Hauptsitz-Seite, die Niederlassungen (Freigabe 2026-12-23) nur auf ihrer Ortsseite.
  */
 const releasedByRoute = {
   '/': ['Diana Graupner', 'Südwest Messe'],
@@ -40,11 +40,16 @@ for (const [route, names] of Object.entries(releasedByRoute)) {
         address: { streetAddress: 'Max-Planck-Straße 11', postalCode: '78052' },
         openingHoursSpecification: [{ opens: '08:00', closes: '17:00' }],
       });
+    } else if (route === '/standorte/konstanz') {
+      const nodes = blocks.flatMap((block) => [JSON.parse(block)].flat() as Array<Record<string, unknown>>);
+      const entries = nodes.filter((node) => node['@type'] === 'LocalBusiness');
+      expect(entries).toHaveLength(1);
+      expect(entries[0]).toMatchObject({ address: { streetAddress: 'Brückengasse 1b', postalCode: '78462' } });
+      // Ohne bestätigte Zeiten keine Öffnungszeiten.
+      expect(entries[0]).not.toHaveProperty('openingHoursSpecification');
+      expect(visibleText.replace(/\u00a0/g, ' ')).toContain('Brückengasse 1b');
     } else {
       expect(schemas).not.toContain('LocalBusiness');
     }
-
-    expect(visibleText).not.toContain('Humboldtstraße 27');
-    expect(visibleText).not.toContain('Brückengasse 1b');
   });
 }
