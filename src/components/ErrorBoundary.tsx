@@ -1,4 +1,5 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { SITE } from '@/lib/site';
 
 interface Props {
   children: ReactNode;
@@ -84,7 +85,11 @@ class ErrorBoundary extends Component<Props, State> {
           <div className="max-w-md w-full bg-white p-8 rounded-2xl shadow-xl border border-red-100">
             <h1 className="text-2xl font-black text-danger mb-4">Etwas ist schiefgelaufen</h1>
             <p className="text-slate mb-6 font-medium">
-              Die Seite konnte nicht geladen werden. Bitte laden Sie sie neu. Wenn der Fehler bleibt, kontaktieren Sie uns.
+              Die Seite konnte nicht geladen werden. Bitte laden Sie sie neu. Wenn der Fehler bleibt, rufen Sie uns an:{' '}
+              <a href={SITE.phoneHref} className="font-bold text-navy underline underline-offset-4 whitespace-nowrap">
+                {SITE.phone}
+              </a>{' '}
+              ({SITE.hours}).
             </p>
             <div className="bg-danger-surface p-4 rounded-lg mb-6 overflow-auto max-h-40">
               <code className="text-xs text-danger">{this.state.error?.message}</code>

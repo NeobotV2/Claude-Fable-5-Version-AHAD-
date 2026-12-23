@@ -74,6 +74,7 @@ export default function Unternehmen() {
         title="Inhabergeführte Gebäudereinigung aus Villingen-Schwenningen"
         lead="Wir halten Wort. AHAD Cleaning organisiert die Reinigung Ihrer Gebäude so, dass Sie sich nicht selbst darum kümmern müssen."
         image={IMG.team}
+        imageWide
         crumbs={[{ label: 'Unternehmen' }]}
         cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot' }}
         secondaryCta={{ label: 'Karriere bei AHAD', to: '/karriere' }}
@@ -183,7 +184,7 @@ export default function Unternehmen() {
           </div>
           <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-x-4 gap-y-3">
             <ButtonLink to="/karriere" variant="white" arrow>
-              Offene Stellen
+              Jobs bei AHAD ansehen
             </ButtonLink>
             <ButtonLink to="/karriere/bewerbung" variant="outline-light">
               In vier Schritten bewerben

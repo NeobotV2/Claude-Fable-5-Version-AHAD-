@@ -25,7 +25,7 @@ import { buttonClasses } from '@/components/ui/Button';
 import SEO from '@/components/SEO';
 import { cn } from '@/lib/utils';
 import HeadlineText from '@/components/ui/HeadlineText';
-import { GOOGLE_RATING, SITE, WHATSAPP_HREF } from '@/lib/site';
+import { GOOGLE_RATING, SITE, WHATSAPP_FOLLOW_UP_HREF } from '@/lib/site';
 import { entryContext, NO_PRESET, resolvePreset, type AppliedPreset } from '@/lib/offer-context';
 import {
   readAttribution,
@@ -476,7 +476,7 @@ export default function AngebotsFunnel() {
           <a href={SITE.phoneHref} className={buttonClasses('outline', 'lg')}>
             <Phone size={17} aria-hidden="true" /> {SITE.phone}
           </a>
-          <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" className={buttonClasses('outline', 'lg')}>
+          <a href={WHATSAPP_FOLLOW_UP_HREF} target="_blank" rel="noopener noreferrer" className={buttonClasses('outline', 'lg')}>
             <MessageCircle size={17} aria-hidden="true" /> Per WhatsApp schreiben
           </a>
         </div>

@@ -89,7 +89,7 @@ const REGION_LINKS = [
   {
     title: 'Region Stuttgart',
     to: '/standorte/stuttgart',
-    places: 'Stuttgart und Umgebung',
+    places: 'Stuttgart, Filderstadt, Esslingen, Böblingen, Sindelfingen, Ludwigsburg, Waiblingen und Leonberg',
   },
 ];
 
