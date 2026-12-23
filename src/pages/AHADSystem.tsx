@@ -3,6 +3,7 @@ import PageHero from '@/components/PageHero';
 import SectionHeading from '@/components/ui/SectionHeading';
 import FactRow from '@/components/ui/FactRow';
 import ButtonLink from '@/components/ui/Button';
+import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
 import CTABand from '@/components/CTABand';
 import { IMG } from '@/lib/images';
 
@@ -59,6 +60,24 @@ const VERGLEICH = [
   { thema: 'Nachweise', ohne: 'Keine, Sauberkeit lässt sich nicht belegen', ahad: 'Auditfähige Leistungs- und Qualitätsnachweise' },
 ];
 
+const faqs: FAQItem[] = [
+  {
+    question: 'Was ist das AHAD System?',
+    answer:
+      'Das AHAD System ist der feste Ablauf, nach dem AHAD Cleaning jedes Objekt reinigt. Es hat vier Schritte: Analyse der Flächen und Anforderungen, Handling mit festem Team und fester Objektleitung, Audit mit regelmäßigen Kontrollen und Dokumentation aller Leistungen.',
+  },
+  {
+    question: 'Wer prüft die Qualität der Reinigung?',
+    answer:
+      'Die Objektleitung kontrolliert das Objekt in vereinbarten Prüfintervallen und hält das Ergebnis digital fest. Abweichungen werden mit Maßnahme und Verantwortlichem erfasst und behoben.',
+  },
+  {
+    question: 'Welche Nachweise bekommen wir?',
+    answer:
+      'Sie erhalten Checklisten, Leistungsnachweise und Kontrollberichte. Diese Unterlagen können Sie für Ihr Qualitätsmanagement und für Audits verwenden.',
+  },
+];
+
 export default function AHADSystem() {
   return (
     <div>
@@ -66,6 +85,7 @@ export default function AHADSystem() {
         title="Das AHAD System: So arbeiten wir | AHAD Cleaning"
         description="Analyse, Handling, Audit, Dokumentation: So organisiert AHAD Cleaning die Gebäudereinigung, mit festen Teams, regelmäßigen Kontrollen und Leistungsnachweisen."
         keywords="AHAD System, Qualitätsmanagement Gebäudereinigung, dokumentierte Reinigung, Qualitätssicherung Reinigung"
+        schema={faqSchemaFrom(faqs)}
       />
 
       <PageHero
@@ -173,6 +193,18 @@ export default function AHADSystem() {
                 </tbody>
               </table>
             </div>
+        </div>
+      </section>
+
+      {/* Häufige Fragen */}
+      <section className="section-y bg-paper border-t border-line">
+        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10">
+          <div className="lg:col-span-4">
+            <SectionHeading eyebrow="Häufige Fragen" title="Fragen zum AHAD System" />
+          </div>
+          <div className="lg:col-span-8">
+            <Accordion items={faqs} />
+          </div>
         </div>
       </section>
 

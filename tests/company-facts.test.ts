@@ -47,6 +47,25 @@ test('staff count and founding year are written in one place only', () => {
 });
 
 test('the organisation entry names the managing director exactly as the legal notice does', () => {
-  assert.match(site, /employee: \{\s*'@type': 'Person',\s*name: SITE\.management\.name,\s*jobTitle: SITE\.management\.role/);
+  assert.match(site, /employee: \[\s*\{\s*'@type': 'Person',\s*name: SITE\.management\.name,\s*jobTitle: SITE\.management\.role/);
   assert.ok(read('src/pages/rechtliches/Impressum.tsx').includes(`Geschäftsführerin: ${facts.manager}`));
+});
+
+test('branch addresses and certificate numbers are the same on the site and in llms.txt', () => {
+  const normalise = (text: string) => text.replace(/\\u00a0|\u00a0/g, ' ');
+  const central = normalise(site);
+  const llms = normalise(read('public/llms.txt'));
+  const offices = [...central.matchAll(/name: '(?:Stuttgart|Konstanz)', street: '([^']+)', zip: '(\d{5})', city: '([^']+)'/g)];
+  assert.equal(offices.length, 2);
+  for (const [, street, zip, city] of offices) assert.ok(llms.includes(`${street}, ${zip} ${city}`), street);
+
+  const numbers = [...central.matchAll(/norm: '(ISO [\d:]+)', topic: '[^']+', number: '(\d+)'/g)];
+  assert.equal(numbers.length, 2);
+  for (const [, norm, number] of numbers) assert.match(llms, new RegExp(`${norm} \\([^)]*Nr\\. ${number}\\)`));
+});
+
+test('the certificates named in llms.txt have not expired', () => {
+  // Die Website blendet abgelaufene Zertifikate selbst aus, llms.txt ist von Hand gepflegt.
+  const validUntil = pick(/validUntil: '(\d{4}-\d{2}-\d{2})'/);
+  assert.ok(Date.parse(validUntil) > Date.now(), `Zertifikate seit ${validUntil} abgelaufen: site.ts und llms.txt aktualisieren`);
 });

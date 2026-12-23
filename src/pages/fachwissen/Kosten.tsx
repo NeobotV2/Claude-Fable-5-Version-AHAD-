@@ -39,7 +39,7 @@ export default function FachwissenKosten() {
         name: 'Wie setzt sich der Stundensatz in der Gebäudereinigung zusammen?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Zu einer Kalkulation gehören der aktuell geltende Branchenmindestlohn, Lohnneben- und Ausfallkosten sowie je nach Auftrag Material, Maschinen, Anfahrt, Objektleitung, Qualitätskontrolle, Verwaltung, Versicherung, Wagnis und Gewinn. Die aktuelle Lohnuntergrenze sollte direkt beim BMAS geprüft werden.',
+          text: 'Zu einer Kalkulation gehören der aktuell geltende Mindestlohn (gesetzlich oder für die Branche), Lohnneben- und Ausfallkosten sowie je nach Auftrag Material, Maschinen, Anfahrt, Objektleitung, Qualitätskontrolle, Verwaltung, Versicherung, Wagnis und Gewinn. Die aktuelle Lohnuntergrenze sollte direkt beim BMAS geprüft werden.',
         },
       },
       {
@@ -156,7 +156,7 @@ export default function FachwissenKosten() {
                 <tbody className="divide-y divide-line">
                   <tr>
                     <th scope="row" className="px-4 py-3 font-semibold text-navy align-top">Tariflohn + Lohnnebenkosten</th>
-                    <td className="px-4 py-3 align-top">Aktuell geltender Branchenmindestlohn plus Sozialversicherung und Umlagen; den jeweils aktuellen Wert weist das BMAS aus.</td>
+                    <td className="px-4 py-3 align-top">Aktuell geltender Mindestlohn (gesetzlich oder für die Branche) plus Sozialversicherung und Umlagen; den jeweils aktuellen Wert weist das BMAS aus.</td>
                   </tr>
                   <tr className="bg-paper">
                     <th scope="row" className="px-4 py-3 font-semibold text-navy align-top">Ausfallzeiten</th>

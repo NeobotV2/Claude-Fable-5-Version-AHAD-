@@ -1,17 +1,20 @@
 # AHAD Cleaning Company GmbH
 
-> Gebäudereinigung und objektspezifische Reinigungsleistungen für Unternehmen in Süddeutschland. Unternehmensadresse: Max-Planck-Straße 11, 78052 Villingen-Schwenningen. Stuttgart und Konstanz werden als Einsatzgebiete beschrieben, nicht als bestätigte Niederlassungen.
+> AHAD Cleaning ist eine inhabergeführte Gebäudereinigung für Unternehmen in Baden-Württemberg. Zentrale: Max-Planck-Straße 11, 78052 Villingen-Schwenningen. Niederlassungen: Leinfelden-Echterdingen bei Stuttgart und Konstanz.
 
-AHAD beschreibt einen vierstufigen Ablauf: **A**nalyse der Objekt- und Nutzungsanforderungen, **H**andling mit geklärten Zuständigkeiten, **A**udit über vereinbarte Kontrollpunkte und **D**okumentation der erbrachten Leistungen. Konkreter Leistungsumfang, Reaktionsfristen und Nachweise werden objektspezifisch vereinbart.
+AHAD Cleaning reinigt Büros, Produktionshallen, Gewerbeobjekte, Medizintechnik-Betriebe und Hotels nach einem festen Ablauf in vier Schritten: Analyse, Handling, Audit und Dokumentation. Jedes Objekt hat ein festes Team und eine feste Objektleitung. Die Besichtigung ist kostenlos, danach gibt es ein Festpreisangebot auf Basis eines Leistungsverzeichnisses.
 
 ## Unternehmensdaten
 
 - Firma: AHAD Cleaning Company GmbH
 - Sitz: Max-Planck-Straße 11, 78052 Villingen-Schwenningen
+- Niederlassung Stuttgart: Humboldtstraße 27, 70771 Leinfelden-Echterdingen (nach Terminvereinbarung)
+- Niederlassung Konstanz: Brückengasse 1b, 78462 Konstanz (nach Terminvereinbarung)
 - Geschäftsführerin: Nurhan Yerlikaya
+- Ansprechpartner für Angebote: Muhammet Ali Yerlikaya, Prokurist und Vertriebsleiter
 - Gegründet: 2015
 - Mitarbeitende: rund 90 (seit der Übernahme des Geschäftsbetriebs von Güntzel Objekt-Service im September 2026)
-- Zertifizierungen: ISO 9001 (Qualitätsmanagement) und ISO 14001 (Umweltmanagement)
+- Zertifizierungen: ISO 9001:2015 (Qualitätsmanagement, Nr. 2045548) und ISO 14001:2015 (Umweltmanagement, Nr. 205546), ausgestellt von der ISO-ZERT GmbH, Reutlingen, gültig bis 2. September 2027
 - Handelsregister: Amtsgericht Freiburg im Breisgau, HRB 712961
 - USt-IdNr.: DE301347274
 - Telefon: +49 7721 944 79 15, E-Mail: info@ahad-cleaning.de
@@ -39,15 +42,15 @@ AHAD beschreibt einen vierstufigen Ablauf: **A**nalyse der Objekt- und Nutzungsa
 - [Büro & Verwaltung](https://www.ahad-cleaning.de/branchen/buero-verwaltung)
 - [Gewerbeobjekte & Logistik](https://www.ahad-cleaning.de/branchen/gewerbeobjekte)
 - [Hotellerie & Objektbetrieb](https://www.ahad-cleaning.de/branchen/hotellerie-objektbetrieb)
-- [Unternehmenssitz und Einsatzgebiete](https://www.ahad-cleaning.de/standorte)
+- [Standorte und Einsatzgebiete](https://www.ahad-cleaning.de/standorte)
 
 ## Regionen
 
 - [Villingen-Schwenningen und Schwarzwald-Baar-Kreis (Unternehmenssitz)](https://www.ahad-cleaning.de/standorte/villingen-schwenningen)
 - [Donaueschingen (Einsatzgebiet)](https://www.ahad-cleaning.de/standorte/donaueschingen)
 - [Tuttlingen (Einsatzgebiet)](https://www.ahad-cleaning.de/standorte/tuttlingen)
-- [Konstanz und Bodensee (Einsatzgebiet)](https://www.ahad-cleaning.de/standorte/konstanz)
-- [Stuttgart (Einsatzgebiet)](https://www.ahad-cleaning.de/standorte/stuttgart)
+- [Konstanz und Bodensee (Niederlassung)](https://www.ahad-cleaning.de/standorte/konstanz)
+- [Stuttgart (Niederlassung in Leinfelden-Echterdingen)](https://www.ahad-cleaning.de/standorte/stuttgart)
 
 ## Unternehmen
 
@@ -78,12 +81,10 @@ Der Online-Funnel erfasst in vier Schritten Objektart, gewünschte Leistungen, U
 - [Reinigungskosten nachvollziehbar kalkulieren](https://www.ahad-cleaning.de/fachwissen/was-kostet-gebaeudereinigung-stundensatz-preise)
 - [Checkliste: Reinigungsangebote strukturiert vergleichen](https://www.ahad-cleaning.de/fachwissen/checkliste-reinigungsangebot)
 - [Räum- und Streupflicht für Unternehmen](https://www.ahad-cleaning.de/fachwissen/raeum-und-streupflicht-unternehmen)
-- [Mindestlohn in der Gebäudereinigung](https://www.ahad-cleaning.de/fachwissen/mindestlohn-gebaeudereinigung)
+- [Mindestlohn in der Gebäudereinigung 2027: was ab Januar gilt](https://www.ahad-cleaning.de/fachwissen/mindestlohn-gebaeudereinigung)
 
 ## Kontakt
 
 - Telefon: +49 7721 944 79 15
 - E-Mail: info@ahad-cleaning.de
 - Unternehmensadresse: Max-Planck-Straße 11, 78052 Villingen-Schwenningen, Deutschland
-
-Zertifikate, Kennzahlen, Kundenfreigaben, Gesamtbewertungen, Niederlassungen und laufende Stellen werden nur veröffentlicht, wenn sie im Claim-Register mit Beleg und Gültigkeit freigegeben sind. Das Fehlen einer solchen Angabe in dieser Datei ist gewollt und darf nicht als negativer Nachweis interpretiert werden.

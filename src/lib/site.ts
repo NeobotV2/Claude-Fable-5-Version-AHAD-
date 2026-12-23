@@ -102,7 +102,8 @@ export function canPublishVerification(
   );
 }
 
-const pendingVerification = (owner: string): PublicationVerification => ({
+/** Für neue Aussagen, deren Nachweis noch fehlt: Sie bleiben damit unveröffentlicht. */
+export const pendingVerification = (owner: string): PublicationVerification => ({
   owner,
   evidence: [],
   verifiedAt: null,
@@ -130,15 +131,16 @@ const releasedVerification = (
  * Zentrales Claim-Register. Alle Aussagen unten sind von der Geschäftsführung
  * am 01.09.2026 bestätigt und freigegeben (Wiedervorlage 01.09.2028). Der
  * Unternehmenseintrag für den Hauptsitz (Adresse, Öffnungszeiten, Koordinaten)
- * ist seit dem 17.11.2026 freigegeben. Die Standorte Stuttgart und Konstanz
- * bleiben bewusst auf Servicegebiet.
+ * ist seit dem 17.11.2026 freigegeben. Die Niederlassungen Stuttgart und Konstanz
+ * hat die Geschäftsführung am 23.12.2026 mit Adresse bestätigt. Die ISO-Freigaben
+ * laufen mit den Zertifikaten ab: Danach verschwindet die Angabe von selbst.
  */
 export const CLAIM_VERIFICATIONS = {
   serviceLevels: releasedVerification('Operations / Geschäftsführung', 'freigaben/servicelevel-2026-09-01'),
   companyStatistics: releasedVerification('Geschäftsführung', 'freigaben/kennzahlen-2026-09-01'),
   googleBusinessProfile: releasedVerification('Marketing / Geschäftsführung', 'freigaben/google-unternehmensprofil-2026-09-01'),
-  iso9001: releasedVerification('Qualitätsmanagement / Geschäftsführung', 'freigaben/iso-9001-2026-09-01'),
-  iso14001: releasedVerification('Qualitätsmanagement / Geschäftsführung', 'freigaben/iso-14001-2026-09-01'),
+  iso9001: releasedVerification('Qualitätsmanagement / Geschäftsführung', 'zertifikat/iso-9001-nr-2045548', '2026-12-23', '2027-09-03'),
+  iso14001: releasedVerification('Qualitätsmanagement / Geschäftsführung', 'zertifikat/iso-14001-nr-205546', '2026-12-23', '2027-09-03'),
   insurance: releasedVerification('Geschäftsführung', 'freigaben/betriebshaftpflicht-2026-09-01'),
   workforce: releasedVerification('Personal / Geschäftsführung', 'freigaben/festanstellung-2026-09-01'),
   clientReferences: releasedVerification('Vertrieb / Geschäftsführung', 'freigaben/kundenlogos-2026-09-01'),
@@ -150,11 +152,32 @@ export const CLAIM_VERIFICATIONS = {
     '2026-11-17',
     '2028-11-17',
   ),
-  stuttgartBranch: pendingVerification('Operations'),
-  konstanzBranch: pendingVerification('Operations'),
+  stuttgartBranch: releasedVerification('Geschäftsführung', 'freigaben/niederlassung-stuttgart-2026-12-23', '2026-12-23', '2028-12-23'),
+  konstanzBranch: releasedVerification('Geschäftsführung', 'freigaben/niederlassung-konstanz-2026-12-23', '2026-12-23', '2028-12-23'),
 } satisfies Record<string, PublicationVerification>;
 
-export type LocationPublicationMode = 'legal-headquarters' | 'service-area';
+/** Angaben wörtlich aus den Zertifikaten vom 03.09.2024. */
+export const ISO_CERTIFICATES = [
+  { norm: 'ISO 9001:2015', topic: 'Qualitätsmanagement', number: '2045548', verification: CLAIM_VERIFICATIONS.iso9001 },
+  { norm: 'ISO 14001:2015', topic: 'Umweltmanagement', number: '205546', verification: CLAIM_VERIFICATIONS.iso14001 },
+].filter((certificate) => canPublishVerification(certificate.verification));
+export const ISO_CERTIFICATE_DETAILS = {
+  issuer: 'ISO-ZERT GmbH, Reutlingen',
+  firstIssued: '2015-05-29',
+  issued: '2024-09-03',
+  validUntil: '2027-09-02',
+  validUntilText: '2.\u00a0September 2027',
+  scope:
+    'Gebäudereinigung, Kühlregalreinigung, Industriereinigung, Reinigung nach Hygieneplan im medizinischen Bereich und Glasreinigung',
+} as const;
+
+/** Niederlassungen neben der Zentrale. Besuche nur nach Terminvereinbarung. */
+export const BRANCH_OFFICES = {
+  stuttgart: { name: 'Stuttgart', street: 'Humboldtstraße\u00a027', zip: '70771', city: 'Leinfelden-Echterdingen' },
+  konstanz: { name: 'Konstanz', street: 'Brückengasse\u00a01b', zip: '78462', city: 'Konstanz' },
+} as const;
+
+export type LocationPublicationMode = 'legal-headquarters' | 'branch';
 
 export interface LocationPublication {
   name: string;
@@ -192,20 +215,20 @@ export const LOCATION_PUBLICATIONS = {
   stuttgart: {
     name: 'Stuttgart',
     path: '/standorte/stuttgart',
-    mode: 'service-area',
+    mode: 'branch',
     verification: CLAIM_VERIFICATIONS.stuttgartBranch,
     publishLegalAddress: false,
     publishAsLocalBusiness: canPublishVerification(CLAIM_VERIFICATIONS.stuttgartBranch),
-    publishGeo: canPublishVerification(CLAIM_VERIFICATIONS.stuttgartBranch),
+    publishGeo: false,
   },
   konstanz: {
     name: 'Konstanz',
     path: '/standorte/konstanz',
-    mode: 'service-area',
+    mode: 'branch',
     verification: CLAIM_VERIFICATIONS.konstanzBranch,
     publishLegalAddress: false,
     publishAsLocalBusiness: canPublishVerification(CLAIM_VERIFICATIONS.konstanzBranch),
-    publishGeo: canPublishVerification(CLAIM_VERIFICATIONS.konstanzBranch),
+    publishGeo: false,
   },
 } satisfies Record<string, LocationPublication>;
 
@@ -557,12 +580,28 @@ export const ORGANIZATION_SCHEMA = {
   vatID: SITE.vatId,
   foundingDate: String(SITE.foundingYear),
   // Geschäftsführung wie im Impressum; schema.org kennt dafür kein eigenes Feld.
-  employee: {
-    '@type': 'Person',
-    name: SITE.management.name,
-    jobTitle: SITE.management.role,
-    worksFor: { '@id': `${SITE.url}/#organization` },
-  },
+  employee: [
+    {
+      '@type': 'Person',
+      name: SITE.management.name,
+      jobTitle: SITE.management.role,
+      worksFor: { '@id': `${SITE.url}/#organization` },
+    },
+    {
+      '@type': 'Person',
+      name: SALES_CONTACT.name,
+      jobTitle: SALES_CONTACT.role,
+      worksFor: { '@id': `${SITE.url}/#organization` },
+    },
+  ],
+  hasCertification: ISO_CERTIFICATES.map((certificate) => ({
+    '@type': 'Certification',
+    name: `${certificate.norm} (${certificate.topic})`,
+    certificationIdentification: certificate.number,
+    issuedBy: { '@type': 'Organization', name: ISO_CERTIFICATE_DETAILS.issuer },
+    validFrom: ISO_CERTIFICATE_DETAILS.issued,
+    expires: ISO_CERTIFICATE_DETAILS.validUntil,
+  })),
   numberOfEmployees: { '@type': 'QuantitativeValue', value: EMPLOYEE_COUNT },
   image: `${SITE.url}/og-image.jpg`,
   description:
@@ -641,3 +680,29 @@ export const HQ_LOCAL_BUSINESS_SCHEMA = HQ.publishAsLocalBusiness
       areaServed: AREA_SERVED,
     }
   : null;
+
+/** Eintrag einer Niederlassung: gehört zur Organization, ohne Öffnungszeiten und Koordinaten. */
+export function branchSchema(key: keyof typeof BRANCH_OFFICES) {
+  const publication = LOCATION_PUBLICATIONS[key];
+  if (!publication.publishAsLocalBusiness) return null;
+  const office = BRANCH_OFFICES[key];
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    '@id': `${SITE.url}/#niederlassung-${key}`,
+    name: `${SITE.legalName}, Niederlassung ${office.name}`,
+    url: `${SITE.url}${publication.path}`,
+    image: `${SITE.url}/og-image.jpg`,
+    telephone: SITE.phone,
+    email: SITE.email,
+    parentOrganization: { '@id': `${SITE.url}/#organization` },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: office.street.replace('\u00a0', ' '),
+      addressLocality: office.city,
+      postalCode: office.zip,
+      addressRegion: 'Baden-Württemberg',
+      addressCountry: SITE.address.country,
+    },
+  };
+}

@@ -6,7 +6,7 @@ import SectionHeading from '@/components/ui/SectionHeading';
 import SmartImage from '@/components/ui/SmartImage';
 import CTABand from '@/components/CTABand';
 import { IMG } from '@/lib/images';
-import { SITE } from '@/lib/site';
+import { BRANCH_OFFICES, SITE } from '@/lib/site';
 
 const regionen = [
   {
@@ -56,15 +56,15 @@ export default function Standorte() {
   return (
     <div>
       <SEO
-        title="Einsatzgebiete in Süddeutschland | AHAD Cleaning"
-        description="Einsatzgebiete von AHAD Cleaning: Villingen-Schwenningen, Donaueschingen, Tuttlingen, Konstanz und Stuttgart. Unternehmenssitz in Villingen-Schwenningen."
+        title="Standorte & Einsatzgebiete Süddeutschland | AHAD"
+        description="Standorte von AHAD Cleaning: Zentrale in Villingen-Schwenningen, Niederlassungen bei Stuttgart und in Konstanz. Einsatz auch in Tuttlingen und Donaueschingen."
         keywords="Gebäudereinigung Standorte, Reinigungsfirma Villingen-Schwenningen, Gebäudereinigung Stuttgart, Reinigung Konstanz"
       />
 
       <PageHero
-        eyebrow="Unternehmenssitz & Einsatzgebiete"
-        title="Gebäudereinigung in Baden-Württemberg: unsere Einsatzgebiete"
-        lead="Von unserem Unternehmenssitz in Villingen-Schwenningen betreuen wir Objekte in mehreren Regionen Süddeutschlands. Stuttgart und Konstanz sind Einsatzgebiete."
+        eyebrow="Standorte & Einsatzgebiete"
+        title="Gebäudereinigung in Baden-Württemberg: unsere Standorte"
+        lead="Unsere Zentrale liegt in Villingen-Schwenningen. Niederlassungen haben wir in Leinfelden-Echterdingen bei Stuttgart und in Konstanz. Wir betreuen Objekte in mehreren Regionen Süddeutschlands."
         image={IMG.schwarzwald}
         crumbs={[{ label: 'Standorte' }]}
         cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot' }}
@@ -79,7 +79,7 @@ export default function Standorte() {
               <figure className="relative">
                 <SmartImage
                   src={standort.image}
-                  alt={`AHAD Cleaning Einsatzgebiet ${standort.name}`}
+                  alt={`AHAD Cleaning in ${standort.name}`}
                   sizes="(min-width:768px) 33vw, 100vw"
                   className="aspect-[3/2]"
                 />
@@ -93,7 +93,7 @@ export default function Standorte() {
               </h2>
               <p className="mt-2 text-slate leading-relaxed">{standort.description}</p>
               <span className="text-link mt-4 text-body-sm">
-                Einsatzgebiet ansehen
+                Standort ansehen
                 <ArrowRight size={15} aria-hidden="true" />
               </span>
             </Link>
@@ -108,7 +108,7 @@ export default function Standorte() {
             <SectionHeading
               eyebrow="Einzugsgebiet"
               title="Im Einsatz in Süddeutschland."
-              lead="Auch außerhalb der genannten Gebiete prüfen wir Anfragen. Betreut wird jedes Objekt von unserem Sitz in Villingen-Schwenningen aus."
+              lead="Auch außerhalb der genannten Gebiete prüfen wir Anfragen. Koordiniert wird jedes Objekt von unserer Zentrale in Villingen-Schwenningen aus."
             />
             {/* Orte mit eigener Seite sind verlinkt, die übrigen stehen als Text. */}
             <p className="mt-8 text-lg font-medium text-navy leading-loose">
@@ -152,6 +152,20 @@ export default function Standorte() {
                 <dd className="font-medium text-navy">{SITE.hours}</dd>
               </div>
             </dl>
+            <h3 className="mt-10 pb-4 border-b border-navy font-semibold text-navy">Niederlassungen</h3>
+            <dl>
+              {Object.values(BRANCH_OFFICES).map((office) => (
+                <div key={office.name} className="grid grid-cols-[6.5rem_1fr] gap-x-4 py-3.5 border-b border-line">
+                  <dt className="text-body-sm text-slate">{office.name}</dt>
+                  <dd className="font-medium text-navy">
+                    {office.street}
+                    <br />
+                    {office.zip} {office.city}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 text-caption text-slate">Besuche in den Niederlassungen nach Terminvereinbarung.</p>
           </div>
         </div>
       </section>

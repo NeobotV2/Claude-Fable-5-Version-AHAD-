@@ -1,5 +1,6 @@
 import { Factory, Microscope, Building2, Warehouse, ConciergeBell } from 'lucide-react';
 import { IMG } from '@/lib/images';
+import { ISO_CERTIFICATES, ISO_CERTIFICATE_DETAILS } from '@/lib/site';
 import type { FAQItem } from '@/components/ui/Accordion';
 import type { ReactNode } from 'react';
 
@@ -75,6 +76,16 @@ export const BRANCHEN: BrancheData[] = [
         answer:
           'Ja. Alle Kräfte erhalten dokumentierte Sicherheitsunterweisungen, tragen vorgeschriebene PSA und werden objektspezifisch eingearbeitet, einschließlich der Verhaltensregeln an Maschinen und Anlagen.',
       },
+      {
+        question: 'Kann die Reinigung bei laufender Produktion stattfinden?',
+        answer:
+          'Hallenböden, Verkehrswege und Logistikflächen reinigen wir schichtbegleitend. Maschinen und Anlagen reinigen wir je nach Herstellervorgabe im laufenden Betrieb, im Teilstillstand oder während der Betriebsruhe. Freigabe und Sicherung der Anlage liegen bei Ihren Verantwortlichen.',
+      },
+      {
+        question: 'Welche Nachweise erhalten wir für Kundenaudits?',
+        answer:
+          'Wir dokumentieren Leistungen, Unterweisungen und Kontrollen. Diese Nachweise können Sie in Kunden- und Zertifizierungsaudits vorlegen.',
+      },
     ],
   },
   {
@@ -129,6 +140,20 @@ export const BRANCHEN: BrancheData[] = [
         answer:
           'Wir übernehmen Ihre Zonenlogik so in unsere Reinigungspläne, wie Sie sie vorgeben: getrennte Ausrüstung je Zone, definierte Wege, dokumentierte Schleusenprozesse.',
       },
+      {
+        question: 'Nach welchen Vorgaben reinigen Sie in der Medizintechnik?',
+        answer:
+          'Ihre SOPs und Hygienepläne sind für uns verbindlich. Wir übernehmen sie in unsere Checklisten, weisen das feste Team dokumentiert ein und verwenden nur von Ihnen freigegebene Mittel und Verfahren.',
+      },
+      // Verschwindet von selbst, wenn die Zertifikate abgelaufen sind.
+      ...(ISO_CERTIFICATES.length === 2
+        ? [
+            {
+              question: 'Welche ISO-Zertifikate hat AHAD Cleaning?',
+              answer: `AHAD Cleaning ist nach ISO\u00a09001:2015 und ISO\u00a014001:2015 zertifiziert. Der Geltungsbereich umfasst die Reinigung nach Hygieneplan im medizinischen Bereich. Ausgestellt hat die Zertifikate die ${ISO_CERTIFICATE_DETAILS.issuer}. Sie gelten bis ${ISO_CERTIFICATE_DETAILS.validUntilText}.`,
+            },
+          ]
+        : []),
     ],
   },
   {
@@ -182,6 +207,16 @@ export const BRANCHEN: BrancheData[] = [
         question: 'Wie schnell reagieren Sie auf Sonderwünsche?',
         answer:
           'Ihre Objektleitung klärt den Bedarf, etwa eine Zusatzreinigung nach einer Veranstaltung oder geänderte Intervalle, und stimmt die nächsten Schritte mit Ihnen ab.',
+      },
+      {
+        question: 'Was gehört zur Büroreinigung?',
+        answer:
+          'Zur Büroreinigung gehören Empfang, Arbeitsplätze, Meetingräume, Flure und Sanitärräume. Welche Arbeit wie oft anfällt, legen wir im Leistungsverzeichnis für Ihr Objekt fest. Es ist zugleich die Grundlage für den Festpreis.',
+      },
+      {
+        question: 'Wer kümmert sich, wenn etwas nicht sauber ist?',
+        answer:
+          'Ihre feste Objektleitung. Sie nimmt die Meldung auf, klärt die Ursache und vereinbart die Nachbesserung. Zu Recht beanstandete Leistungen bessern wir kostenfrei nach.',
       },
     ],
   },
@@ -237,6 +272,16 @@ export const BRANCHEN: BrancheData[] = [
         answer:
           'Bei großen Hart- und Industrieböden fast immer: Aufsitz- und Scheuersaugmaschinen senken die Kosten pro Quadratmeter deutlich. Wir rechnen Ihnen beide Varianten durch.',
       },
+      {
+        question: 'Übernehmen Sie auch Winterdienst und Hausmeisterservice?',
+        answer:
+          'Ja, mit demselben Vertrag und demselben Ansprechpartner wie die Reinigung. Räumen und Streuen protokollieren wir mit Zeit, Fläche und Maßnahme. Dazu kommen Kontrollgänge, Kleinreparaturen und Grünpflege.',
+      },
+      {
+        question: 'Wie werden die Kosten für mehrere Flächen ausgewiesen?',
+        answer:
+          'Wir weisen die Kosten je Fläche aus. So sehen Sie, was Halle, Büro und Außenbereich jeweils kosten. Grundlage ist ein Leistungsverzeichnis mit festem Preis.',
+      },
     ],
   },
   {
@@ -290,6 +335,16 @@ export const BRANCHEN: BrancheData[] = [
         question: 'Arbeiten Ihre Teams nach unseren Hotelstandards?',
         answer:
           'Ja. Wir übernehmen Ihre Zimmer- und Reinigungsstandards in unsere Checklisten und prüfen sie mit eigenen Qualitätskontrollen, auch wenn das Personal wechselt.',
+      },
+      {
+        question: 'Welche Bereiche reinigen Sie im Hotel?',
+        answer:
+          'Wir unterstützen Ihr Housekeeping bei den Zimmern und reinigen öffentliche Bereiche, Wellness und Gastronomie. Umfang und Zeiten stimmen wir auf Belegung und Saison ab.',
+      },
+      {
+        question: 'Reinigen Sie auch, während Gäste im Haus sind?',
+        answer:
+          'Ja. Unsere Teams arbeiten diskret im laufenden Gästebetrieb und richten sich nach Ihren Abläufen.',
       },
     ],
   },

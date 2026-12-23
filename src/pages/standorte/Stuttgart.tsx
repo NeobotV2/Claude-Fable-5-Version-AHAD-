@@ -4,7 +4,7 @@ import CustomerProof from '@/components/CustomerProof';
 import CTABand from '@/components/CTABand';
 import RuleColumns from '@/components/ui/RuleColumns';
 import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
-import { ORG_REF, SITE } from '@/lib/site';
+import { BRANCH_OFFICES, branchSchema, ORG_REF, SITE } from '@/lib/site';
 import { IMG } from '@/lib/images';
 
 const LOCAL_SERVICES = [
@@ -83,7 +83,14 @@ const SERVICE_AREAS = [
   'Kornwestheim',
 ];
 
+const OFFICE = BRANCH_OFFICES.stuttgart;
+const OFFICE_SCHEMA = branchSchema('stuttgart');
+
 const LOCAL_FAQS: FAQItem[] = [
+  {
+    question: 'Hat AHAD Cleaning eine Niederlassung bei Stuttgart?',
+    answer: `Ja. Unsere Niederlassung liegt in der ${OFFICE.street} in ${OFFICE.zip} ${OFFICE.city}. Besuche sind nach Terminvereinbarung möglich. Die Zentrale ist in Villingen-Schwenningen.`,
+  },
   {
     question: 'Welche Reinigungsleistungen bietet AHAD in Stuttgart?',
     answer:
@@ -122,12 +129,12 @@ export default function StandortStuttgart() {
     <div>
       <SEO
         title="Gebäudereinigung Stuttgart | AHAD Cleaning"
-        description="Gebäudereinigung im Einsatzgebiet Stuttgart: Unterhalts-, Industrie-, Glas-, Bau- und Sonderreinigung für Industrie, Gewerbe und Verwaltung im Großraum."
+        description="Gebäudereinigung in Stuttgart mit Niederlassung in Leinfelden-Echterdingen: Unterhalts-, Industrie-, Glas-, Bau- und Sonderreinigung für Unternehmen."
         keywords="Gebäudereinigung Stuttgart, Reinigungsfirma Stuttgart, Büroreinigung Stuttgart, Industriereinigung Stuttgart, Unterhaltsreinigung Stuttgart"
-        schema={[regionalServiceSchema, faqSchemaFrom(LOCAL_FAQS)]}
+        schema={[regionalServiceSchema, faqSchemaFrom(LOCAL_FAQS), ...(OFFICE_SCHEMA ? [OFFICE_SCHEMA] : [])]}
       />
       <PageHero
-        eyebrow="Einsatzgebiet · Landeshauptstadt & Umland"
+        eyebrow="Niederlassung · Landeshauptstadt & Umland"
         title="Gebäudereinigung in Stuttgart"
         lead="AHAD Cleaning reinigt Büros, Produktionshallen und Gewerbeobjekte im Großraum Stuttgart, von Ludwigsburg und Waiblingen über Esslingen bis Böblingen, Sindelfingen und Leonberg. Zum Angebot gehören Unterhalts-, Industrie-, Glas-, Bau- und Sonderreinigung, betreut von einer festen Objektleitung."
         image={IMG.stuttgart}
@@ -141,7 +148,7 @@ export default function StandortStuttgart() {
         <div className="container-page">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10 section-y-sm">
             <div className="lg:col-span-7">
-              <h2 className="display-md text-navy mb-6">Im Einsatzgebiet Stuttgart</h2>
+              <h2 className="display-md text-navy mb-6">Vor Ort im Raum Stuttgart</h2>
               <p className="text-lg text-slate mb-8 leading-relaxed">
                 Stuttgart ist ein Zentrum für Industrie und Verwaltung. Wir erstellen für jedes Objekt ein eigenes
                 Reinigungskonzept.
@@ -164,6 +171,17 @@ export default function StandortStuttgart() {
             <div className="lg:col-span-5">
               <h3 className="pb-4 border-b border-navy font-semibold text-navy">Kontakt Region Stuttgart</h3>
               <div>
+                <div className="grid grid-cols-[7.5rem_1fr] gap-x-4 py-3.5 border-b border-line">
+                  <p className="text-body-sm text-slate">Niederlassung</p>
+                  <div className="font-medium">
+                    <p className="text-navy">
+                      {OFFICE.street}
+                      <br />
+                      {OFFICE.zip} {OFFICE.city}
+                    </p>
+                    <p className="mt-1 text-caption font-normal text-slate">Besuche nach Terminvereinbarung</p>
+                  </div>
+                </div>
                 <div className="grid grid-cols-[7.5rem_1fr] gap-x-4 py-3.5 border-b border-line">
                   <p className="text-body-sm text-slate">Einsatzgebiet</p>
                   <div className="font-medium">
