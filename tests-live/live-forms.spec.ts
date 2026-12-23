@@ -23,13 +23,17 @@ async function submitAndReport(page: Page, label: string, submit: () => Promise<
   return response;
 }
 
-test('Startseite zeigt den aktuellen Stand', async ({ page }) => {
+test('Website zeigt den aktuellen Stand', async ({ page }) => {
   await page.goto('/');
   const text = await page.locator('main').innerText();
   console.log(`\n### Startseite: Zusagen=${text.includes('Drei Zusagen')} Vorher/Nachher-Behauptung=${text.includes('von uns betreuten Objekt')}`);
   await expect.soft(page.getByRole('heading', { name: /Drei Zusagen/ })).toBeVisible();
   expect.soft(text).not.toContain('von uns betreuten Objekt');
   expect.soft(await page.locator('img[src*="vorher"], img[src*="nachher"]').count()).toBe(0);
+  await page.goto('/leistungen/unterhaltsreinigung');
+  await expect.soft(page.getByText('kostenfrei bei berechtigter Reklamation')).toBeVisible();
+  await page.goto('/kontakt');
+  await expect.soft(page.getByText('Ihr Ansprechpartner für Angebote')).toBeVisible();
 });
 
 test('Kontaktformular', async ({ page }) => {
@@ -60,7 +64,7 @@ test('Angebots-Funnel', async ({ page }) => {
   await page.getByRole('button', { name: 'Täglich' }).click();
   await page.getByRole('button', { name: /^Weiter/ }).click();
   await afterStepChange(page);
-  await page.getByLabel('Ansprechperson *').fill(MARK);
+  await page.getByLabel('Ihr Name *').fill(MARK);
   await page.getByLabel('E-Mail').fill('info@ahad-cleaning.de');
   const res = await submitAndReport(page, 'Angebot', () => page.getByRole('button', { name: 'Besichtigung anfragen' }).click());
   expect.soft(res.status(), 'Angebot: Serverantwort').toBeLessThan(300);
