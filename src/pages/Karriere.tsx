@@ -6,6 +6,7 @@ import ButtonLink from '@/components/ui/Button';
 import SmartImage from '@/components/ui/SmartImage';
 import LinkList from '@/components/ui/LinkList';
 import RuleColumns from '@/components/ui/RuleColumns';
+import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
 import { IMG } from '@/lib/images';
 import { JOB_PROFILES } from '@/data/jobs';
 
@@ -36,6 +37,33 @@ const benefits = [
   },
 ];
 
+const faqs: FAQItem[] = [
+  {
+    question: 'Brauche ich für die Bewerbung einen Lebenslauf?',
+    answer: 'Nein. Die Bewerbung besteht aus vier kurzen Schritten im Online-Formular. Ein Lebenslauf ist nicht nötig.',
+  },
+  {
+    question: 'Kann ich mich ohne Erfahrung bewerben?',
+    answer:
+      'Ja. Im Formular können Sie angeben, dass Sie noch keine Erfahrung haben. Neue Mitarbeitende arbeitet eine erfahrene Kollegin oder ein erfahrener Kollege ein.',
+  },
+  {
+    question: 'In welchen Sprachen kann ich mich bewerben?',
+    answer:
+      'In elf Sprachen: Deutsch, Englisch, Arabisch, Türkisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Italienisch, Griechisch und Französisch. Die Sprache wählen Sie im Formular.',
+  },
+  {
+    question: 'Welche Arbeitszeiten sind möglich?',
+    answer:
+      'Je nach Einsatzgebiet Minijob, Teilzeit oder Vollzeit mit 39\u00a0Stunden pro Woche. Sie arbeiten in festen Objekten und auf festen Touren.',
+  },
+  {
+    question: 'Wann erfahre ich, was ich verdiene?',
+    answer:
+      'Vor dem ersten Einsatz. Vergütung, Arbeitszeit und mögliche Zuschläge besprechen wir vorher verbindlich mit Ihnen.',
+  },
+];
+
 export default function Karriere() {
   return (
     <div>
@@ -43,6 +71,7 @@ export default function Karriere() {
         title="Jobs Reinigungskraft Villingen-Schwenningen | AHAD"
         description="Jobs in der Gebäudereinigung in Villingen-Schwenningen und Region: Minijob, Teilzeit oder Vollzeit. Bewerbung in vier kurzen Schritten, ganz ohne Lebenslauf."
         keywords="Jobs Gebäudereinigung, Reinigungskraft Job Villingen-Schwenningen, Objektleiter Stelle, Karriere Reinigungsfirma"
+        schema={faqSchemaFrom(faqs)}
       />
 
       <PageHero
@@ -158,6 +187,18 @@ export default function Karriere() {
           <ButtonLink to="/karriere/bewerbung" size="lg" arrow className="mt-12">
             In vier Schritten bewerben
           </ButtonLink>
+        </div>
+      </section>
+
+      {/* Häufige Fragen */}
+      <section className="section-y bg-paper border-t border-line">
+        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10">
+          <div className="lg:col-span-4">
+            <SectionHeading eyebrow="Häufige Fragen" title="Fragen zur Bewerbung" />
+          </div>
+          <div className="lg:col-span-8">
+            <Accordion items={faqs} />
+          </div>
         </div>
       </section>
     </div>

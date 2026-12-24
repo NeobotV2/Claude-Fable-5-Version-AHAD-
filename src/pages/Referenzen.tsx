@@ -8,6 +8,7 @@ import LinkList from '@/components/ui/LinkList';
 import RuleColumns from '@/components/ui/RuleColumns';
 import Reviews from '@/components/Reviews';
 import FeaturedTestimonial from '@/components/FeaturedTestimonial';
+import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
 import { IMG } from '@/lib/images';
 import { CLIENT_REFERENCES, SITE } from '@/lib/site';
 import { BRANCHEN } from '@/data/branchen';
@@ -28,6 +29,30 @@ const REFERENZ_PRINZIPIEN = [
   },
 ];
 
+/** Beispiele aus der freigegebenen Kundenliste; ohne Freigabe entfällt die Antwort. */
+const namedClients = CLIENT_REFERENCES.slice(0, 4).map((client) => client.name);
+
+const faqs: FAQItem[] = [
+  ...(namedClients.length === 4
+    ? [
+        {
+          question: 'Für wen arbeitet AHAD Cleaning?',
+          answer: `Für Unternehmen aus Industrie, Verwaltung und Mittelstand. Zu den Auftraggebern gehören zum Beispiel ${namedClients.slice(0, 3).join(', ')} und ${namedClients[3]}.`,
+        },
+      ]
+    : []),
+  {
+    question: 'Können wir vor dem Auftrag mit einem Ihrer Kunden sprechen?',
+    answer:
+      'Ja. Auf Anfrage stellen wir den Kontakt zu einem Bestandskunden her, dessen Objekt zu Ihrem passt: gleiche Branche, ähnliche Fläche, dieselbe Leistung.',
+  },
+  {
+    question: 'Welche Unterlagen können wir vorab prüfen?',
+    answer:
+      'Bei der Besichtigung zeigen wir Ihnen anonymisierte Leistungsverzeichnisse, Prüfprotokolle und Qualitätsdokumentation aus laufenden Objekten.',
+  },
+];
+
 export default function Referenzen() {
   return (
     <div>
@@ -35,6 +60,7 @@ export default function Referenzen() {
         title="Kundenstimmen & Referenzen | AHAD Cleaning"
         description="Auftraggeber, Kundenstimmen und Bewertungen zu den Gebäudedienstleistungen von AHAD Cleaning aus Villingen-Schwenningen."
         keywords="Referenzen Gebäudereinigung, Auftraggeber AHAD Cleaning, Reinigungsfirma Referenzen Süddeutschland"
+        schema={faqSchemaFrom(faqs)}
       />
 
       <PageHero
@@ -102,6 +128,18 @@ export default function Referenzen() {
             cols={3}
             items={BRANCHEN.map((branche) => ({ to: branche.path, title: branche.name, sub: branche.claim }))}
           />
+        </div>
+      </section>
+
+      {/* Häufige Fragen */}
+      <section className="section-y bg-paper border-t border-line">
+        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10">
+          <div className="lg:col-span-4">
+            <SectionHeading eyebrow="Häufige Fragen" title="Fragen zu unseren Referenzen" />
+          </div>
+          <div className="lg:col-span-8">
+            <Accordion items={faqs} />
+          </div>
         </div>
       </section>
 

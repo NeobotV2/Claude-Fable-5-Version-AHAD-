@@ -3,8 +3,9 @@ import { ArrowRight } from 'lucide-react';
 import SEO from '@/components/SEO';
 import PageHero from '@/components/PageHero';
 import CTABand from '@/components/CTABand';
+import PressReports from '@/components/PressReports';
 import { SITE } from '@/lib/site';
-import { NEWS_BY_DATE, formatNewsDate, newsUrl } from '@/data/news';
+import { NEWS_BY_DATE, PRESS_REPORTS, formatNewsDate, newsUrl } from '@/data/news';
 
 /**
  * Übersicht der Unternehmensmeldungen. Als CollectionPage ausgezeichnet, die
@@ -73,6 +74,13 @@ export default function Aktuelles() {
               </li>
             ))}
           </ul>
+
+          {PRESS_REPORTS.length > 0 && (
+            <div className="mt-16">
+              <h2 className="display-md text-navy mb-6">In der Presse</h2>
+              <PressReports reports={PRESS_REPORTS} />
+            </div>
+          )}
         </div>
       </section>
 
