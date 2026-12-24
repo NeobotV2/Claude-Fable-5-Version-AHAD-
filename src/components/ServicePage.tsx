@@ -11,6 +11,7 @@ import Accordion, { faqSchemaFrom } from '@/components/ui/Accordion';
 import CustomerProof from '@/components/CustomerProof';
 import CTABand from '@/components/CTABand';
 import { getService, type ServiceData } from '@/data/services';
+import { SERVICE_PLANNING } from '@/data/service-planning';
 import {
   EDITORIAL_ARTICLES,
   getEditorialArticlePath,
@@ -76,6 +77,9 @@ export default function ServicePage({ service }: { service: ServiceData }) {
     to: getEditorialArticlePath(slug),
   }));
 
+  const planning = SERVICE_PLANNING[service.slug];
+  const faqs = [...service.faqs, ...planning.faqs];
+
   const offerUrl = `/angebot?service=${encodeURIComponent(service.slug)}`;
   const serviceUrl = `${SITE.url}/leistungen/${service.slug}`;
   const serviceSchema = {
@@ -96,7 +100,7 @@ export default function ServicePage({ service }: { service: ServiceData }) {
         title={service.seoTitle}
         description={service.seoDescription}
         keywords={service.keywords}
-        schema={[faqSchemaFrom(service.faqs), serviceSchema]}
+        schema={[faqSchemaFrom(faqs), serviceSchema]}
       />
 
       <PageHero
@@ -202,6 +206,49 @@ export default function ServicePage({ service }: { service: ServiceData }) {
         </div>
       </section>
 
+      {/* Vor dem Angebot: Abgrenzung zu anderen Leistungen und Angaben des Kunden */}
+      <section className="section-y bg-white">
+        <div className="container-page">
+          <SectionHeading
+            eyebrow="Vor dem Angebot"
+            title="Was extra vereinbart wird und was wir von Ihnen brauchen"
+            className="mb-10 max-w-3xl"
+          />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-16 gap-y-12">
+            <div>
+              <h3 className="pb-4 border-b border-navy font-semibold text-navy">Gesondert vereinbart</h3>
+              <ul>
+                {planning.separate.map((item) => (
+                  <li key={item.title} className="py-3.5 border-b border-line">
+                    {item.to ? (
+                      <Link to={item.to} className="inline-block py-1 -my-1 font-medium text-accent underline underline-offset-4 hover:text-accent-dark">
+                        {item.title}
+                      </Link>
+                    ) : (
+                      <span className="font-medium text-navy">{item.title}</span>
+                    )}
+                    <span className="block mt-1 text-body-sm text-slate leading-relaxed">{item.text}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="pb-4 border-b border-navy font-semibold text-navy">Das brauchen wir von Ihnen</h3>
+              <ul>
+                {planning.needs.map((need) => (
+                  <li key={need} className="py-3.5 border-b border-line font-medium text-navy">
+                    {need}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-5 text-body-sm text-slate leading-relaxed">
+                Für die erste Anfrage reichen grobe Angaben. Den Rest klären wir bei der kostenlosen Besichtigung.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <CustomerProof />
 
       {/* FAQ */}
@@ -218,7 +265,7 @@ export default function ServicePage({ service }: { service: ServiceData }) {
             </a>
           </div>
           <div className="lg:col-span-8">
-            <Accordion items={service.faqs} />
+            <Accordion items={faqs} />
           </div>
         </div>
       </section>

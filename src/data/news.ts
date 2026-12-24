@@ -28,6 +28,8 @@ export interface NewsItem {
   topic: string;
   image: string;
   sources: readonly NewsSource[];
+  /** Berichte anderer Medien über das Ereignis (öffentliche Seiten). */
+  press?: readonly NewsSource[];
 }
 
 export const NEWS_ITEMS: readonly NewsItem[] = [
@@ -38,20 +40,35 @@ export const NEWS_ITEMS: readonly NewsItem[] = [
       'Zum 1. September 2026 hat die AHAD Cleaning Company GmbH den Geschäftsbetrieb der Güntzel Objekt-Service GmbH & Co. KG übernommen. Alle rund 25 Mitarbeitenden wurden übernommen, der Name Güntzel bleibt, Verträge und Konditionen laufen unverändert weiter.',
     listingTitle: 'Güntzel Objekt-Service wird fortgeführt',
     datePublished: '2026-09-01',
-    dateModified: '2026-09-01',
+    dateModified: '2026-12-24',
     topic: 'Unternehmensmeldung',
     image: '/images/ahad/team.webp',
     sources: [
       {
         title: 'Güntzel Objekt-Service: Zukunft für den Industrie- und Gebäudereinigungsspezialisten durch Übernahme gesichert',
         publisher: 'Schultze & Braun',
-        reference: 'https://www.schultze-braun.de/newsroom',
+        reference: 'https://www.presseportal.de/pm/120028/6342690',
         date: '2026-08-31',
       },
       {
         title: 'Kundenschreiben zur Fortführung des Geschäftsbetriebs',
         publisher: 'AHAD Cleaning Company GmbH / Insolvenzverwaltung',
         reference: 'ablage/guentzel/kundenschreiben-2026-08-31',
+        date: '2026-08-31',
+      },
+    ],
+    press: [
+      {
+        title: 'Neues Unternehmen steigt ein: So geht es bei Güntzel in Villingen weiter',
+        publisher: 'Schwarzwälder Bote',
+        reference:
+          'https://www.schwarzwaelder-bote.de/lokales/villingen-schwenningen/neues-unternehmen-steigt-ein-so-geht-es-bei-guentzel-in-villingen-weiter-79427030.html',
+        date: '2026-08-31',
+      },
+      {
+        title: 'Güntzel Objekt-Service: Zukunft für den Industrie- und Gebäudereinigungsspezialisten durch Übernahme gesichert',
+        publisher: 'Schultze & Braun im Presseportal',
+        reference: 'https://www.presseportal.de/pm/120028/6342690',
         date: '2026-08-31',
       },
     ],
@@ -73,6 +90,20 @@ export function requireNewsItem(slug: string): NewsItem {
 export const NEWS_BY_DATE: readonly NewsItem[] = [...NEWS_ITEMS].sort((a, b) =>
   b.datePublished.localeCompare(a.datePublished),
 );
+
+/** Alle Presseberichte, neueste zuerst. */
+export const PRESS_REPORTS: readonly NewsSource[] = NEWS_ITEMS.flatMap((item) => item.press ?? []).sort((a, b) =>
+  b.date.localeCompare(a.date),
+);
+
+/** Presseberichte als schema.org-Knoten: Belege Dritter über das Unternehmen (subjectOf). */
+export const PRESS_SCHEMA = PRESS_REPORTS.map((report) => ({
+  '@type': 'NewsArticle',
+  headline: report.title,
+  url: report.reference,
+  datePublished: report.date,
+  publisher: { '@type': 'Organization', name: report.publisher },
+}));
 
 export const newsUrl = (item: NewsItem) => `${SITE.url}/aktuelles/${item.slug}`;
 

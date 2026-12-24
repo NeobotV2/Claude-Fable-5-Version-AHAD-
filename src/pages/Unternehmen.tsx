@@ -11,6 +11,7 @@ import ClientLogos from '@/components/ClientLogos';
 import CTABand from '@/components/CTABand';
 import SalesContact from '@/components/SalesContact';
 import { IMG } from '@/lib/images';
+import { PRESS_REPORTS, PRESS_SCHEMA } from '@/data/news';
 import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
 import {
   BRANCH_OFFICES,
@@ -109,7 +110,7 @@ const aboutSchema = {
   url: `${SITE.url}/unternehmen`,
   name: 'Über AHAD Cleaning',
   inLanguage: 'de-DE',
-  mainEntity: organization,
+  mainEntity: { ...organization, subjectOf: PRESS_SCHEMA },
 };
 
 export default function Unternehmen() {
@@ -165,6 +166,23 @@ export default function Unternehmen() {
               Zur Meldung über die Fortführung von Güntzel Objekt-Service
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
+            <p className="mt-3 text-body-sm text-slate leading-relaxed">
+              Berichte dazu:{' '}
+              {PRESS_REPORTS.map((report, i) => (
+                <span key={report.reference}>
+                  {i > 0 && ', '}
+                  <a
+                    href={report.reference}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-accent underline underline-offset-4 hover:text-accent-dark"
+                  >
+                    {report.publisher}
+                    <span className="sr-only"> (öffnet neuen Tab)</span>
+                  </a>
+                </span>
+              ))}
+            </p>
           </div>
 
           <figure className="lg:col-span-5">

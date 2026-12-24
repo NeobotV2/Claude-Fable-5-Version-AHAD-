@@ -3,6 +3,7 @@ import { ArrowRight, Phone } from 'lucide-react';
 import SEO from '@/components/SEO';
 import PageHero from '@/components/PageHero';
 import CTABand from '@/components/CTABand';
+import PressReports from '@/components/PressReports';
 import RuleColumns from '@/components/ui/RuleColumns';
 import { SITE } from '@/lib/site';
 import { buildNewsSchema, formatNewsDate, requireNewsItem } from '@/data/news';
@@ -170,6 +171,13 @@ export default function AktuellesGuentzelUebernahme() {
               </li>
             </ul>
           </div>
+
+          {ITEM.press && (
+            <div className="mt-14">
+              <h2 className="font-headline text-2xl sm:text-3xl font-bold text-navy mb-6">Das berichten andere</h2>
+              <PressReports reports={ITEM.press} />
+            </div>
+          )}
 
           <div className="mt-12 pt-8 border-t border-line">
             <h2 className="text-caption font-bold text-slate mb-3">Quellen</h2>

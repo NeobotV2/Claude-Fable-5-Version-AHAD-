@@ -5,6 +5,7 @@ import PageHero from '@/components/PageHero';
 import SectionHeading from '@/components/ui/SectionHeading';
 import SmartImage from '@/components/ui/SmartImage';
 import CTABand from '@/components/CTABand';
+import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
 import { IMG } from '@/lib/images';
 import { BRANCH_OFFICES, SITE } from '@/lib/site';
 
@@ -52,6 +53,27 @@ const einzugsgebiete = [
   'Bad Dürrheim', 'Singen', 'Freiburg', 'Offenburg', 'Balingen', 'Sindelfingen',
 ];
 
+const faqs: FAQItem[] = [
+  {
+    question: 'In welchen Orten ist AHAD Cleaning im Einsatz?',
+    answer: `Unter anderem in ${einzugsgebiete.slice(0, -1).join(', ')} und ${einzugsgebiete[einzugsgebiete.length - 1]}, jeweils mit Umgebung. Auch außerhalb dieser Orte prüfen wir Anfragen.`,
+  },
+  {
+    question: 'Wer betreut unser Objekt, wenn es weiter von der Zentrale entfernt liegt?',
+    answer:
+      'Jedes Objekt hat eine feste Objektleitung als Ansprechperson. Koordiniert wird der Einsatz von unserer Zentrale in Villingen-Schwenningen aus.',
+  },
+  {
+    question: 'Können wir die Niederlassungen besuchen?',
+    answer: `Ja, nach Terminvereinbarung. Die Niederlassungen liegen in ${BRANCH_OFFICES.stuttgart.city} bei Stuttgart und in ${BRANCH_OFFICES.konstanz.city}. Telefonisch erreichen Sie uns unter ${SITE.phone}, ${SITE.hours}.`,
+  },
+  {
+    question: 'Können Sie mehrere Standorte gleichzeitig reinigen?',
+    answer:
+      'Ja. Wir betreuen Unternehmen mit mehreren Objekten nach einheitlichen Standards, mit einer zentralen Ansprechperson und einer gemeinsamen Abrechnung.',
+  },
+];
+
 export default function Standorte() {
   return (
     <div>
@@ -59,6 +81,7 @@ export default function Standorte() {
         title="Standorte & Einsatzgebiete Süddeutschland | AHAD"
         description="Standorte von AHAD Cleaning: Zentrale in Villingen-Schwenningen, Niederlassungen bei Stuttgart und in Konstanz. Einsatz auch in Tuttlingen und Donaueschingen."
         keywords="Gebäudereinigung Standorte, Reinigungsfirma Villingen-Schwenningen, Gebäudereinigung Stuttgart, Reinigung Konstanz"
+        schema={faqSchemaFrom(faqs)}
       />
 
       <PageHero
@@ -166,6 +189,18 @@ export default function Standorte() {
               ))}
             </dl>
             <p className="mt-3 text-caption text-slate">Besuche in den Niederlassungen nach Terminvereinbarung.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Häufige Fragen */}
+      <section className="section-y bg-white border-t border-line">
+        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10">
+          <div className="lg:col-span-4">
+            <SectionHeading eyebrow="Häufige Fragen" title="Fragen zu unseren Standorten" />
+          </div>
+          <div className="lg:col-span-8">
+            <Accordion items={faqs} />
           </div>
         </div>
       </section>

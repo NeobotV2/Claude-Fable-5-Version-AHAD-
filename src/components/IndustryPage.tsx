@@ -9,11 +9,13 @@ import Accordion, { faqSchemaFrom } from '@/components/ui/Accordion';
 import CustomerProof from '@/components/CustomerProof';
 import CTABand from '@/components/CTABand';
 import { BRANCHEN, type BrancheData } from '@/data/branchen';
+import { BRANCHEN_ABLAUF } from '@/data/branchen-ablauf';
 import { SITE, ORG_REF, AREA_SERVED } from '@/lib/site';
 
 /** Gemeinsames Layout für alle Branchen-Seiten: Problem → Lösung → Leistungen. */
 export default function IndustryPage({ branche }: { branche: BrancheData }) {
   const others = BRANCHEN.filter((b) => b.slug !== branche.slug);
+  const ablauf = BRANCHEN_ABLAUF[branche.slug];
 
   // Service-Schema je Branche — vorher hatten Branchenseiten nur FAQ-Schema
   // und blieben bei "Reinigung für [Branche]"-Suchen strukturell unsichtbar.
@@ -90,6 +92,59 @@ export default function IndustryPage({ branche }: { branche: BrancheData }) {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* Ablauf und Rhythmus */}
+      <section className="section-y bg-paper border-b border-line">
+        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-14">
+          <div className="lg:col-span-5">
+            <p className="eyebrow text-accent mb-3">Ablauf</p>
+            <h2 className="display-md text-navy mb-8">So starten wir</h2>
+            <ol className="border-t border-navy">
+              {ablauf.steps.map((step, i) => (
+                <li key={step.title} className="grid grid-cols-[2rem_1fr] py-4 border-b border-line">
+                  <span className="font-accent font-semibold text-accent" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <span>
+                    <span className="block font-semibold text-navy">{step.title}</span>
+                    <span className="block mt-1 text-slate leading-relaxed">{step.text}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div className="lg:col-span-7">
+            <p className="eyebrow text-accent mb-3">Rhythmus</p>
+            <h2 className="display-md text-navy mb-8">Was wie oft gereinigt wird</h2>
+            <dl className="border-t border-navy">
+              {ablauf.rhythm.map((row) => (
+                <div key={row.area} className="grid sm:grid-cols-[13rem_1fr] gap-x-8 gap-y-1 py-4 border-b border-line">
+                  <dt className="font-semibold text-navy">
+                    {row.to ? (
+                      <Link to={row.to} className="inline-block py-1 -my-1 text-accent underline underline-offset-4 hover:text-accent-dark">
+                        {row.area}
+                      </Link>
+                    ) : (
+                      row.area
+                    )}
+                  </dt>
+                  <dd className="text-slate leading-relaxed">{row.text}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-5 text-body-sm text-slate leading-relaxed">
+              Verbindlich ist der Plan für Ihr Objekt. Wie er entsteht, lesen Sie im Beitrag{' '}
+              <Link
+                to="/fachwissen/unterhaltsreinigung-unternehmen-reinigungsintervalle"
+                className="font-semibold text-accent underline underline-offset-4 hover:text-accent-dark"
+              >
+                Reinigungsintervalle objektbezogen festlegen
+              </Link>
+              .
+            </p>
+          </div>
         </div>
       </section>
 
