@@ -20,7 +20,7 @@ Fehlt ein Feld oder ist der Nachweis abgelaufen, liefert `canPublishVerification
 
 ## Ortsseiten
 
-Die Adresse in Villingen-Schwenningen darf als rechtliche `Organization`-Adresse erscheinen. Ohne zusätzlichen Nachweis werden jedoch weder `LocalBusiness`, Geo-Koordinaten noch eine Filiale ausgegeben. Stuttgart und Konstanz sind aktuell ausschließlich Einsatzgebietsseiten mit `Service`-Schema und `areaServed`. Eine Umstellung auf Niederlassungs-Markup erfordert einen separaten Standortnachweis und eine bewusste Codeänderung.
+Die Adresse in Villingen-Schwenningen darf als rechtliche `Organization`-Adresse erscheinen. Seit dem 17.11.2026 ist dort auch der Unternehmenseintrag (`LocalBusiness`) freigegeben, seit dem 23.12.2026 ebenso die Niederlassungen Stuttgart und Konstanz mit Adresse, aber ohne Öffnungszeiten. Geo-Koordinaten bleiben gesperrt, bis geprüfte Werte vorliegen. Weitere Niederlassungen erfordern einen eigenen Standortnachweis.
 
 ## Einzelne Kundenstimmen
 
