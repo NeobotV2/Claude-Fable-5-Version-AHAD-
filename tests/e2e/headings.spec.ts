@@ -145,7 +145,7 @@ test.describe('responsive primary headings', () => {
     const german = languages.find((language) => language.id === 'de');
     if (!german) throw new Error('German funnel language is missing');
 
-    await page.locator('button').filter({ hasText: german.label }).click();
+    await page.getByRole('button', { name: german.label }).click();
     const heading = page.locator('h1');
     await expect(heading).toHaveText(translations.de.step1Title);
 
