@@ -59,6 +59,12 @@ export const SERVICE_PLANNING: Record<string, ServicePlanning> = {
         answer:
           'Früh morgens, abends oder tagsüber in ruhigen Zeiten. Das Zeitfenster legen wir gemeinsam fest, damit die Reinigung Ihren Betrieb nicht stört.',
       },
+      {
+        // Von der Geschäftsführung am 25.12.2026 bestätigt, gleicher Wortlaut wie auf /ahad-system.
+        question: 'Was passiert, wenn eine Reinigungskraft ausfällt?',
+        answer:
+          'Für jedes Objekt ist eine Vertretung eingewiesen. Fällt jemand aus, organisiert Ihre Objektleitung den Ersatz.',
+      },
     ],
   },
   'industrie-produktionsreinigung': {

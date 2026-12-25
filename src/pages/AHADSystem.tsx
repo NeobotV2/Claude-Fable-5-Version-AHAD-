@@ -72,6 +72,12 @@ const faqs: FAQItem[] = [
       'Die Objektleitung kontrolliert das Objekt in vereinbarten Prüfintervallen und hält das Ergebnis digital fest. Abweichungen werden mit Maßnahme und Verantwortlichem erfasst und behoben.',
   },
   {
+    // Von der Geschäftsführung am 25.12.2026 bestätigt, gleicher Wortlaut wie auf der Seite Unterhaltsreinigung.
+    question: 'Was passiert, wenn eine Reinigungskraft ausfällt?',
+    answer:
+      'Für jedes Objekt ist eine Vertretung eingewiesen. Fällt jemand aus, organisiert Ihre Objektleitung den Ersatz.',
+  },
+  {
     question: 'Welche Nachweise bekommen wir?',
     answer:
       'Sie erhalten Checklisten, Leistungsnachweise und Kontrollberichte. Diese Unterlagen können Sie für Ihr Qualitätsmanagement und für Audits verwenden.',
