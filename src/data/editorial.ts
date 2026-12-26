@@ -30,7 +30,12 @@ export interface EditorialSource {
 
 export interface EditorialReviewer {
   name: string;
+  /** Aufgabe bei AHAD. */
   role: string;
+  /** Abschluss wie auf der Urkunde. */
+  degree?: string;
+  /** Porträt unter /images, nur mit eigener Zustimmung. Ohne Foto erscheinen die Initialen. */
+  photo?: string;
   /** HTTPS-Nachweis oder interne, revisionsfeste Nachweis-ID. */
   evidence: readonly string[];
   /** Vollständiger ISO-8601-Zeitstempel. `expiresAt` ist exklusiv. */
@@ -743,8 +748,22 @@ export function isActiveReviewer(
   return verifiedAt <= now.getTime() && expiresAt > now.getTime() && expiresAt > verifiedAt;
 }
 
+/**
+ * Prüferin oder Prüfer eines Beitrags. Wird der Beitrag nach der Prüfung geändert,
+ * entfällt die Angabe, bis die neue Fassung geprüft ist.
+ */
+export function reviewerFor(
+  article: Pick<EditorialArticle, 'reviewer' | 'dateModified'>,
+  now: Date = new Date(),
+): (EditorialReviewer & { verifiedAt: string }) | null {
+  const { reviewer } = article;
+  if (!isActiveReviewer(reviewer, now) || !reviewer.verifiedAt) return null;
+  if (reviewer.verifiedAt.slice(0, 10) < article.dateModified) return null;
+  return { ...reviewer, verifiedAt: reviewer.verifiedAt };
+}
+
 export function buildArticleSchema(article: EditorialArticle, now: Date = new Date()) {
-  const activeReviewer = isActiveReviewer(article.reviewer, now) ? article.reviewer : null;
+  const activeReviewer = reviewerFor(article, now);
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -768,6 +787,10 @@ export function buildArticleSchema(article: EditorialArticle, now: Date = new Da
             '@type': 'Person',
             name: activeReviewer.name,
             jobTitle: activeReviewer.role,
+            worksFor: { '@id': `${SITE.url}/#organization` },
+            ...(activeReviewer.degree
+              ? { hasCredential: { '@type': 'EducationalOccupationalCredential', name: activeReviewer.degree } }
+              : {}),
           },
         }
       : {}),

@@ -2,7 +2,7 @@ import { CalendarDays, Clock3, Compass, ShieldCheck, UserRound } from 'lucide-re
 import {
   EDITORIAL_ARTICLES,
   EDITORIAL_SECTIONS,
-  isActiveReviewer,
+  reviewerFor,
   type EditorialArticle,
   type EditorialArticleSlug,
 } from '@/data/editorial';
@@ -23,10 +23,17 @@ function formatDate(value: string) {
   return dateFormatter.format(new Date(`${value}T00:00:00Z`));
 }
 
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((part) => part[0])
+    .filter((_, index, all) => index === 0 || index === all.length - 1)
+    .join('');
+
 export default function ArticleMeta({ slug, className = '' }: ArticleMetaProps) {
   const article: EditorialArticle = EDITORIAL_ARTICLES[slug];
   const sections = EDITORIAL_SECTIONS[slug];
-  const reviewer = isActiveReviewer(article.reviewer) ? article.reviewer : null;
+  const reviewer = reviewerFor(article);
 
   return (
     <section
@@ -63,14 +70,42 @@ export default function ArticleMeta({ slug, className = '' }: ArticleMetaProps) 
               <dt className="sr-only">Lesezeit</dt>
               <dd>{article.readingMinutes} Min. Lesezeit</dd>
             </div>
-            {reviewer && (
-              <div className="inline-flex items-center gap-2">
-                <ShieldCheck size={15} className="text-brand" aria-hidden="true" />
-                <dt className="sr-only">Fachprüfung</dt>
-                <dd>{reviewer.name}, {reviewer.role}</dd>
-              </div>
-            )}
           </dl>
+
+          {reviewer && (
+            <div className="mt-6 flex items-center gap-4 border-t border-line pt-5">
+              {reviewer.photo ? (
+                <img
+                  src={reviewer.photo}
+                  alt={reviewer.name}
+                  width={64}
+                  height={64}
+                  className="h-16 w-16 flex-shrink-0 rounded-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <span
+                  className="grid h-16 w-16 flex-shrink-0 place-items-center rounded-full bg-navy font-headline text-lg font-bold text-white"
+                  aria-hidden="true"
+                >
+                  {initials(reviewer.name)}
+                </span>
+              )}
+              <p className="text-sm leading-relaxed text-slate">
+                Fachlich geprüft von
+                <strong className="block text-base text-navy">{reviewer.name}</strong>
+                {reviewer.degree && <span className="block">{reviewer.degree}</span>}
+                <span className="block">
+                  {reviewer.role} ·{' '}
+                  <span className="whitespace-nowrap">
+                    geprüft am{' '}
+                    <time dateTime={reviewer.verifiedAt.slice(0, 10)}>{formatDate(reviewer.verifiedAt.slice(0, 10))}</time>
+                  </span>
+                </span>
+              </p>
+            </div>
+          )}
         </div>
 
         <nav aria-label="Inhaltsübersicht" className="rounded-2xl border border-line bg-white p-5 print:hidden">
