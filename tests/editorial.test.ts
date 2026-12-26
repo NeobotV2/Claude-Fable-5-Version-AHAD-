@@ -127,8 +127,9 @@ test('Person schema is emitted only for an active reviewer', async () => {
     reviewer: {
       name: 'Verifizierte Testperson',
       role: 'Fachprüfung',
+      degree: 'Testabschluss',
       evidence: ['https://example.org/editorial-evidence/1'],
-      verifiedAt: '2026-07-01T00:00:00Z',
+      verifiedAt: '2026-07-13T08:00:00Z',
       expiresAt: '2026-12-31T23:59:59Z',
     },
   };
@@ -140,9 +141,14 @@ test('Person schema is emitted only for an active reviewer', async () => {
   const activeSchema = buildArticleSchema(active, new Date('2026-07-13T12:00:00Z'));
   assert.equal(activeSchema.reviewedBy['@type'], 'Person');
   assert.equal(activeSchema.reviewedBy.name, 'Verifizierte Testperson');
+  assert.equal(activeSchema.reviewedBy.hasCredential.name, 'Testabschluss');
 
   const expiredSchema = buildArticleSchema(expired, new Date('2026-07-13T12:00:00Z'));
   assert.equal('reviewedBy' in expiredSchema, false);
+
+  // Nach einer späteren Änderung gilt die alte Prüfung nicht mehr.
+  const changedLater = { ...active, dateModified: '2026-07-14' };
+  assert.equal('reviewedBy' in buildArticleSchema(changedLater, new Date('2026-07-15T12:00:00Z')), false);
 });
 
 test('a change log starts with the article\'s modification date and runs newest first', async () => {
