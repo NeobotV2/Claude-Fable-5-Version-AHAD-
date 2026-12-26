@@ -1,5 +1,8 @@
-import { useCallback, useRef, type MouseEvent } from 'react';
+import { useCallback, useEffect, useRef, type MouseEvent, type RefObject } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+
+/** So lange nach einem Schrittwechsel gilt ein weiterer Klick als versehentlich. */
+const DOUBLE_TAP_MS = 500;
 
 type StepState = { funnelStep?: number; funnelPushed?: boolean } | null;
 
@@ -45,25 +48,64 @@ export function useHistoryStep(max: number, reachable: number = max) {
 }
 
 /**
+ * Holt eine Auswahl nach, die der Besucher getroffen hat, bevor React die
+ * vorgerenderte Seite übernommen hat. Der Klick auf einen EarlyChoiceLink steht
+ * dann als „#name=wert“ in der Adresse.
+ *
+ * Danach ist die Adresse wieder die alte, der Schritt steht wie sonst im
+ * Verlaufs-Eintrag. Der Eintrag davor ist die Seite vor dem Klick: Die
+ * Zurück-Taste führt wie bei einem normalen Klick zur Auswahl zurück.
+ *
+ * @param ready  erst nachholen, wenn das Formular seine Anfangswerte gesetzt hat
+ * @param choose übernimmt den Wert und nennt den Schritt, mit dem es weitergeht;
+ *               null bei unbekanntem Wert
+ * @returns Zeitpunkt des Nachholens für useDoubleTapGuard
+ */
+export function useEarlyChoice(name: string, ready: boolean, choose: (value: string) => number | null) {
+  const { hash, pathname, search } = useLocation();
+  const navigate = useNavigate();
+  const chosenAt = useRef(-Infinity);
+  const chooseRef = useRef(choose);
+  chooseRef.current = choose;
+
+  useEffect(() => {
+    if (!ready) return;
+    const value = new URLSearchParams(hash.slice(1)).get(name);
+    const step = value === null ? null : chooseRef.current(value);
+    if (step === null) return;
+    chosenAt.current = performance.now();
+    navigate({ pathname, search }, { replace: true, state: { funnelStep: step, funnelPushed: false } });
+  }, [hash, name, navigate, pathname, ready, search]);
+
+  return chosenAt;
+}
+
+/**
  * Schutz vor Doppelklick und Doppeltipp: Der erste Klick wechselt den Schritt,
  * der zweite träfe sonst eine Auswahl des nächsten Schritts, die niemand wollte.
  * Ignoriert wird nur ein Klick an derselben Stelle kurz nach einem Wechsel.
  * Als onClickCapture am Rahmen des Formulars verwenden.
+ *
+ * Nach einer nachgeholten Auswahl (useEarlyChoice) wechselt der Schritt erst
+ * verzögert. Wer währenddessen ungeduldig noch einmal tippt, meint die alte
+ * Ansicht: Bis kurz nach dem Wechsel zählt dann kein Klick.
  */
-export function useDoubleTapGuard(step: number) {
+export function useDoubleTapGuard(step: number, earlyChoiceAt?: RefObject<number>) {
   const last = useRef<{ x: number; y: number; time: number; step: number } | null>(null);
   return useCallback(
     (event: MouseEvent) => {
       const previous = last.current;
       const samePlace = previous !== null && Math.hypot(event.clientX - previous.x, event.clientY - previous.y) < 24;
+      const doubleTap = previous !== null && previous.step !== step && samePlace && event.timeStamp - previous.time < DOUBLE_TAP_MS;
+      const afterEarlyChoice = event.timeStamp - (earlyChoiceAt?.current ?? -Infinity) < DOUBLE_TAP_MS;
       // detail 0 = per Tastatur ausgelöst, dort gibt es keinen Doppeltipp.
-      if (event.detail > 0 && previous && previous.step !== step && samePlace && event.timeStamp - previous.time < 500) {
+      if (event.detail > 0 && (doubleTap || afterEarlyChoice)) {
         event.preventDefault();
         event.stopPropagation();
         return;
       }
       last.current = { x: event.clientX, y: event.clientY, time: event.timeStamp, step };
     },
-    [step],
+    [earlyChoiceAt, step],
   );
 }

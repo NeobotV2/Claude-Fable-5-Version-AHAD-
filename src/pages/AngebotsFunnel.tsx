@@ -20,8 +20,9 @@ import {
   Wind,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { useDoubleTapGuard, useHistoryStep } from '@/lib/funnel-step';
+import { useDoubleTapGuard, useEarlyChoice, useHistoryStep } from '@/lib/funnel-step';
 import { buttonClasses } from '@/components/ui/Button';
+import EarlyChoiceLink from '@/components/ui/EarlyChoiceLink';
 import SEO from '@/components/SEO';
 import { cn } from '@/lib/utils';
 import HeadlineText from '@/components/ui/HeadlineText';
@@ -240,7 +241,16 @@ export default function AngebotsFunnel() {
   const reachable: Step = !formData.objectType ? 1 : formData.services.length === 0 ? 2 : !formData.areaSize || !formData.frequency ? 3 : 4;
   const { step: currentStep, next, back, goTo, hasStoredStep } = useHistoryStep(4, isReady ? reachable : 1);
   const step = currentStep as Step;
-  const doubleTapGuard = useDoubleTapGuard(step);
+  const chooseObjectType = (objectType: string) => setFormData((current) => ({ ...current, objectType }));
+
+  // Klick auf eine Kachel, bevor das Formular bereit war.
+  const earlyChoiceAt = useEarlyChoice('objekt', isReady, (id) => {
+    const type = OBJECT_TYPES.find((item) => item.id === id);
+    if (!type) return null;
+    chooseObjectType(type.title);
+    return 2;
+  });
+  const doubleTapGuard = useDoubleTapGuard(step, earlyChoiceAt);
   // Nur für die einmalige Wiederherstellung des Entwurfs beim Laden.
   const restoreStepRef = useRef({ goTo, hasStoredStep });
   restoreStepRef.current = { goTo, hasStoredStep };
@@ -541,7 +551,7 @@ export default function AngebotsFunnel() {
                 {OBJECT_TYPES.map((type) => {
                   const active = formData.objectType === type.title;
                   return (
-                    <button key={type.id} type="button" aria-pressed={active} onClick={() => { setFormData((current) => ({ ...current, objectType: type.title })); next(); }} className={cn('p-5 group relative', selectableCard(active))}>
+                    <EarlyChoiceLink key={type.id} name="objekt" value={type.id} ready={isReady} pressed={active} onChoose={() => { chooseObjectType(type.title); next(); }} className={cn('flex flex-col justify-center p-5 group relative', selectableCard(active))}>
                       <div className="flex items-start justify-between gap-3 mb-3">
                         <type.icon size={20} className="text-accent" aria-hidden="true" />
                         <span
@@ -556,7 +566,7 @@ export default function AngebotsFunnel() {
                       </div>
                       <span className="block text-body-sm font-bold text-navy mb-1">{type.title}</span>
                       <span className="block text-xs text-slate">{type.desc}</span>
-                    </button>
+                    </EarlyChoiceLink>
                   );
                 })}
               </div>

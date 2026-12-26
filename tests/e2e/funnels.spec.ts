@@ -95,12 +95,9 @@ test('application profile reaches the API without WhatsApp consent', async ({ pa
   const captured = await captureLeadEndpoint(page);
   await page.goto('/karriere/bewerbung?profile=reinigungskraft-vs');
 
-  // The language picker is prerendered; a click that lands before the lazy
-  // route chunk has hydrated is lost, so retry until step 1 is on screen.
-  await expect(async () => {
-    await page.getByRole('button', { name: /Deutsch/ }).click();
-    await expect(page.getByRole('button', { name: /Vollzeit:/ })).toBeVisible({ timeout: 1_500 });
-  }).toPass({ timeout: 15_000 });
+  await page.getByRole('button', { name: /Deutsch/ }).click();
+  await expect(page.getByRole('button', { name: /Vollzeit:/ })).toBeVisible();
+  await afterStepChange(page);
   await page.getByRole('button', { name: /Vollzeit:/ }).click();
   await afterStepChange(page);
   await page.getByRole('button', { name: /Unterhaltsreinigung/ }).click();
@@ -122,7 +119,7 @@ test('application profile reaches the API without WhatsApp consent', async ({ pa
   expect(payload?.data?.whatsappOptIn).toBe(false);
 });
 
-const pressed = (page: Page) => page.locator('main button[aria-pressed="true"]');
+const pressed = (page: Page) => page.locator('main [aria-pressed="true"]');
 
 test('the form preselects the service of the page the visitor comes from last', async ({ page }) => {
   const step2 = page.getByRole('heading', { name: 'Welche Leistungen benötigen Sie?' });
@@ -259,4 +256,167 @@ test('a rejected phone number is marked at its own field', async ({ page }) => {
   await expect(page.getByLabel('Telefon')).toBeFocused();
   await expect(page.getByLabel('Telefon')).toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByLabel('E-Mail')).not.toHaveAttribute('aria-invalid', 'true');
+});
+
+/**
+ * Hält JavaScript zurück, bis der Test es freigibt: So lange zeigt der Browser
+ * nur die vorgerenderte Seite, wie bei einer langsamen Verbindung.
+ */
+async function holdScripts(page: Page, pattern: string) {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => { release = resolve; });
+  await page.route(pattern, async (route) => {
+    await released;
+    await route.continue();
+  });
+  return release;
+}
+
+/** Messereignisse in der Reihenfolge, in der die Seite sie meldet. */
+const trackedEvents = (page: Page) =>
+  page.evaluate(() =>
+    ((window as unknown as { vaq?: [string, { name: string; data?: Record<string, unknown> }][] }).vaq ?? [])
+      .filter((entry) => entry[0] === 'event')
+      .map((entry) => (entry[1].data?.step ? `${entry[1].name} ${entry[1].data.step}` : entry[1].name)),
+  );
+
+const markDocument = (page: Page) => page.evaluate(() => { document.documentElement.dataset.sameDocument = 'yes'; });
+const expectSameDocument = (page: Page) => expect(page.locator('html')).toHaveAttribute('data-same-document', 'yes');
+
+// Zwei Zeitfenster: Es läuft noch gar kein JavaScript, oder die Website läuft
+// schon, nur der Teil mit dem Formular fehlt noch.
+for (const [phase, scripts] of [
+  ['before any script has loaded', '/assets/*.js'],
+  ['while only the form is still loading', '/assets/*Funnel-*.js'],
+] as const) {
+  test(`offer funnel: a click ${phase} leads to step 2 and keeps the address`, async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+    const captured = await captureLeadEndpoint(page);
+    const release = await holdScripts(page, `**${scripts}`);
+    const address = '/angebot?service=unterhaltsreinigung&ort=stuttgart&utm_source=e2e&utm_campaign=early';
+    await page.goto(address, { waitUntil: 'commit' });
+    const step1 = page.getByRole('heading', { name: 'Um welches Objekt geht es?' });
+    const step2 = page.getByRole('heading', { name: 'Welche Leistungen benötigen Sie?' });
+
+    // Der letzte Klick zählt.
+    await page.getByRole('button', { name: /Anderes Objekt/ }).click();
+    await page.getByRole('button', { name: /Öffentliche Einrichtung/ }).click();
+    await expect(step1).toBeVisible();
+    await expect(step2).toHaveCount(0);
+    await markDocument(page);
+    release();
+
+    await expect(step2).toBeVisible();
+    await expect(page).toHaveURL(address);
+    await expectSameDocument(page);
+    await expect(pressed(page)).toHaveText([/Unterhaltsreinigung/]);
+    const offerEvents = (await trackedEvents(page)).filter((name) => name.startsWith('Offer'));
+    expect(offerEvents).toEqual(['Offer Funnel Start', 'Offer Funnel Step 1', 'Offer Funnel Step 2']);
+
+    await afterStepChange(page);
+    await page.getByRole('button', { name: /^Weiter/ }).click();
+    await afterStepChange(page);
+    await page.getByRole('button', { name: 'Unter 500 m²' }).click();
+    await page.getByRole('button', { name: 'Täglich' }).click();
+    await page.getByRole('button', { name: /^Weiter/ }).click();
+    await afterStepChange(page);
+    await page.getByLabel('Ihr Name *').fill('E2E Kontakt');
+    await page.getByLabel('E-Mail').fill('e2e@example.com');
+    await page.getByRole('button', { name: 'Besichtigung anfragen' }).click();
+    await expect(page.getByRole('heading', { name: /Anfrage übermittelt/i })).toBeVisible();
+    expect(captured()?.data).toMatchObject({
+      objectType: 'Öffentliche Einrichtung',
+      services: ['Unterhaltsreinigung'],
+      location: 'Raum Stuttgart',
+      attribution: { landingPath: '/angebot', utmSource: 'e2e', utmCampaign: 'early' },
+    });
+    expect(pageErrors).toEqual([]);
+  });
+
+  test(`application: a language chosen ${phase} opens step 1 and keeps the address`, async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+    const release = await holdScripts(page, `**${scripts}`);
+    const address = '/karriere/bewerbung?profile=reinigungskraft-vs';
+    await page.goto(address, { waitUntil: 'commit' });
+
+    await page.getByRole('button', { name: /English/ }).click();
+    await expect(page.getByRole('heading', { name: 'Wähle deine Sprache' })).toBeVisible();
+    await markDocument(page);
+    release();
+
+    await expect(page.getByRole('button', { name: /Full-time/ })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page).toHaveURL(address);
+    await expectSameDocument(page);
+    expect((await trackedEvents(page)).filter((name) => name.endsWith('CTA Click'))).toEqual([]);
+    expect(pageErrors).toEqual([]);
+  });
+}
+
+test('after an early click the back button returns to step 1 and leaves the form after that', async ({ page }) => {
+  await page.goto('/kontakt');
+  const release = await holdScripts(page, '**/assets/*.js');
+  await page.goto('/angebot?utm_source=e2e', { waitUntil: 'commit' });
+  await page.getByRole('button', { name: /Büro & Verwaltung/ }).click();
+  release();
+  const step1 = page.getByRole('heading', { name: 'Um welches Objekt geht es?' });
+  const step2 = page.getByRole('heading', { name: 'Welche Leistungen benötigen Sie?' });
+  await expect(step2).toBeVisible();
+
+  await page.goBack();
+  await expect(step1).toBeVisible();
+  await expect(page).toHaveURL('/angebot?utm_source=e2e');
+  await expect(pressed(page)).toHaveText(/Büro & Verwaltung/);
+  await page.goForward();
+  await expect(step2).toBeVisible();
+  await page.goBack();
+  await expect(step1).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL('/kontakt');
+});
+
+test('an impatient second tap after an early click selects nothing on step 2', async ({ page }) => {
+  const release = await holdScripts(page, '**/assets/*.js');
+  await page.goto('/angebot', { waitUntil: 'commit' });
+  await page.getByRole('button', { name: /Büro & Verwaltung/ }).click();
+  // Der zweite Tipp trifft genau in dem Moment ein, in dem Schritt 2 erscheint.
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const service = document.querySelector('[aria-labelledby="offer-step-2"] button[aria-pressed]');
+      if (!service) return;
+      observer.disconnect();
+      service.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+      document.documentElement.dataset.secondTap = 'done';
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+  });
+  release();
+  await expect(page.locator('html')).toHaveAttribute('data-second-tap', 'done');
+  await afterStepChange(page);
+  await expect(pressed(page)).toHaveCount(0);
+  await page.getByRole('button', { name: /^Unterhaltsreinigung/ }).click();
+  await expect(pressed(page)).toHaveText([/Unterhaltsreinigung/]);
+});
+
+test('once loaded, the tiles on step 1 behave like buttons', async ({ page }) => {
+  await page.goto('/angebot?utm_source=e2e', { waitUntil: 'networkidle' });
+  await markDocument(page);
+  const tile = page.getByRole('button', { name: /Büro & Verwaltung/ });
+  const step2 = page.getByRole('heading', { name: 'Welche Leistungen benötigen Sie?' });
+
+  const entriesBefore = await page.evaluate(() => window.history.length);
+
+  for (const activate of [() => tile.click(), () => tile.press('Enter'), () => tile.press('Space')]) {
+    await activate();
+    await expect(step2).toBeVisible();
+    await expect(page).toHaveURL('/angebot?utm_source=e2e');
+    // Genau ein neuer Eintrag im Verlauf; „Zurück“ und neu wählen ersetzt ihn.
+    expect(await page.evaluate(() => window.history.length)).toBe(entriesBefore + 1);
+    await page.goBack();
+    await expect(tile).toBeVisible();
+  }
+  await expectSameDocument(page);
+  expect((await trackedEvents(page)).filter((name) => name.endsWith('CTA Click'))).toEqual([]);
 });

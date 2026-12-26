@@ -40,6 +40,8 @@ export default function AnalyticsBridge() {
       const anchor = target?.closest('a');
       if (!(anchor instanceof HTMLAnchorElement)) return;
       const href = anchor.getAttribute('href') || '';
+      // Links innerhalb der Seite (Auswahlkacheln der Formulare, Sprungmarken) führen nirgendwohin.
+      if (href.startsWith('#')) return;
       const path = destinationPath(anchor);
       // Benannte Stelle (data-cta am Link oder einem umgebenden Element): zeigt,
       // welcher Hinweis auf einer Seite geklickt wurde, nicht nur dass geklickt wurde.

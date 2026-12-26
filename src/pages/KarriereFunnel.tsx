@@ -8,7 +8,8 @@ import { jobProfile } from '@/data/jobs';
 import { trackEvent, useFunnelAbandonment } from '@/lib/analytics';
 import { currentAttribution, describeFieldErrors, submitLead } from '@/lib/submit-lead';
 import { SITE } from '@/lib/site';
-import { useDoubleTapGuard, useHistoryStep } from '@/lib/funnel-step';
+import { useDoubleTapGuard, useEarlyChoice, useHistoryStep } from '@/lib/funnel-step';
+import EarlyChoiceLink from '@/components/ui/EarlyChoiceLink';
 import { forgetForm, recallForm, rememberForm } from '@/lib/form-memory';
 
 type FunnelData = {
@@ -59,7 +60,14 @@ export default function KarriereFunnel() {
   // Schritt im Browser-Verlauf: Die Zurück-Taste führt einen Schritt zurück.
   const reachable = !data.jobType ? 1 : !data.department ? 2 : !data.experience || !data.startDate || !data.mobility ? 3 : 4;
   const { step, next: nextStep, back: prevStep } = useHistoryStep(4, reachable);
-  const doubleTapGuard = useDoubleTapGuard(step);
+  // Klick auf eine Sprache, bevor die Seite Klicks annehmen konnte.
+  const earlyChoiceAt = useEarlyChoice('sprache', true, (id) => {
+    const language = languages.find((item) => item.id === id);
+    if (!language) return null;
+    setLang(language.id);
+    return 1;
+  });
+  const doubleTapGuard = useDoubleTapGuard(step, earlyChoiceAt);
 
   useFunnelAbandonment('Application Funnel', step, isSuccess, {
     language: lang || 'unselected',
@@ -158,17 +166,18 @@ export default function KarriereFunnel() {
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
             {languages.map((l) => (
-              <button
+              <EarlyChoiceLink
                 key={l.id}
-                type="button"
-                onClick={() => setLang(l.id)}
+                name="sprache"
+                value={l.id}
+                onChoose={() => setLang(l.id)}
                 className="p-4 bg-white rounded-2xl border-2 border-line hover:border-accent hover:bg-accent/4 transition-colors flex flex-col items-center gap-2.5 group"
               >
                 <span className="font-accent text-xs font-bold tracking-wider uppercase px-2.5 py-1 rounded bg-navy/8 text-navy group-hover:bg-accent group-hover:text-white transition-colors">
                   {l.id.toUpperCase()}
                 </span>
                 <span className="font-bold text-navy">{l.label}</span>
-              </button>
+              </EarlyChoiceLink>
             ))}
           </div>
         </div>

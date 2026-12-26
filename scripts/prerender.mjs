@@ -73,8 +73,8 @@ let ok = 0;
 const failures = [];
 
 /**
- * Formularseiten brauchen das Hydrations-JS sofort: Klicks vor der Hydration
- * gehen sonst verloren (z. B. die Objektart-Karten im Angebots-Funnel).
+ * Formularseiten brauchen das Hydrations-JS sofort: Vorher reagieren sie nicht
+ * auf Eingaben. Nur die erste Auswahl der Funnels wird nachgeholt (useEarlyChoice).
  * Deshalb: normale Ladepriorität UND den jeweiligen Lazy-Route-Chunk direkt
  * im <head> per modulepreload parallel zum Entry-Bundle vorladen.
  */
