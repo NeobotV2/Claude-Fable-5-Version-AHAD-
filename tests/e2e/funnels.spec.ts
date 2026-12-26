@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import type {} from '../../src/lib/early-tap';
 
 /**
  * Ein Klick an derselben Stelle direkt nach einem Schrittwechsel gilt als Doppeltipp
@@ -95,12 +96,7 @@ test('application profile reaches the API without WhatsApp consent', async ({ pa
   const captured = await captureLeadEndpoint(page);
   await page.goto('/karriere/bewerbung?profile=reinigungskraft-vs');
 
-  // The language picker is prerendered; a click that lands before the lazy
-  // route chunk has hydrated is lost, so retry until step 1 is on screen.
-  await expect(async () => {
-    await page.getByRole('button', { name: /Deutsch/ }).click();
-    await expect(page.getByRole('button', { name: /Vollzeit:/ })).toBeVisible({ timeout: 1_500 });
-  }).toPass({ timeout: 15_000 });
+  await page.getByRole('button', { name: /Deutsch/ }).click();
   await page.getByRole('button', { name: /Vollzeit:/ }).click();
   await afterStepChange(page);
   await page.getByRole('button', { name: /Unterhaltsreinigung/ }).click();
@@ -120,6 +116,64 @@ test('application profile reaches the API without WhatsApp consent', async ({ pa
   expect(payload?.type).toBe('job_application');
   expect(payload?.data?.jobId).toBe('reinigungskraft-vs');
   expect(payload?.data?.whatsappOptIn).toBe(false);
+});
+
+/** Langsame Verbindung: Die Seite ist zu sehen, das Formular reagiert erst später. */
+async function openWithSlowScripts(page: Page, url: string) {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => { release = resolve; });
+  await page.route('**/assets/*.js', async (route) => {
+    await released;
+    await route.continue();
+  });
+  await page.goto(url, { waitUntil: 'commit' });
+  await page.waitForFunction(() => '__earlyTap' in window);
+  return release;
+}
+
+test('a tap on an object type counts even before the form has loaded', async ({ page }) => {
+  const release = await openWithSlowScripts(page, '/angebot?service=unterhaltsreinigung&utm_source=e2e');
+  const step2 = page.getByRole('heading', { name: 'Welche Leistungen benötigen Sie?' });
+
+  await page.getByRole('button', { name: /Büro & Verwaltung/ }).click();
+  // Wer sich umentscheidet, bekommt die letzte Wahl, und sie ist sofort zu sehen.
+  const industry = page.getByRole('button', { name: /Industrie & Produktion/ });
+  await industry.click();
+  await expect(industry).toHaveCSS('border-top-color', 'rgb(13, 107, 56)');
+  await expect(page.locator('[data-tapped]')).toHaveCount(1);
+  await expect(step2).toHaveCount(0);
+
+  release();
+  await expect(step2).toBeVisible();
+  // Genau ein Schritt weiter, die Leistung aus der Adresse bleibt vorgewählt.
+  await expect(page.getByRole('status').filter({ hasText: 'Schritt 2 von 4' })).toHaveCount(1);
+  await expect(pressed(page)).toHaveText([/Unterhaltsreinigung/]);
+  expect(new URL(page.url()).search).toBe('?service=unterhaltsreinigung&utm_source=e2e');
+
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Um welches Objekt geht es?' })).toBeVisible();
+  await expect(pressed(page)).toHaveText([/Industrie & Produktion/]);
+});
+
+test('a tap at the very moment the form starts is not overwritten by the start values', async ({ page }) => {
+  // Der Klick fällt zwischen das Anzeigen des Formulars und das Laden der Startwerte.
+  await page.addInitScript(() => {
+    window.__earlyTap = {
+      value: '',
+      stop: () => queueMicrotask(() => document.querySelector<HTMLElement>('[data-early-tap="buero"]')?.click()),
+    };
+  });
+  await page.goto('/angebot?service=unterhaltsreinigung');
+  await expect(page.getByRole('heading', { name: 'Welche Leistungen benötigen Sie?' })).toBeVisible();
+  await expect(pressed(page)).toHaveText([/Unterhaltsreinigung/]);
+});
+
+test('a tap on a language counts even before the application form has loaded', async ({ page }) => {
+  const release = await openWithSlowScripts(page, '/karriere/bewerbung');
+  await page.getByRole('button', { name: /Türkçe/ }).click();
+  release();
+  await expect(page.getByRole('heading', { name: 'Wähle deine Sprache' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Tam Zamanlı/ })).toBeVisible();
 });
 
 const pressed = (page: Page) => page.locator('main button[aria-pressed="true"]');

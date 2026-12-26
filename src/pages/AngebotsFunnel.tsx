@@ -20,6 +20,7 @@ import {
   Wind,
 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { useEarlyTap } from '@/lib/early-tap';
 import { useDoubleTapGuard, useHistoryStep } from '@/lib/funnel-step';
 import { buttonClasses } from '@/components/ui/Button';
 import SEO from '@/components/SEO';
@@ -241,6 +242,9 @@ export default function AngebotsFunnel() {
   const { step: currentStep, next, back, goTo, hasStoredStep } = useHistoryStep(4, isReady ? reachable : 1);
   const step = currentStep as Step;
   const doubleTapGuard = useDoubleTapGuard(step);
+  const earlyTap = useEarlyTap();
+  /** Kachel, die angeklickt wurde, bevor die Startwerte geladen waren. */
+  const choiceBeforeReadyRef = useRef('');
   // Nur für die einmalige Wiederherstellung des Entwurfs beim Laden.
   const restoreStepRef = useRef({ goTo, hasStoredStep });
   restoreStepRef.current = { goTo, hasStoredStep };
@@ -267,11 +271,15 @@ export default function AngebotsFunnel() {
       },
       context,
     );
+    // Eine Wahl, die schon vor den Startwerten getroffen wurde, geht vor: angetippt,
+    // bevor das Formular da war, oder angeklickt, während es startete.
+    const tapped = OBJECT_TYPES.find((type) => type.id === earlyTap.current)?.title;
+    const chosen = tapped || choiceBeforeReadyRef.current;
     setFormData({
       ...EMPTY_FORM,
       ...(draft?.form || {}),
       serviceDetails: { ...EMPTY_DETAILS, ...(draft?.form.serviceDetails || {}) },
-      objectType: preset.objectType,
+      objectType: chosen || preset.objectType,
       services: preset.services,
       companyName: contact.company ?? '',
       contactPerson: contact.person ?? '',
@@ -283,7 +291,9 @@ export default function AngebotsFunnel() {
     });
     setApplied(preset.applied);
     setShowExtras(Boolean(draft?.form.anforderungen?.length));
-    if (preset.step > 1 && !restoreStepRef.current.hasStoredStep) {
+    if (tapped) {
+      restoreStepRef.current.goTo(2);
+    } else if (!chosen && preset.step > 1 && !restoreStepRef.current.hasStoredStep) {
       restoreStepRef.current.goTo(preset.step, { replace: true });
     }
     setIsReady(true);
@@ -293,7 +303,7 @@ export default function AngebotsFunnel() {
       entryIndustry: attribution.entryIndustry,
       entryRegion: attribution.entryRegion,
     });
-  }, []);
+  }, [earlyTap]);
 
   useEffect(() => {
     if (!isReady || isSuccess) return;
@@ -541,7 +551,7 @@ export default function AngebotsFunnel() {
                 {OBJECT_TYPES.map((type) => {
                   const active = formData.objectType === type.title;
                   return (
-                    <button key={type.id} type="button" aria-pressed={active} onClick={() => { setFormData((current) => ({ ...current, objectType: type.title })); next(); }} className={cn('p-5 group relative', selectableCard(active))}>
+                    <button key={type.id} type="button" data-early-tap={type.id} aria-pressed={active} onClick={() => { if (!isReady) choiceBeforeReadyRef.current = type.title; setFormData((current) => ({ ...current, objectType: type.title })); next(); }} className={cn('p-5 group relative', selectableCard(active))}>
                       <div className="flex items-start justify-between gap-3 mb-3">
                         <type.icon size={20} className="text-accent" aria-hidden="true" />
                         <span

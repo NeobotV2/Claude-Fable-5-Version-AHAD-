@@ -405,3 +405,11 @@ textarea::placeholder {
     .marquee-control { display: none; }
   }
 }
+
+/* Sofortige Rückmeldung, wenn eine Auswahl vor dem Start des Formulars angetippt
+   wurde (public/early-tap.js). Außerhalb der Ebenen, damit sie vor den
+   Rahmen- und Flächenklassen der Kacheln gilt. */
+[data-early-tap][data-tapped] {
+  border-color: var(--color-accent);
+  background-color: color-mix(in srgb, var(--color-accent) 5%, white);
+}

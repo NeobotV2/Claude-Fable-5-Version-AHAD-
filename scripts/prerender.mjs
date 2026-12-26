@@ -74,7 +74,7 @@ const failures = [];
 
 /**
  * Formularseiten brauchen das Hydrations-JS sofort: Klicks vor der Hydration
- * gehen sonst verloren (z. B. die Objektart-Karten im Angebots-Funnel).
+ * wirken sonst erst verspätet (z. B. die Objektart-Karten im Angebots-Funnel).
  * Deshalb: normale Ladepriorität UND den jeweiligen Lazy-Route-Chunk direkt
  * im <head> per modulepreload parallel zum Entry-Bundle vorladen.
  */
@@ -87,7 +87,11 @@ const INTERACTIVE_ROUTE_CHUNKS = new Map([
 ]);
 const withHydrationPriority = (route, html) => {
   if (!INTERACTIVE_ROUTE_CHUNKS.has(route.path)) return html;
-  const normalPriority = html.replaceAll(' fetchpriority="low"', '');
+  let normalPriority = html.replaceAll(' fetchpriority="low"', '');
+  // Tipps, die trotzdem früher kommen, merkt sich public/early-tap.js.
+  if (html.includes(' data-early-tap="')) {
+    normalPriority = normalPriority.replace('</head>', '  <script src="/early-tap.js" async></script>\n  </head>');
+  }
   const chunk = INTERACTIVE_ROUTE_CHUNKS.get(route.path);
   return chunk
     ? normalPriority.replace('</head>', `  <link rel="modulepreload" crossorigin href="/assets/${chunk}">\n  </head>`)

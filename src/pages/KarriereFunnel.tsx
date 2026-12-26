@@ -8,6 +8,7 @@ import { jobProfile } from '@/data/jobs';
 import { trackEvent, useFunnelAbandonment } from '@/lib/analytics';
 import { currentAttribution, describeFieldErrors, submitLead } from '@/lib/submit-lead';
 import { SITE } from '@/lib/site';
+import { useEarlyTap } from '@/lib/early-tap';
 import { useDoubleTapGuard, useHistoryStep } from '@/lib/funnel-step';
 import { forgetForm, recallForm, rememberForm } from '@/lib/form-memory';
 
@@ -60,6 +61,13 @@ export default function KarriereFunnel() {
   const reachable = !data.jobType ? 1 : !data.department ? 2 : !data.experience || !data.startDate || !data.mobility ? 3 : 4;
   const { step, next: nextStep, back: prevStep } = useHistoryStep(4, reachable);
   const doubleTapGuard = useDoubleTapGuard(step);
+  const earlyTap = useEarlyTap();
+
+  // Sprache, die schon vor dem Start des Formulars angetippt wurde.
+  useEffect(() => {
+    const tapped = languages.find((language) => language.id === earlyTap.current);
+    if (tapped) setLang(tapped.id);
+  }, [earlyTap]);
 
   useFunnelAbandonment('Application Funnel', step, isSuccess, {
     language: lang || 'unselected',
@@ -161,6 +169,7 @@ export default function KarriereFunnel() {
               <button
                 key={l.id}
                 type="button"
+                data-early-tap={l.id}
                 onClick={() => setLang(l.id)}
                 className="p-4 bg-white rounded-2xl border-2 border-line hover:border-accent hover:bg-accent/4 transition-colors flex flex-col items-center gap-2.5 group"
               >
