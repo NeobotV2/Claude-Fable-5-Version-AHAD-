@@ -28,7 +28,7 @@ Wichtige Prüfungen:
 npm run lint            # ESLint + React-Hooks
 npm run typecheck       # App, API und Vite-/Testkonfiguration
 npm run test:unit       # Validierung, CSV, Rules, Routing, Claims, Redaktion
-npm run build           # Client, SSR, 39 Routen + 404, 0 Fallbacks, Dist-Budgets
+npm run build           # Client, SSR, 48 Routen + 404, 0 Fallbacks, Dist-Budgets
 npm run test:e2e        # Playwright/axe; benötigt Chromium und einen Build
 ```
 

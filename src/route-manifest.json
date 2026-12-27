@@ -199,6 +199,12 @@
       "priority": "0.6"
     },
     {
+      "path": "/guentzel",
+      "component": "guentzel",
+      "index": true,
+      "priority": "0.7"
+    },
+    {
       "path": "/fachwissen/unterhaltsreinigung-unternehmen-reinigungsintervalle",
       "component": "fachwissenIntervalle",
       "index": true,

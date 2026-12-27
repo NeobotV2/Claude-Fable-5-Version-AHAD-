@@ -12,6 +12,7 @@ const AngebotsFunnel = lazy(() => import('./pages/AngebotsFunnel'));
 const Fachwissen = lazy(() => import('./pages/Fachwissen'));
 const Aktuelles = lazy(() => import('./pages/Aktuelles'));
 const AktuellesGuentzel = lazy(() => import('./pages/aktuelles/GuentzelUebernahme'));
+const Guentzel = lazy(() => import('./pages/Guentzel'));
 const Kontakt = lazy(() => import('./pages/Kontakt'));
 const AHADSystem = lazy(() => import('./pages/AHADSystem'));
 const Leistungen = lazy(() => import('./pages/Leistungen'));
@@ -67,6 +68,7 @@ const ROUTE_COMPONENTS = {
   fachwissen: Fachwissen,
   aktuelles: Aktuelles,
   aktuellesGuentzel: AktuellesGuentzel,
+  guentzel: Guentzel,
   kontakt: Kontakt,
   ahadSystem: AHADSystem,
   leistungen: Leistungen,
