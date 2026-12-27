@@ -1,5 +1,3 @@
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import SEO from '@/components/SEO';
 import PageHero from '@/components/PageHero';
 import CTABand from '@/components/CTABand';
@@ -7,20 +5,18 @@ import ButtonLink from '@/components/ui/Button';
 import LinkList from '@/components/ui/LinkList';
 import RuleColumns from '@/components/ui/RuleColumns';
 import SectionHeading from '@/components/ui/SectionHeading';
-import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
 import { AREA_SERVED, ORG_REF, SALES_CONTACT, SITE } from '@/lib/site';
 import { IMG } from '@/lib/images';
 
 /**
  * Zielseite für Besucher von guentzel-service.de und für das Google-Profil.
- * Die Meldung unter /aktuelles bleibt das Dokument zum Ereignis, diese Seite
- * erklärt, wer heute zuständig ist und welche Leistungen es gibt.
+ * Sie zeigt nur, dass Güntzel bei AHAD integriert ist und welche Leistungen es gibt.
  *
- * Bewusst ohne Aussage zu Preisen, Konditionen und einzelnen Verträgen.
+ * Bewusst ohne Aussage zu Preisen, Konditionen und Verträgen, auch nicht über
+ * einen Link auf die Meldung unter /aktuelles (Entscheidung vom 27.12.2026).
  * Übernommen wurde der Geschäftsbetrieb, nicht die Gesellschaft.
  */
 const WINTERDIENST = '/leistungen/winterdienst-hausmeisterservice';
-const MELDUNG = '/aktuelles/guentzel-objekt-service-fortfuehrung';
 
 const AUS_DEM_BETRIEB = [
   {
@@ -64,28 +60,6 @@ const DIGITAL = [
   },
 ];
 
-const FAQS: FAQItem[] = [
-  {
-    question: 'Gibt es Güntzel Objekt-Service noch?',
-    answer:
-      'Ja, als Geschäftsbereich der AHAD Cleaning Company GmbH. Wir haben den Geschäftsbetrieb der Güntzel Objekt-Service GmbH & Co. KG zum 1. September 2026 übernommen und führen ihn weiter. Die frühere Gesellschaft selbst haben wir nicht übernommen.',
-  },
-  {
-    question: 'An wen wende ich mich als bisheriger Güntzel-Kunde?',
-    answer: `Direkt an uns: telefonisch unter ${SITE.phone} oder per E-Mail an ${SITE.email}. Nennen Sie am besten die Adresse Ihres Objekts, dann können wir Ihr Anliegen gleich zuordnen. Das gilt auch für Fragen zu Ihrem Vertrag.`,
-  },
-  {
-    question: 'Von wem kommt die Rechnung?',
-    answer:
-      'Leistungen ab dem 1. September 2026 rechnet die AHAD Cleaning Company GmbH ab. Leistungen bis einschließlich 31. August 2026 rechnet die Insolvenzverwaltung ab.',
-  },
-  {
-    question: 'In welchen Orten sind Sie im Einsatz?',
-    answer:
-      'Von Villingen-Schwenningen aus betreuen wir Objekte in Bad Dürrheim, Donaueschingen, Rottweil, Tuttlingen und Umgebung, außerdem im Raum Konstanz und Stuttgart. Für weiter entfernte Objekte klären wir die Einsatzplanung vor dem Angebot.',
-  },
-];
-
 const SERVICE_SCHEMA = {
   '@context': 'https://schema.org',
   '@type': 'Service',
@@ -100,9 +74,9 @@ export default function Guentzel() {
   return (
     <div>
       <SEO
-        title="Güntzel Objekt-Service gehört jetzt zu AHAD Cleaning"
+        title="Güntzel Objekt-Service ist jetzt Teil von AHAD Cleaning"
         description="AHAD Cleaning hat den Betrieb von Güntzel Objekt-Service übernommen: Winterdienst, Hausmeisterservice, Außenanlagen und Reinigung in Villingen-Schwenningen."
-        schema={[SERVICE_SCHEMA, faqSchemaFrom(FAQS)]}
+        schema={SERVICE_SCHEMA}
       />
 
       <PageHero
@@ -111,10 +85,10 @@ export default function Guentzel() {
         title={
           <>
             <span className="whitespace-nowrap">Güntzel</span>{' '}
-            <span className="whitespace-nowrap">Objekt-Service</span> gehört jetzt zu AHAD Cleaning.
+            <span className="whitespace-nowrap">Objekt-Service</span> ist jetzt Teil von AHAD Cleaning.
           </>
         }
-        lead="Wir haben den Betrieb zum 1. September 2026 übernommen und führen ihn in Villingen-Schwenningen weiter. Winterdienst, Hausmeisterservice, Außenanlagen und Reinigung bekommen Sie jetzt aus einer Hand."
+        lead="Wir haben den Betrieb zum 1. September 2026 übernommen und bei uns in Villingen-Schwenningen integriert. Winterdienst, Hausmeisterservice, Außenanlagen und Reinigung bekommen Sie jetzt aus einer Hand."
         image={IMG.heroMain}
         imageAlt="Fahrzeuge von AHAD Cleaning vor der Zentrale in Villingen-Schwenningen"
         crumbs={[{ label: 'Güntzel Objekt-Service' }]}
@@ -145,20 +119,17 @@ export default function Guentzel() {
                 hundert Meter von unserer Zentrale in der Max-Planck-Straße entfernt.
               </p>
               <p>
-                Alle rund 25 Mitarbeiterinnen und Mitarbeiter haben wir übernommen. Mit ihnen kam die
-                Erfahrung mit den Objekten und den Touren zu uns. Heute arbeiten bei AHAD rund 90 Menschen.
+                Seit dem 1. September 2026 ist Güntzel ein Geschäftsbereich der AHAD Cleaning Company GmbH.
+                Alle rund 25 Mitarbeiterinnen und Mitarbeiter haben wir übernommen. Heute arbeiten bei AHAD
+                rund 90 Menschen.
               </p>
             </div>
-            <Link to={MELDUNG} className="text-link mt-7">
-              Zur Meldung über die Übernahme
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
           </div>
           <div className="lg:col-span-5">
             <div className="bg-white border border-line p-7 sm:p-9">
-              <h2 className="text-xl font-bold text-navy">Sie sind Güntzel-Kunde?</h2>
+              <h2 className="text-xl font-bold text-navy">Sie haben Güntzel gesucht?</h2>
               <p className="mt-3 text-slate leading-relaxed">
-                Ihr Ansprechpartner ist {SALES_CONTACT.name}, {SALES_CONTACT.role}.
+                Dann sind Sie hier richtig. Ihr Ansprechpartner ist {SALES_CONTACT.name}, {SALES_CONTACT.role}.
               </p>
               <div className="mt-6 flex flex-col gap-3">
                 <ButtonLink href={SITE.phoneHref} size="lg" className="w-full">
@@ -186,17 +157,8 @@ export default function Guentzel() {
         </div>
       </section>
 
-      <section className="section-y bg-paper border-t border-line">
-        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10">
-          <SectionHeading eyebrow="Fragen" title="Was Güntzel-Kunden wissen wollen." className="lg:col-span-5" />
-          <div className="lg:col-span-7">
-            <Accordion items={FAQS} />
-          </div>
-        </div>
-      </section>
-
       <CTABand
-        title="Neues Objekt? Wir sehen es uns an."
+        title="Ihr Objekt? Wir sehen es uns an."
         lead="Sie zeigen uns Flächen und Aufgaben vor Ort. Danach erhalten Sie ein Festpreisangebot."
       />
     </div>
