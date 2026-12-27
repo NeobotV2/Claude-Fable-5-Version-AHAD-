@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const publicRoutes = [
   { path: '/', heading: /Gebäudereinigung/i },
+  { path: '/guentzel', heading: /Objekt-Service/i },
   { path: '/angebot', heading: /Vor-Ort-Besichtigung/i },
   { path: '/karriere/bewerbung', heading: /Sprache/i },
 ] as const;
