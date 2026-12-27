@@ -5,7 +5,8 @@ import ButtonLink from '@/components/ui/Button';
 import LinkList from '@/components/ui/LinkList';
 import RuleColumns from '@/components/ui/RuleColumns';
 import SectionHeading from '@/components/ui/SectionHeading';
-import { AREA_SERVED, ORG_REF, SALES_CONTACT, SITE } from '@/lib/site';
+import SmartImage from '@/components/ui/SmartImage';
+import { AREA_SERVED, EMPLOYEE_COUNT, ORG_REF, SALES_CONTACT, SITE } from '@/lib/site';
 import { IMG } from '@/lib/images';
 
 /**
@@ -37,18 +38,18 @@ const AUS_DEM_BETRIEB = [
 ];
 
 const REINIGUNG = [
-  { to: '/leistungen/unterhaltsreinigung', title: 'Unterhaltsreinigung', sub: 'Büros, Praxen, Treppenhäuser' },
-  { to: '/leistungen/glas-fassadenreinigung', title: 'Glas- & Fassadenreinigung', sub: 'Fenster, Glasfronten, Fassaden' },
-  { to: '/leistungen/industrie-produktionsreinigung', title: 'Industriereinigung', sub: 'Hallen, Lager, Produktion' },
-  { to: '/leistungen/baureinigung', title: 'Baureinigung', sub: 'Vom Rohbau bis zur Übergabe' },
-  { to: '/leistungen/sonderreinigung-stillstandsservice', title: 'Sonderreinigung', sub: 'Grundreinigung und Betriebsferien' },
-  { to: '/leistungen/kuechenabluftreinigung-vdi-2052', title: 'Küchenabluftreinigung', sub: 'Nach VDI 2052, mit Protokoll' },
+  { to: '/leistungen/unterhaltsreinigung', title: 'Unterhaltsreinigung', sub: 'Büros, Praxen, Treppenhäuser', image: IMG.treppenhaus },
+  { to: '/leistungen/glas-fassadenreinigung', title: 'Glas- & Fassadenreinigung', sub: 'Fenster, Glasfronten, Fassaden', image: IMG.bauDetail },
+  { to: '/leistungen/industrie-produktionsreinigung', title: 'Industriereinigung', sub: 'Hallen, Lager, Produktion', image: IMG.industrie },
+  { to: '/leistungen/baureinigung', title: 'Baureinigung', sub: 'Vom Rohbau bis zur Übergabe', image: IMG.baureinigung },
+  { to: '/leistungen/sonderreinigung-stillstandsservice', title: 'Sonderreinigung', sub: 'Grundreinigung und Betriebsferien', image: IMG.sonderreinigung },
+  { to: '/leistungen/kuechenabluftreinigung-vdi-2052', title: 'Küchenabluftreinigung', sub: 'Nach VDI 2052, mit Protokoll', image: IMG.kueche },
 ];
 
 const DIGITAL = [
   {
     title: 'Digitale Planung',
-    text: 'Objekte, Einsätze und Arbeitszeiten führen wir in einem System. So ist klar, wer wann bei Ihnen eingeplant ist.',
+    text: 'Objekte, Einsätze und Arbeitszeiten führen wir in einem System. So ist klar, wer wann bei Ihnen arbeitet.',
   },
   {
     title: 'Digitale Qualitätskontrolle',
@@ -75,12 +76,11 @@ export default function Guentzel() {
     <div>
       <SEO
         title="Güntzel Objekt-Service ist jetzt Teil von AHAD Cleaning"
-        description="AHAD Cleaning hat den Betrieb von Güntzel Objekt-Service übernommen: Winterdienst, Hausmeisterservice, Außenanlagen und Reinigung in Villingen-Schwenningen."
+        description="Güntzel Objekt-Service gehört seit 1. September 2026 zu AHAD Cleaning: Winterdienst, Hausmeisterservice, Außenanlagen und Reinigung in Villingen-Schwenningen."
         schema={SERVICE_SCHEMA}
       />
 
       <PageHero
-        eyebrow="Güntzel Objekt-Service"
         titleSize="lg"
         title={
           <>
@@ -88,7 +88,7 @@ export default function Guentzel() {
             <span className="whitespace-nowrap">Objekt-Service</span> ist jetzt Teil von AHAD Cleaning.
           </>
         }
-        lead="Wir haben den Betrieb zum 1. September 2026 übernommen und bei uns in Villingen-Schwenningen integriert. Winterdienst, Hausmeisterservice, Außenanlagen und Reinigung bekommen Sie jetzt aus einer Hand."
+        lead="Seit dem 1. September 2026 gehört der Betrieb zu uns. Winterdienst, Hausmeisterservice, Außenanlagen und Gebäudereinigung bekommen Sie in Villingen-Schwenningen jetzt aus einer Hand."
         image={IMG.heroMain}
         imageAlt="Fahrzeuge von AHAD Cleaning vor der Zentrale in Villingen-Schwenningen"
         crumbs={[{ label: 'Güntzel Objekt-Service' }]}
@@ -96,42 +96,43 @@ export default function Guentzel() {
         secondaryCta={{ label: SITE.phone, href: SITE.phoneHref }}
       />
 
-      <section className="section-y bg-white">
-        <div className="container-page">
-          <SectionHeading
-            eyebrow="Leistungen"
-            title="Das übernehmen wir rund um Ihr Gebäude."
-            lead="Mit dem Güntzel-Betrieb haben wir unser Angebot bei Winterdienst, Hausmeisterservice und Außenanlagen erweitert."
-            className="mb-12"
-          />
-          <RuleColumns cols={3} items={AUS_DEM_BETRIEB} />
-          <LinkList heading="Dazu die Gebäudereinigung von AHAD" cols={2} items={REINIGUNG} className="mt-16" />
-        </div>
-      </section>
-
-      <section className="section-y bg-paper border-t border-line">
-        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10">
+      <section className="section-y bg-paper">
+        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10 lg:items-center">
           <div className="lg:col-span-7">
-            <SectionHeading eyebrow="Die Übernahme" title="Ein Betrieb aus derselben Straße." />
+            <SectionHeading
+              title={
+                <>
+                  <span className="block">Sie haben Güntzel gesucht? </span>
+                  <span className="block">Hier sind Sie richtig.</span>
+                </>
+              }
+            />
             <div className="mt-6 space-y-5 text-lg text-slate leading-relaxed max-w-2xl">
               <p>
-                Güntzel Objekt-Service hat über 20 Jahre lang Immobilien in der Region betreut, nur ein paar
-                hundert Meter von unserer Zentrale in der Max-Planck-Straße entfernt.
+                Güntzel Objekt-Service hat über 20 Jahre lang Immobilien in Villingen-Schwenningen, Bad
+                Dürrheim, Donaueschingen, Rottweil, Tuttlingen und Umgebung betreut, nur ein paar hundert Meter
+                von unserer Zentrale in der Max-Planck-Straße entfernt.
               </p>
               <p>
-                Seit dem 1. September 2026 ist Güntzel ein Geschäftsbereich der AHAD Cleaning Company GmbH.
-                Alle rund 25 Mitarbeiterinnen und Mitarbeiter haben wir übernommen. Heute arbeiten bei AHAD
-                rund 90 Menschen.
+                Heute ist Güntzel ein Geschäftsbereich der AHAD Cleaning Company GmbH. Alle rund 25
+                Mitarbeiterinnen und Mitarbeiter haben wir übernommen. Zusammen sind wir rund{' '}
+                {EMPLOYEE_COUNT} Menschen.
               </p>
             </div>
           </div>
-          <div className="lg:col-span-5">
-            <div className="bg-white border border-line p-7 sm:p-9">
-              <h2 className="text-xl font-bold text-navy">Sie haben Güntzel gesucht?</h2>
-              <p className="mt-3 text-slate leading-relaxed">
-                Dann sind Sie hier richtig. Ihr Ansprechpartner ist {SALES_CONTACT.name}, {SALES_CONTACT.role}.
-              </p>
-              <div className="mt-6 flex flex-col gap-3">
+          <div className="lg:col-span-5 bg-white border border-line">
+            <SmartImage
+              src={IMG.team}
+              alt="Die Geschäftsleitung von AHAD Cleaning in der Zentrale in Villingen-Schwenningen"
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              className="aspect-[16/9]"
+              imgClassName="object-top"
+            />
+            <div className="p-6 sm:p-8">
+              <p className="text-body-sm text-slate">Ihr Ansprechpartner</p>
+              <h3 className="mt-1 text-xl font-bold text-navy">{SALES_CONTACT.name}</h3>
+              <p className="text-slate">{SALES_CONTACT.role}</p>
+              <div className="mt-5 flex flex-col gap-3">
                 <ButtonLink href={SITE.phoneHref} size="lg" className="w-full">
                   {SITE.phone}
                 </ButtonLink>
@@ -145,15 +146,37 @@ export default function Guentzel() {
         </div>
       </section>
 
-      <section className="section-y bg-white border-t border-line">
+      <section className="section-y bg-white">
         <div className="container-page">
           <SectionHeading
-            eyebrow="Arbeitsweise"
-            title="Digital geplant, vor Ort erledigt."
-            lead="Wir planen und dokumentieren mit digitalen Werkzeugen. Das merken Sie an drei Stellen."
-            className="mb-12"
+            title="Winterdienst, Hausmeister und Reinigung von einem Betrieb."
+            lead="Mit Güntzel haben wir unser Angebot bei Winterdienst, Hausmeisterservice und Außenanlagen erweitert."
+            className="mb-12 max-w-4xl"
           />
-          <RuleColumns cols={3} items={DIGITAL} />
+          <RuleColumns cols={3} items={AUS_DEM_BETRIEB} />
+          <LinkList heading="Dazu die Gebäudereinigung von AHAD" cols={2} items={REINIGUNG} className="mt-16" />
+        </div>
+      </section>
+
+      <section className="section-y bg-paper">
+        <div className="container-page grid grid-cols-1 lg:grid-cols-2 gap-x-14 gap-y-10 items-center">
+          <SmartImage
+            src={IMG.karriere}
+            alt="Zwei Mitarbeitende von AHAD Cleaning reinigen ein Foyer"
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="aspect-[3/2]"
+          />
+          <div>
+            <SectionHeading title="Digital geplant, vor Ort erledigt." />
+            <dl className="mt-8">
+              {DIGITAL.map((item) => (
+                <div key={item.title} className="border-t border-line py-5">
+                  <dt className="text-lg font-bold text-navy">{item.title}</dt>
+                  <dd className="mt-1.5 text-slate leading-relaxed">{item.text}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
       </section>
 

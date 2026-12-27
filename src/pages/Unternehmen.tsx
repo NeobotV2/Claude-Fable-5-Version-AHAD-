@@ -166,6 +166,11 @@ export default function Unternehmen() {
               Zur Meldung über die Fortführung von Güntzel Objekt-Service
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
+            <br />
+            <Link to="/guentzel" className="text-link mt-3">
+              Leistungen von Güntzel Objekt-Service bei AHAD
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
             <p className="mt-3 text-body-sm text-slate leading-relaxed">
               Berichte dazu:{' '}
               {PRESS_REPORTS.map((report, i) => (
