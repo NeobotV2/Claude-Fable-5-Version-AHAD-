@@ -33,8 +33,8 @@ export const SITE = {
     closes: '17:00',
   },
   social: {
-    instagram: 'https://instagram.com/ahadcleaning',
-    linkedin: 'https://linkedin.com/company/ahadcleaning',
+    instagram: 'https://www.instagram.com/ahad_cleaning/',
+    linkedin: 'https://www.linkedin.com/company/ahad-cleaning-company-gmbh',
   },
   // WhatsApp Business — Sofortkanal. Nummer im internationalen Format
   // ohne Sonderzeichen (0174 3926183 → 491743926183).
