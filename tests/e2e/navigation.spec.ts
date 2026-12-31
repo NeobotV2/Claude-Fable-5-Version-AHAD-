@@ -111,6 +111,10 @@ test('only one filled request button is in view: the header steps back while the
   // Ohne eigenen Hauptknopf oben auf der Seite bleibt der in der Kopfzeile gefüllt.
   await page.goto('/leistungen');
   await expect.poll(background).not.toBe(NONE);
+  // Auch nach einem Seitenwechsel per Klick zählt der Knopf der neuen Seite.
+  await page.getByRole('main').getByRole('link', { name: /Baureinigung/ }).first().click();
+  await expect(page).toHaveURL(/\/leistungen\/baureinigung$/);
+  await expect.poll(background).toBe(NONE);
 });
 
 test('on a phone the fixed bar steps aside where the closing band shows the same buttons', async ({ page }) => {

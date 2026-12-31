@@ -716,7 +716,7 @@ export default function AngebotsFunnel() {
         </p>
         <p className="mt-4 text-body-sm text-slate">
           Oder{' '}
-          <Link to="/kontakt" className="inline-link inline-block py-2.5">
+          <Link to="/kontakt" className="inline-link inline-block py-3">
             kurze Nachricht senden
           </Link>
         </p>
