@@ -54,7 +54,7 @@ export default function RuleColumns({ items, cols = 3, ordered = false, classNam
             {item.link && (
               <Link to={item.link.to} className="text-link mt-3 text-body-sm">
                 {item.link.label}
-                <ArrowRight size={15} aria-hidden="true" />
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
             )}
           </>

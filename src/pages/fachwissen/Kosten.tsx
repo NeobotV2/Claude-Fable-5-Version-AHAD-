@@ -18,12 +18,12 @@ const faqs: FAQItem[] = [
   {
     question: 'Was kostet Gebäudereinigung pro Stunde?',
     answer:
-      'Einen allgemein gültigen Stundensatz gibt es nicht. Er hängt unter anderem von Leistungsumfang, Arbeitsbedingungen, Zeiten, Material, Maschinen und Betreuung ab. Die 34 € in diesem Artikel sind eine reine Rechenannahme, weder Marktangabe noch Preisversprechen.',
+      'Einen allgemein gültigen Stundensatz gibt es nicht. Er hängt unter anderem von Leistungsumfang, Arbeitsbedingungen, Zeiten, Material, Maschinen und Betreuung ab. Die 34 € in diesem Leitfaden sind eine reine Rechenannahme, weder Marktangabe noch Preisversprechen.',
   },
   {
     question: 'Was kostet Büroreinigung pro Quadratmeter?',
     answer:
-      'Der m²-Preis lässt sich als Stundensatz geteilt durch den objektbezogenen Leistungswert modellieren. Die Zahlen im Artikel sind illustrative Rechenwerte mit einer angenommenen Stunde zu 34 € und ersetzen keine Kalkulation für ein konkretes Objekt.',
+      'Der m²-Preis lässt sich als Stundensatz geteilt durch den objektbezogenen Leistungswert modellieren. Die Zahlen im Leitfaden sind illustrative Rechenwerte mit einer angenommenen Stunde zu 34 € und ersetzen keine Kalkulation für ein konkretes Objekt.',
   },
   {
     question: 'Wie setzt sich der Stundensatz in der Gebäudereinigung zusammen?',
@@ -108,8 +108,7 @@ export default function FachwissenKosten() {
         <p>
           Für die Kosten je m² ist neben dem Stundensatz der <strong>Leistungswert</strong> maßgeblich, also der für
           eine konkrete Tätigkeit und Fläche angesetzte Quadratmeterumfang je Arbeitsstunde. Er muss aus Verfahren,
-          Zugänglichkeit, Möblierung, Verschmutzung und Qualitätsziel objektbezogen begründet werden. Die Werte in der
-          Tabelle sind angenommen.
+          Zugänglichkeit, Möblierung, Verschmutzung und Qualitätsziel objektbezogen begründet werden.
         </p>
         <DataTable
           short

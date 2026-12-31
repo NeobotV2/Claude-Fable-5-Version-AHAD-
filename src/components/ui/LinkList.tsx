@@ -71,7 +71,7 @@ export default function LinkList({
                 </Item>
                 {item.sub && <span className="mt-0.5 block text-body-sm text-slate">{item.sub}</span>}
               </div>
-              <ArrowRight size={17} className={cn('flex-shrink-0 text-accent', !withImages && 'mt-1')} aria-hidden="true" />
+              <ArrowRight size={16} className={cn('flex-shrink-0 text-accent', !withImages && 'mt-1')} aria-hidden="true" />
             </Link>
           </li>
         ))}

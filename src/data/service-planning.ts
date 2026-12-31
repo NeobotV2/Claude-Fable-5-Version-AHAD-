@@ -116,7 +116,7 @@ export const SERVICE_PLANNING: Record<string, ServicePlanning> = {
         text: 'Übernehmen wir als Unterhaltsreinigung.',
         to: '/leistungen/unterhaltsreinigung',
       },
-      { title: 'Hubsteiger, Gerüst oder Industriekletterer', text: 'Ob sie nötig sind, klären wir bei der Besichtigung.' },
+      { title: 'Hubsteiger, Gerüst oder Industriekletterer', text: 'Ob sie nötig sind, klären wir bei der Besichtigung. In der Höhe arbeiten wir nach den Unfallverhütungsvorschriften (UVV).' },
     ],
     needs: [
       'Ungefähre Größe und Höhe der Flächen, gern mit Fotos per E-Mail',

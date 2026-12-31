@@ -237,6 +237,12 @@
 }
 
 @layer utilities {
+  /* Kopfzeile vor dem ersten Messen (main-cta.ts): Hat die Seite oben einen
+     eigenen Hauptknopf, ist der in der Kopfzeile nur umrandet. */
+  body:has([data-main-cta='head']) .header-cta-unmeasured {
+    @apply border-navy/30 bg-transparent text-navy;
+  }
+
   /* Skip-Link: erscheint nur bei Tastatur-Fokus */
   .skip-link { @apply sr-only; }
   .skip-link:focus {

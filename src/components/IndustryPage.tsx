@@ -71,7 +71,7 @@ export default function IndustryPage({ branche }: { branche: BrancheData }) {
             <h2 className="display-md text-white">So lösen wir das</h2>
             <Link to="/ahad-system" className="text-link-light mt-5">
               So arbeiten wir: das AHAD System
-              <ArrowRight size={17} aria-hidden="true" />
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
           <ul className="lg:col-span-7 border-t border-white/30">
@@ -107,7 +107,8 @@ export default function IndustryPage({ branche }: { branche: BrancheData }) {
             <h2 className="display-md text-navy mb-6">Was wie oft gereinigt wird</h2>
             <FactList
               items={ablauf.rhythm.map((row) => ({
-                label: row.to ? (
+                // Leistungen aus „Passende Leistungen“ direkt darunter nicht zweimal verlinken.
+                label: row.to && !branche.services.some((slug) => row.to === `/leistungen/${slug}`) ? (
                   <Link to={row.to} className="inline-link -my-2.5 inline-block py-2.5">
                     {row.area}
                   </Link>

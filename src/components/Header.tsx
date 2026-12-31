@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { ArrowRight, ChevronDown, Menu, X, Phone } from 'lucide-react';
 import Logo from '@/components/Logo';
 import ButtonLink, { buttonClasses } from '@/components/ui/Button';
+import { useMainCtaInView } from '@/lib/main-cta';
 import { ctaFor, SITE, WHATSAPP_CAREER_HREF, WHATSAPP_HREF } from '@/lib/site';
 
 interface SubLink {
@@ -91,6 +92,7 @@ function isNavItemActive(pathname: string, link: NavItem): boolean {
 export default function Header() {
   const location = useLocation();
   const cta = ctaFor(location.pathname);
+  const mainCtaInView = useMainCtaInView(location.pathname);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mobileActiveDropdown, setMobileActiveDropdown] = useState<string | null>(null);
@@ -416,7 +418,15 @@ export default function Header() {
 
               {/* Auf der Kontaktseite ist „Nachricht senden“ der Hauptknopf; der Weg zur Besichtigung steht dort in der Liste. */}
               {cta && !location.pathname.startsWith('/kontakt') && (
-                <ButtonLink to={cta.to} arrow className="hidden sm:inline-flex flex-shrink-0 whitespace-nowrap px-3 xl:px-4 py-2.5 text-sm lg:max-xl:[&>svg]:hidden">
+                <ButtonLink
+                  to={cta.to}
+                  arrow
+                  variant={mainCtaInView ? 'outline' : 'primary'}
+                  className={cn(
+                    'hidden sm:inline-flex flex-shrink-0 whitespace-nowrap px-3 xl:px-4 py-2.5 text-sm lg:max-xl:[&>svg]:hidden',
+                    mainCtaInView === null && 'header-cta-unmeasured',
+                  )}
+                >
                   {cta.label}
                 </ButtonLink>
               )}

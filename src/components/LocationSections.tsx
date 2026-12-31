@@ -57,7 +57,7 @@ export function LocationLinks({ title, lead, items, all, surface }: LocationLink
         {all && (
           <Link to={all.to} className="text-link mt-6">
             {all.title}
-            <ArrowRight size={17} aria-hidden="true" />
+            <ArrowRight size={16} aria-hidden="true" />
           </Link>
         )}
       </div>

@@ -34,8 +34,8 @@ const FACHWISSEN_BY_SLUG: Record<string, EditorialArticleSlug[]> = {
     'iso-9001-iso-14001-gebaeudereinigung-unternehmen',
   ],
   'glas-fassadenreinigung': [
-    'reinigungsfirma-wechseln-checkliste-tipps',
-    'mindestlohn-gebaeudereinigung',
+    'unterhaltsreinigung-unternehmen-reinigungsintervalle',
+    'leistungsverzeichnis-gebaeudereinigung-erstellen',
   ],
   baureinigung: [
     'leistungsverzeichnis-gebaeudereinigung-erstellen',
@@ -107,7 +107,7 @@ export default function ServicePage({ service }: { service: ServiceData }) {
       </ul>
       <Link to="/ahad-system" className="text-link mt-6">
         So arbeiten wir: das AHAD System
-        <ArrowRight size={17} aria-hidden="true" />
+        <ArrowRight size={16} aria-hidden="true" />
       </Link>
     </>
   );
@@ -228,7 +228,7 @@ export default function ServicePage({ service }: { service: ServiceData }) {
             />
             <Link to="/leistungen" className="text-link mt-6">
               Alle Leistungen
-              <ArrowRight size={17} aria-hidden="true" />
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
           {articles.length > 0 && <LinkList heading="Passende Leitfäden" headingAs="h2" items={articles} />}

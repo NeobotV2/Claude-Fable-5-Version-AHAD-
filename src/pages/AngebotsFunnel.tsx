@@ -188,8 +188,8 @@ export default function AngebotsFunnel() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitErrorCode, setSubmitErrorCode] = useState<string | null>(null);
   const fields = useContactErrors(CONTACT_IDS);
-  /** Was auf diesem Schritt noch fehlt; erscheint erst nach dem Klick auf „Weiter“. */
-  const [missing, setMissing] = useState<'' | 'services' | 'areaSize' | 'frequency'>('');
+  /** Nach einem vergeblichen „Weiter“ steht an jeder offenen Frage, dass sie fehlt. */
+  const [checked, setChecked] = useState(false);
   const [honeypot, setHoneypot] = useState('');
   const [applied, setApplied] = useState<AppliedPreset>(NO_PRESET);
   const [showExtras, setShowExtras] = useState(false);
@@ -306,7 +306,7 @@ export default function AngebotsFunnel() {
       isFirstStepRenderRef.current = false;
       return;
     }
-    setMissing('');
+    setChecked(false);
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     const timer = window.setTimeout(() => cardRef.current?.focus({ preventScroll: true }), 40);
     return () => window.clearTimeout(timer);
@@ -336,9 +336,9 @@ export default function AngebotsFunnel() {
     }));
 
   /** Weiter nur mit vollständigen Angaben. Fehlt etwas, sagt die Seite, was, und springt dorthin. */
-  const proceed = (gap: typeof missing) => {
-    setMissing(gap);
-    if (gap) document.getElementById(`offer-${gap}`)?.querySelector<HTMLElement>('button')?.focus();
+  const proceed = (firstGap: '' | 'services' | 'areaSize' | 'frequency') => {
+    setChecked(Boolean(firstGap));
+    if (firstGap) document.getElementById(`offer-${firstGap}`)?.querySelector<HTMLElement>('button')?.focus();
     else next();
   };
   const has = (needle: string) => formData.services.some((service) => service.includes(needle));
@@ -534,7 +534,7 @@ export default function AngebotsFunnel() {
                   </>
                 )}
               </p>
-              {missing === 'services' && <ErrorText>Bitte wählen Sie mindestens eine Leistung.</ErrorText>}
+              {checked && formData.services.length === 0 && <ErrorText>Bitte wählen Sie mindestens eine Leistung.</ErrorText>}
               <div id="offer-services" className="mt-6 grid gap-2.5 sm:grid-cols-2">
                 {SERVICES.map((service) => {
                   const active = formData.services.includes(service.title);
@@ -543,10 +543,7 @@ export default function AngebotsFunnel() {
                       key={service.title}
                       type="button"
                       aria-pressed={active}
-                      onClick={() => {
-                        setMissing('');
-                        toggleService(service.title);
-                      }}
+                      onClick={() => toggleService(service.title)}
                       className={choiceClasses(active)}
                     >
                       <ChoiceMark kind="many" active={active} />
@@ -585,22 +582,16 @@ export default function AngebotsFunnel() {
                   legend="Ungefähre Fläche"
                   options={AREA_SIZES}
                   value={formData.areaSize}
-                  onChange={(areaSize) => {
-                    setMissing('');
-                    setFormData((current) => ({ ...current, areaSize }));
-                  }}
-                  error={missing === 'areaSize' ? 'Bitte wählen Sie die ungefähre Fläche.' : undefined}
+                  onChange={(areaSize) => setFormData((current) => ({ ...current, areaSize }))}
+                  error={checked && !formData.areaSize ? 'Bitte wählen Sie die ungefähre Fläche.' : undefined}
                 />
                 <ChoiceGroup
                   id="offer-frequency"
                   legend="Wie oft brauchen Sie uns?"
                   options={FREQUENCIES}
                   value={formData.frequency}
-                  onChange={(frequency) => {
-                    setMissing('');
-                    setFormData((current) => ({ ...current, frequency }));
-                  }}
-                  error={missing === 'frequency' ? 'Bitte wählen Sie, wie oft Sie uns brauchen.' : undefined}
+                  onChange={(frequency) => setFormData((current) => ({ ...current, frequency }))}
+                  error={checked && !formData.frequency ? 'Bitte wählen Sie, wie oft Sie uns brauchen.' : undefined}
                 />
 
                 {/* Sonst käme die Anfrage ohne die eine Angabe an, auf die es ankommt. */}
@@ -660,7 +651,7 @@ export default function AngebotsFunnel() {
               <StepTitle id="offer-step-4">Wie dürfen wir Sie erreichen?</StepTitle>
               <p className="mt-2 text-body-sm text-slate">
                 {[formData.objectType, formData.services.join(', '), formData.areaSize, formData.frequency].filter(Boolean).join(' · ')}{' '}
-                <button type="button" onClick={() => goTo(1)} className="inline-link -my-2.5 inline-block py-2.5">
+                <button type="button" onClick={() => goTo(1)} className="inline-link -my-3 inline-block py-3">
                   Auswahl ändern
                 </button>
               </p>

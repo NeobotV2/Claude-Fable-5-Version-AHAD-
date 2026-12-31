@@ -280,8 +280,11 @@ function Inbox({ user }: { user: FirebaseUser }) {
       <header className="border-b border-line">
         <div className="container-page flex min-h-16 flex-wrap items-center justify-between gap-x-6">
           <Logo size={32} />
-          <p className="flex min-w-0 items-center gap-x-4 text-body-sm text-slate">
-            <span className="hidden truncate sm:block">Angemeldet als {user.email}</span>
+          <p className="flex min-w-0 flex-1 items-center justify-end gap-x-4 text-body-sm text-slate">
+            <span className="truncate" title={user.email ?? undefined}>
+              <span className="sr-only sm:not-sr-only">Angemeldet als </span>
+              {user.email}
+            </span>
             <button type="button" onClick={handleLogout} className="inline-link min-h-11">
               Abmelden
             </button>

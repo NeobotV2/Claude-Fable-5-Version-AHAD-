@@ -181,13 +181,13 @@ export default function Home() {
                 Feste Teams und eine feste Objektleitung übernehmen Ausführung, Qualitätskontrolle und Nachweise.
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-4 sm:mt-8">
+              <div data-main-cta="head" className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-4 sm:mt-8">
                 <ButtonLink to="/angebot" variant="mint" size="lg" arrow className="w-full sm:w-auto sm:whitespace-nowrap">
                   Kostenlose Besichtigung anfragen
                 </ButtonLink>
                 <Link to="/ahad-system" className="text-link-light">
                   Wie das AHAD System arbeitet
-                  <ArrowRight size={17} aria-hidden="true" />
+                  <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </div>
 
@@ -255,7 +255,7 @@ export default function Home() {
             <SectionHeading title="Reinigung für Büro, Produktion und Fassade" />
             <Link to="/leistungen" className="text-link flex-shrink-0">
               Alle {SERVICES.length + DETAIL_SERVICES.length} Leistungen
-              <ArrowRight size={17} aria-hidden="true" />
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
 
@@ -266,7 +266,7 @@ export default function Home() {
               <Link
                 key={service.title}
                 to={service.path}
-                className="group relative block overflow-hidden bg-navy aspect-[5/4] sm:aspect-[16/9] md:aspect-[2/3] lg:aspect-[1/1]"
+                className="group relative block overflow-hidden bg-navy aspect-[5/4] max-[343px]:aspect-square sm:aspect-[16/9] md:aspect-[2/3] lg:aspect-[1/1]"
               >
                 <SmartImage
                   src={service.image}
@@ -340,7 +340,7 @@ export default function Home() {
             />
             <Link to="/standorte" className="text-link flex-shrink-0">
               Alle Standorte
-              <ArrowRight size={17} aria-hidden="true" />
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
           <RuleColumns

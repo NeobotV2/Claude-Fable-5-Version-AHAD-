@@ -132,7 +132,7 @@ export default function PageHero({
         {lead && <p className="mt-4 text-lead sm:text-lg text-slate leading-relaxed max-w-2xl">{lead}</p>}
 
         {(cta || secondaryCta) && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 mt-7">
+          <div data-main-cta={cta && 'head'} className="flex flex-wrap items-center gap-x-4 gap-y-3 mt-7">
             {cta && (
               <ButtonLink to={cta.to} size="lg" arrow className="w-full sm:w-auto">
                 {cta.label}

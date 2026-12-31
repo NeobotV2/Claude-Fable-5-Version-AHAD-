@@ -128,6 +128,7 @@ export default function FachwissenMindestlohn() {
           className="grid gap-x-8 gap-y-6 bg-navy p-5 text-base leading-relaxed text-ondark sm:p-7 md:grid-cols-2 print:hidden"
           aria-label="Stellen bei AHAD"
           data-cta="article-jobs"
+          data-main-cta="end"
         >
           <div>
             <p className="text-lg font-semibold leading-snug text-white">
@@ -249,6 +250,7 @@ export default function FachwissenMindestlohn() {
           className="border-y border-line py-5 text-base leading-relaxed print:hidden"
           aria-label="Angebot für Auftraggeber"
           data-cta="article-offer"
+          data-main-cta="end"
         >
           <p className="font-semibold text-navy">Sie möchten wissen, was die Lohnänderung für Ihr Objekt bedeutet?</p>
           <p className="mt-1.5">

@@ -195,7 +195,7 @@ export const translations = {
       sonder: { title: "تنظيف خاص", desc: "أعمال تنظيف لمرة واحدة ومكثفة" },
       hausmeister: { title: "خدمات صيانة المباني", desc: "إصلاحات صغيرة وجولات تفقد وإزالة الثلوج" },
       gruenpflege: { title: "العناية بالمساحات الخضراء", desc: "قص العشب وتقليم الأسيجة والعناية بالمساحات الخارجية" },
-      leitung: { title: "إدارة المواقع", desc: "قيادة الفرق وضمان الجودة" }
+      leitung: { title: "الإشراف على فرق التنظيف", desc: "قيادة الفرق وضمان الجودة" }
     },
     step3Title: "أخبرنا قليلاً عن نفسك",
     step3Subtitle: "حتى نجد لك مكان عمل مناسباً.",
@@ -250,7 +250,7 @@ export const translations = {
       sonder: { title: "Специальная уборка", desc: "Разовая и интенсивная уборка" },
       hausmeister: { title: "Обслуживание зданий", desc: "Мелкий ремонт, обходы и уборка снега" },
       gruenpflege: { title: "Уход за зелёными зонами", desc: "Стрижка газонов, обрезка живой изгороди, уход за территорией" },
-      leitung: { title: "Управление объектами", desc: "Руководство командами и контроль качества" }
+      leitung: { title: "Руководитель объекта", desc: "Руководство командами и контроль качества" }
     },
     step3Title: "Расскажите немного о себе",
     step3Subtitle: "Так мы подберём для вас подходящее место работы.",
@@ -305,7 +305,7 @@ export const translations = {
       sonder: { title: "Спеціальне прибирання", desc: "Разове та інтенсивне прибирання" },
       hausmeister: { title: "Обслуговування будівель", desc: "Дрібний ремонт, обходи та прибирання снігу" },
       gruenpflege: { title: "Догляд за зеленими зонами", desc: "Косіння газонів, обрізання живоплоту, догляд за територією" },
-      leitung: { title: "Управління об'єктами", desc: "Керівництво командами та контроль якості" }
+      leitung: { title: "Керівник об'єкта", desc: "Керівництво командами та контроль якості" }
     },
     step3Title: "Розкажіть трохи про себе",
     step3Subtitle: "Так ми підберемо для вас відповідне місце роботи.",
@@ -360,7 +360,7 @@ export const translations = {
       sonder: { title: "Sprzątanie specjalistyczne", desc: "Jednorazowe i intensywne sprzątanie" },
       hausmeister: { title: "Usługi dozorcy", desc: "Drobne naprawy, obchody kontrolne i odśnieżanie" },
       gruenpflege: { title: "Pielęgnacja zieleni", desc: "Koszenie trawników, przycinanie żywopłotów, dbanie o tereny zewnętrzne" },
-      leitung: { title: "Zarządzanie obiektami", desc: "Kierowanie zespołami i dbanie o jakość" }
+      leitung: { title: "Kierownik obiektu", desc: "Kierowanie zespołami i dbanie o jakość" }
     },
     step3Title: "Opowiedz nam trochę o sobie",
     step3Subtitle: "Dzięki temu znajdziemy dla Ciebie odpowiednie miejsce pracy.",
@@ -415,7 +415,7 @@ export const translations = {
       sonder: { title: "Curățenie specială", desc: "Curățenie ocazională și intensivă" },
       hausmeister: { title: "Întreținere clădiri", desc: "Reparații mici, ronduri de control și deszăpezire" },
       gruenpflege: { title: "Întreținerea spațiilor verzi", desc: "Tuns gazonul, tăiat gardurile vii, îngrijirea spațiilor exterioare" },
-      leitung: { title: "Managementul obiectivelor", desc: "Conducerea echipelor și asigurarea calității" }
+      leitung: { title: "Șef de obiectiv", desc: "Conducerea echipelor și asigurarea calității" }
     },
     step3Title: "Spuneți-ne puțin despre dumneavoastră",
     step3Subtitle: "Astfel vă putem găsi un loc de muncă potrivit.",
@@ -580,7 +580,7 @@ export const translations = {
       sonder: { title: "Nettoyage spécialisé", desc: "Nettoyages ponctuels et intensifs" },
       hausmeister: { title: "Conciergerie et maintenance", desc: "Petites réparations, rondes de contrôle et déneigement" },
       gruenpflege: { title: "Entretien des espaces verts", desc: "Tondre la pelouse, tailler les haies, entretenir les extérieurs" },
-      leitung: { title: "Gestion de site", desc: "Diriger des équipes et assurer la qualité" }
+      leitung: { title: "Responsable de site", desc: "Diriger des équipes et assurer la qualité" }
     },
     step3Title: "Parlez-nous un peu de vous",
     step3Subtitle: "Ainsi, nous trouvons un lieu de travail adapté pour vous.",

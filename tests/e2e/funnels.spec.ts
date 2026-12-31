@@ -653,6 +653,17 @@ test('„Zurück“ always goes one step back, also after a jump in the step lis
   await expect(page.getByRole('heading', { name: 'Wie groß ist der Umfang?' })).toBeVisible();
 });
 
+test('step 3 names every open question at once and jumps to the first', async ({ page }) => {
+  await page.goto('/angebot?service=unterhaltsreinigung&objekt=buero-verwaltung');
+  await page.getByRole('button', { name: /^Weiter/ }).click();
+  await afterStepChange(page);
+  await page.getByRole('button', { name: /^Weiter/ }).click();
+  await expect(page.getByRole('alert')).toHaveText(['Bitte wählen Sie die ungefähre Fläche.', 'Bitte wählen Sie, wie oft Sie uns brauchen.']);
+  await expect(page.getByRole('button', { name: 'Unter 500 m²' })).toBeFocused();
+  await page.getByRole('button', { name: 'Unter 500 m²' }).click();
+  await expect(page.getByRole('alert')).toHaveText(['Bitte wählen Sie, wie oft Sie uns brauchen.']);
+});
+
 test('the skip link keeps the thank-you page', async ({ page }) => {
   await captureLeadEndpoint(page);
   await reachContactStep(page);

@@ -19,7 +19,7 @@ const LOCAL_SERVICES = [
     desc: 'Regelmäßige Reinigung von Büros, Verwaltungen und Gewerbeflächen mit festen Teams, digitaler Qualitätskontrolle und festem Ansprechpartner vor Ort.',
   },
   {
-    title: 'Fenster- & Glasreinigung',
+    title: 'Glas- & Fassadenreinigung',
     to: '/leistungen/glas-fassadenreinigung',
     desc: 'Fenster, Rahmen, Glasfronten und Fassaden, auch in der Höhe und im Osmose-Verfahren.',
   },

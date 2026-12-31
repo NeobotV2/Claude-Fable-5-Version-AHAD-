@@ -1,19 +1,22 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Phone } from 'lucide-react';
+import { useMainCtaInView } from '@/lib/main-cta';
 import { ctaFor, STICKY_CTA_HIDDEN_PATHS as HIDDEN_PATHS, SITE } from '@/lib/site';
 import ButtonLink, { buttonClasses } from '@/components/ui/Button';
 
 /**
  * Feste Leiste auf dem Handy: Anruf und Anfrage bleiben erreichbar.
- * Erscheint nach dem ersten Bildschirm und fehlt auf Formularseiten. Ab 640 px
- * steht derselbe Knopf in der Kopfzeile, dort wäre die Leiste doppelt.
+ * Erscheint nach dem ersten Bildschirm und fehlt auf Formularseiten. Ab 640 px steht
+ * derselbe Knopf in der Kopfzeile, und am Seitenende hat die Seite einen eigenen:
+ * Dort wäre die Leiste doppelt.
  */
 export default function StickyCTA() {
   const [visible, setVisible] = useState(false);
   const { pathname } = useLocation();
   const cta = ctaFor(pathname);
-  const hidden = HIDDEN_PATHS.some((p) => pathname.startsWith(p));
+  const mainCtaInView = useMainCtaInView(pathname);
+  const hidden = mainCtaInView || HIDDEN_PATHS.some((p) => pathname.startsWith(p));
 
   useEffect(() => {
     const onScroll = () => setVisible(window.scrollY > 480);

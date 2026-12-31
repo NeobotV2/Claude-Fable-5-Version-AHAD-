@@ -174,7 +174,7 @@ export default function AHADSystem() {
           </div>
           <Link to="/referenzen" className="text-link mt-8">
             Referenzen ansehen
-            <ArrowRight size={17} aria-hidden="true" />
+            <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
       </section>

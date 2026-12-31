@@ -169,9 +169,11 @@ export default function Karriere() {
       </section>
 
       <FaqSection items={faqs}>
-        <ButtonLink to="/karriere/bewerbung" size="lg" arrow className="w-full sm:w-auto">
-          In vier Schritten bewerben
-        </ButtonLink>
+        <div data-main-cta="end">
+          <ButtonLink to="/karriere/bewerbung" size="lg" arrow className="w-full sm:w-auto">
+            In vier Schritten bewerben
+          </ButtonLink>
+        </div>
       </FaqSection>
     </div>
   );

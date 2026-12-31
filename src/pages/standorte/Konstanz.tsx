@@ -86,7 +86,7 @@ const SERVICE_AREAS = [
   'Friedrichshafen',
 ];
 
-/** Öffentliche Google-Stimmen aus der Region Konstanz im Wortlaut. Freigegeben ist die Wiedergabe, nicht die Nennung der Quelle. */
+/** Öffentliche Google-Stimmen aus der Region Konstanz im Wortlaut; Wiedergabe freigegeben. Ob die Quelle genannt werden darf, ist offen. */
 const KONSTANZ_REVIEW_CANDIDATES: Array<{ author: string; rating: number; text: string }> = [
   {
     author: 'Britta Zorn',

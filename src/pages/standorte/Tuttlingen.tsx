@@ -30,7 +30,7 @@ const LOCAL_SERVICES = [
   {
     title: 'Maschinenreinigung',
     to: '/leistungen/maschinenreinigung',
-    desc: 'Maschinen, Anlagen und ihr Umfeld in der Fertigung, geplant auf Stillstands- oder Wartungsfenster und nach Ihren Arbeitsschutzvorgaben.',
+    desc: 'Maschinen, Anlagen und ihr Umfeld in der Fertigung, geplant auf Stillstände oder Wartungen und nach Ihren Arbeitsschutzvorgaben.',
   },
   {
     title: 'Unterhaltsreinigung',
@@ -38,7 +38,7 @@ const LOCAL_SERVICES = [
     desc: 'Büros, Verwaltungen, Besprechungs- und Sozialräume im vereinbarten Intervall, mit dokumentierter Qualitätskontrolle.',
   },
   {
-    title: 'Fenster- & Glasreinigung',
+    title: 'Glas- & Fassadenreinigung',
     to: '/leistungen/glas-fassadenreinigung',
     desc: 'Fenster, Glasfronten und Lichtbänder in Büro- und Produktionsgebäuden, auch in der Höhe und im Osmose-Verfahren.',
   },

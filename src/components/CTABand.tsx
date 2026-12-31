@@ -26,7 +26,7 @@ export default function CTABand({
           <p className="mt-3 max-w-xl text-lg leading-relaxed text-white/90">{lead}</p>
         </div>
 
-        <div className="flex flex-col gap-3 lg:col-span-5 xl:ps-8">
+        <div data-main-cta="end" className="flex flex-col gap-3 lg:col-span-5 xl:ps-8">
           <ButtonLink to={ctaTo} variant="white" size="lg" arrow className="w-full">
             Kostenlose Besichtigung anfragen
           </ButtonLink>

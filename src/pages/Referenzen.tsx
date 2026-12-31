@@ -71,7 +71,7 @@ export default function Referenzen() {
             lead="Auf Anfrage stellen wir den Kontakt zu einem Bestandskunden mit vergleichbarem Objekt her: gleiche Branche, ähnliche Fläche, dieselbe Leistung."
           />
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <ButtonLink to="/kontakt?anliegen=referenzgespraech" size="lg" arrow className="w-full sm:w-auto">
+            <ButtonLink to="/kontakt?anliegen=referenzgespraech" variant="outline" size="lg" arrow className="w-full sm:w-auto">
               Referenzgespräch anfragen
             </ButtonLink>
             <p className="text-slate">

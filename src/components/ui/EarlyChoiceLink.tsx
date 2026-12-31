@@ -43,7 +43,7 @@ export default function EarlyChoiceLink({ name, value, onChoose, ready = true, p
       onKeyUp={(event) => {
         if (event.key === ' ') event.currentTarget.click();
       }}
-      className={cn('cursor-default select-none', className)}
+      className={cn('select-none', className)}
     >
       {children}
     </a>

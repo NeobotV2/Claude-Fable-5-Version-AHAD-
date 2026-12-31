@@ -23,7 +23,7 @@ const LOCAL_SERVICES = [
     desc: 'Büros, Verwaltungen, Praxen und Sozialräume in Donaueschingen und Hüfingen, gereinigt im vereinbarten Intervall und nach einem festen Reinigungsplan.',
   },
   {
-    title: 'Fenster- & Glasreinigung',
+    title: 'Glas- & Fassadenreinigung',
     to: '/leistungen/glas-fassadenreinigung',
     desc: 'Fenster, Rahmen, Glasfronten und Fassadenflächen von Büro- und Gewerbebauten, auch in der Höhe und im Osmose-Verfahren.',
   },
@@ -179,7 +179,7 @@ export default function StandortDonaueschingen() {
         title="Gebäudereinigung in Donaueschingen und Hüfingen"
         lead="Von unserer Zentrale in Villingen-Schwenningen aus übernehmen wir die Reinigung von Büros, Praxen, Gewerbe- und Produktionsflächen in Donaueschingen, Hüfingen, Bräunlingen und den umliegenden Gemeinden der Baar."
         image={IMG.hausmeister}
-        imageAlt="AHAD-Fahrzeuge vor der Zentrale in Villingen-Schwenningen"
+        imageAlt="Drei Fahrzeuge von AHAD Cleaning auf einem Parkplatz"
         crumbs={[{ label: 'Standorte', href: '/standorte' }, { label: 'Donaueschingen' }]}
         cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot?ort=donaueschingen' }}
         secondaryCta={{ label: SITE.phone, href: SITE.phoneHref }}

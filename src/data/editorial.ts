@@ -483,7 +483,7 @@ export const EDITORIAL_ARTICLES = {
       },
       {
         date: '2026-10-18',
-        text: 'Beitrag veröffentlicht, mit dem Stand nach der ersten Verhandlungsrunde vom 9.\u00a0September 2026.',
+        text: 'Leitfaden veröffentlicht, mit dem Stand nach der ersten Verhandlungsrunde vom 9.\u00a0September 2026.',
       },
     ],
     sources: [
@@ -579,7 +579,7 @@ export const EDITORIAL_ARTICLES = {
       ),
     ],
     orientationNote:
-      'Redaktionsstand 23. Dezember 2026. Lohn-, Vertrags- und Haftungsfragen sind im Einzelfall rechtlich zu prüfen; der Beitrag ist keine Rechtsberatung.',
+      'Redaktionsstand 23. Dezember 2026. Lohn-, Vertrags- und Haftungsfragen sind im Einzelfall rechtlich zu prüfen; der Leitfaden ist keine Rechtsberatung.',
     reviewer: noReviewer,
   },
 } as const satisfies Record<EditorialArticleSlug, EditorialArticle>;

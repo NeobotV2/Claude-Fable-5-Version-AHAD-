@@ -94,6 +94,38 @@ test('the reading position also survives a reload and a repeated jump to the sam
   await expect.poll(async () => Math.abs((await y()) - readOn)).toBeLessThan(5);
 });
 
+test('only one filled request button is in view: the header steps back while the page shows its own', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const header = page.getByRole('banner').getByRole('link', { name: 'Besichtigung anfragen' });
+  const background = () => header.evaluate((link) => getComputedStyle(link).backgroundColor);
+  const NONE = 'rgba(0, 0, 0, 0)';
+  await page.goto('/leistungen/baureinigung');
+  await expect.poll(background).toBe(NONE);
+  const width = (await header.boundingBox())?.width;
+  await page.evaluate(() => window.scrollTo({ top: 1500, behavior: 'instant' }));
+  await expect.poll(background).not.toBe(NONE);
+  // Der Wechsel darf die Kopfzeile nicht verschieben.
+  expect((await header.boundingBox())?.width).toBe(width);
+  await page.locator('[data-main-cta="end"]').evaluate((end) => end.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect.poll(background).toBe(NONE);
+  // Ohne eigenen Hauptknopf oben auf der Seite bleibt der in der Kopfzeile gefüllt.
+  await page.goto('/leistungen');
+  await expect.poll(background).not.toBe(NONE);
+});
+
+test('on a phone the fixed bar steps aside where the closing band shows the same buttons', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/leistungen/baureinigung');
+  await page.waitForLoadState('networkidle');
+  const bar = page.locator('[data-page-action="mobile-sticky-cta"]');
+  await page.evaluate(() => window.scrollTo({ top: 1500, behavior: 'instant' }));
+  await expect(bar).toBeVisible();
+  await page.locator('[data-main-cta="end"]').evaluate((band) => band.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(bar).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  await expect(bar).toBeVisible();
+});
+
 test('applicants are offered the application, not a site visit', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/karriere');

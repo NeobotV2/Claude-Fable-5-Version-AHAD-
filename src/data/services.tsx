@@ -173,7 +173,7 @@ export const SERVICES: ServiceData[] = [
       'Baugrobreinigung und Entsorgung von Bauschutt',
       'Baufeinreinigung aller Oberflächen',
       'Fenster und Rahmen, mit Folienentfernung',
-      'Endreinigung vor Übergabe und Abnahme',
+      'Endreinigung vor Übergabe und Abnahme, mit Dokumentation',
       'Flexible Einsatzzeiten nach Bauplan',
       'Abstimmung mit Bauleitung und Gewerken',
     ],
@@ -210,7 +210,6 @@ export const SERVICES: ServiceData[] = [
       'Reinraumreinigung und Reinigung für Medizintechnik in Tuttlingen, Villingen-Schwenningen und Region: nach Ihren SOPs und QM-Vorgaben, mit Nachweisen für Audits.',
     keywords: 'Medizintechnik Reinigung, Reinraumreinigung, ISO Reinigung, Hygienereinigung Produktion',
     image: IMG.brancheMedizin,
-    detailImage: IMG.treppenhaus,
     scopeTitle: 'Reinigung nach Hygieneplan und SOP',
     scope: [
       'Produktions- und Laborflächen',
@@ -267,7 +266,7 @@ export const SERVICES: ServiceData[] = [
       {
         question: 'Was ist ein Stillstandsservice?',
         answer:
-          'Die gründliche Reinigung Ihrer Flächen und Anlagen während geplanter Betriebsruhen, etwa in Betriebsferien oder Wartungsfenstern. Ihr laufender Betrieb wird dadurch nicht gestört.',
+          'Die gründliche Reinigung Ihrer Flächen und Anlagen während geplanter Betriebsruhen, etwa in Betriebsferien oder während einer Wartung. Ihr laufender Betrieb wird dadurch nicht gestört.',
       },
       {
         question: 'Wie schnell können Sie bei akuten Fällen helfen?',
@@ -303,6 +302,7 @@ export const SERVICES: ServiceData[] = [
       'Kontrollgänge und technische Sichtprüfungen',
       'Kleinreparaturen und Lampentausch',
       'Grünpflege und Betreuung der Außenanlagen',
+      'Ein Ansprechpartner für alles',
     ],
     faqs: [
       {
@@ -318,7 +318,7 @@ export const SERVICES: ServiceData[] = [
       {
         question: 'In welchen Orten bieten Sie Winterdienst an?',
         answer:
-          'Von unserer Zentrale in Villingen-Schwenningen aus betreuen wir Gewerbeobjekte in VS und Umgebung, etwa in Bad Dürrheim, Donaueschingen, St. Georgen, Königsfeld, Dauchingen und Brigachtal. Für weiter entfernte Standorte prüfen wir die Einsatzplanung vor dem Angebot.',
+          'Von unserer Zentrale in Villingen-Schwenningen aus betreuen wir Gewerbeobjekte in der Stadt und im Umland, etwa in Bad Dürrheim, Donaueschingen, St. Georgen, Königsfeld, Dauchingen und Brigachtal. Für weiter entfernte Standorte prüfen wir die Einsatzplanung vor dem Angebot.',
       },
       {
         question: 'Was umfasst der Hausmeisterservice?',
@@ -419,7 +419,7 @@ export const DETAIL_SERVICES: ServiceData[] = [
       {
         question: 'Wann ist ein Stillstand sinnvoll?',
         answer:
-          'Für gründliche Reinigungen von Arbeitsräumen, Gruben und Förderanlagen. Viele Betriebe nutzen Wartungsfenster, Wochenenden oder die Betriebsruhe zwischen den Jahren. Diese Termine sollten Sie frühzeitig einplanen.',
+          'Für gründliche Reinigungen von Arbeitsräumen, Gruben und Förderanlagen. Viele Betriebe nutzen geplante Wartungen, Wochenenden oder die Betriebsruhe zwischen den Jahren. Diese Termine sollten Sie frühzeitig einplanen.',
       },
     ],
     ctaTitle: 'Maschinenreinigung anfragen',

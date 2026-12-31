@@ -207,7 +207,7 @@ export default function Unternehmen() {
           </p>
           <Link to="/karriere" className="text-link flex-shrink-0">
             Jobs bei AHAD ansehen
-            <ArrowRight size={17} aria-hidden="true" />
+            <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
       </section>

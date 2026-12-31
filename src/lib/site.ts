@@ -322,8 +322,6 @@ export interface ClientReference {
    * sind (reines Bildzeichen oder sehr feine Wortmarke).
    */
   caption?: string;
-  /** @deprecated Externe Hotlinks vermeiden — Logos lokal unter logo ablegen. */
-  logoUrl?: string;
   verification: PublicationVerification;
 }
 

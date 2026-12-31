@@ -154,20 +154,21 @@ export default function KarriereFunnel() {
 
   const hasDate = data.startDate !== 'Sofort' && data.startDate !== '';
 
-  /** Offene Frage in Schritt 3. „Weiter“ bleibt anklickbar und führt zu ihr. */
-  const [openQuestion, setOpenQuestion] = useState('');
+  /** Nach einem vergeblichen „Weiter“ oder Absenden steht an jeder leeren Stelle, dass sie fehlt. */
+  const [checked, setChecked] = useState(false);
+  useEffect(() => setChecked(false), [step]);
+  const missingChoice = (value: string) => (checked && !value ? t.chooseOne : undefined);
+  const missingText = (value: string) => (checked && !value.trim() ? t.fillIn : undefined);
+  /** „Weiter“ bleibt anklickbar und führt zur ersten offenen Frage. */
   const leaveStep3 = (event: FormEvent) => {
     event.preventDefault();
     const needsTown = data.mobility === NEARBY_ONLY && !data.location.trim();
     const open = !data.experience ? 'experience' : !data.startDate ? 'start' : !data.mobility ? 'mobility' : needsTown ? 'location' : '';
-    setOpenQuestion(open);
     if (!open) return nextStep();
+    setChecked(true);
     const target = document.getElementById(`career-${open}`);
     (target instanceof HTMLInputElement ? target : target?.querySelector<HTMLElement>('button, input'))?.focus();
   };
-  /** Schritt 4: Nach dem ersten Absenden steht an jedem leeren Feld, dass es fehlt. */
-  const [contactChecked, setContactChecked] = useState(false);
-  const missingText = (value: string) => (contactChecked && !value.trim() ? t.fillIn : undefined);
 
   const updateData = (fields: Partial<FunnelData>) => {
     setData(prev => ({ ...prev, ...fields }));
@@ -176,7 +177,7 @@ export default function KarriereFunnel() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (isSubmitting) return;
-    setContactChecked(true);
+    setChecked(true);
     const empty = !data.name.trim() ? 'career-name' : !data.phone.trim() ? 'career-phone' : '';
     if (empty) return document.getElementById(empty)?.focus();
     setIsSubmitting(true);
@@ -198,7 +199,7 @@ export default function KarriereFunnel() {
 
     if (result.ok) {
       forgetForm('application');
-      setContactChecked(false);
+      setChecked(false);
       setIsSuccess(true);
       trackEvent('Application Funnel Success', { language: lang || 'de', jobId: data.jobId || 'initiative' });
       return;
@@ -390,7 +391,7 @@ export default function KarriereFunnel() {
 
             {/* Ein Datum in der Vergangenheit beanstandet der Browser selbst, in der Sprache des Geräts. */}
             <form onSubmit={leaveStep3} className="mt-6 space-y-7">
-              <Question id="career-experience" legend={t.experienceLabel} error={openQuestion === 'experience' && !data.experience ? t.chooseOne : undefined}>
+              <Question id="career-experience" legend={t.experienceLabel} error={missingChoice(data.experience)}>
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   {[
                     { value: 'Ja', label: t.expYes },
@@ -409,7 +410,7 @@ export default function KarriereFunnel() {
                 </div>
               </Question>
 
-              <Question id="career-start" legend={t.startLabel} error={openQuestion === 'start' && !data.startDate ? t.chooseOne : undefined}>
+              <Question id="career-start" legend={t.startLabel} error={missingChoice(data.startDate)}>
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   <button
                     type="button"
@@ -441,7 +442,7 @@ export default function KarriereFunnel() {
                 </div>
               </Question>
 
-              <Question id="career-mobility" legend={t.mobilityLabel} error={openQuestion === 'mobility' && !data.mobility ? t.chooseOne : undefined}>
+              <Question id="career-mobility" legend={t.mobilityLabel} error={missingChoice(data.mobility)}>
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   {[
                     { label: t.mobAuto, value: translations.de.mobAuto },
@@ -467,7 +468,7 @@ export default function KarriereFunnel() {
                     name="location"
                     label={t.locationLabel}
                     aria-required
-                    error={openQuestion === 'location' && !data.location.trim() ? t.fillIn : undefined}
+                    error={missingText(data.location)}
                     maxLength={160}
                     autoComplete="address-level2"
                     value={data.location}
