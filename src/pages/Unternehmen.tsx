@@ -76,7 +76,7 @@ const companyFacts: Fact[] = [
         },
       ]
     : []),
-  // Für viele Einkäufer ein Pflichtpunkt; stand vorher nur in einer eingeklappten Antwort der Startseite.
+  // Für viele Einkäufer ein Pflichtpunkt.
   ...(canPublishVerification(CLAIM_VERIFICATIONS.insurance)
     ? [{ label: 'Versicherung', text: 'Betriebshaftpflichtversicherung' }]
     : []),

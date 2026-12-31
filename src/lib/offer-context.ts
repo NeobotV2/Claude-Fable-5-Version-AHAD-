@@ -64,6 +64,7 @@ export function entryContext(
 const MESSAGE_BY_TOPIC: Record<string, string> = {
   referenzgespraech: 'Ich möchte vorab mit einem Ihrer Kunden sprechen. Branche und Leistung: ',
   aussenanlagen: 'Es geht um die Pflege von Außenanlagen. Ort und Flächen: ',
+  praxisfrage: 'Ich habe eine Frage, die in Ihren Leitfäden fehlt: ',
 };
 
 /** Nachricht beim Öffnen des Kontaktformulars. Geschriebenes bleibt, ein unveränderter Anfang nicht. */

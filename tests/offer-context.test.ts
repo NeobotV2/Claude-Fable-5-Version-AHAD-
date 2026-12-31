@@ -92,7 +92,7 @@ test('a button with its own topic opens the contact form with that topic, but ne
   // Unverändert liegen gelassen: Beim nächsten normalen Aufruf ist das Feld wieder leer.
   assert.equal(openingMessage('', opened), '');
   assert.equal(openingMessage('?anliegen=toString'), '');
-  for (const page of ['src/pages/Referenzen.tsx', 'src/pages/Guentzel.tsx']) {
+  for (const page of ['src/pages/Referenzen.tsx', 'src/pages/Guentzel.tsx', 'src/pages/Fachwissen.tsx']) {
     const topic = read(page).match(/\/kontakt(\?anliegen=[a-z]+)/)?.[1] ?? '';
     assert.notEqual(openingMessage(topic), '', page);
   }

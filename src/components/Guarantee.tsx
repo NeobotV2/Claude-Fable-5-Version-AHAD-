@@ -1,5 +1,5 @@
 import SectionHeading from '@/components/ui/SectionHeading';
-import { GUARANTEES } from '@/lib/site';
+import { canPublishVerification, CLAIM_VERIFICATIONS, GUARANTEES } from '@/lib/site';
 
 /**
  * Das AHAD-Versprechen: Nachbesserung, Festpreis und faire Laufzeit im Wortlaut,
@@ -16,7 +16,11 @@ export default function Guarantee() {
         <SectionHeading
           dark
           title="Drei Zusagen, auf die Sie sich berufen können"
-          lead="Stimmt etwas nicht, erreichen Sie Ihre Objektleitung direkt am Telefon, ohne Ticketsystem und Warteschleife."
+          lead={`Stimmt etwas nicht, erreichen Sie Ihre Objektleitung direkt am Telefon, ohne Ticketsystem und Warteschleife.${
+            canPublishVerification(CLAIM_VERIFICATIONS.insurance)
+              ? ' Für Schäden haben wir eine Betriebshaftpflichtversicherung.'
+              : ''
+          }`}
           className="lg:col-span-5"
         />
         <dl className="border-t border-white/40 lg:col-span-7">

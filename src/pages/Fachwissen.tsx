@@ -125,7 +125,7 @@ export default function Fachwissen() {
           <p className="mt-10 max-w-2xl text-slate leading-relaxed">
             Jeder Leitfaden nennt Quellen, Herausgeber und Prüfdatum. Preise, Intervalle und Fristen sind
             Orientierungswerte und müssen für das Objekt geprüft werden. Ihr Thema fehlt?{' '}
-            <Link to="/kontakt" className="inline-link">
+            <Link to="/kontakt?anliegen=praxisfrage" className="inline-link">
               Praxisfrage senden
             </Link>
           </p>
