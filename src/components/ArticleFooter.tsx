@@ -35,7 +35,8 @@ export default function ArticleFooter({ slug }: { slug: EditorialArticleSlug }) 
             </h2>
             <p className="mt-3 text-body-sm leading-relaxed text-slate">
               {article.orientationNote}
-              {checkedOnce && ` Quellen geprüft am ${formatDate(checkedOnce)}.`} Für Ihren Auftrag gilt die jeweils aktuelle Fassung.
+              {checkedOnce && ` Quellen geprüft am ${formatDate(checkedOnce)}.`} Für Ihren Auftrag gelten Gesetze, Normen
+              und Richtlinien in der jeweils aktuellen Fassung.
             </p>
           </div>
           <ul className="border-t border-navy lg:col-span-8">
