@@ -27,7 +27,7 @@ export interface Feed {
   older: 'idle' | 'loading' | 'failed';
 }
 
-const errorCode = (error: unknown) => (error && typeof error === 'object' && 'code' in error ? String(error.code) : '');
+export const errorCode = (error: unknown) => (error && typeof error === 'object' && 'code' in error ? String(error.code) : '');
 const failure = (error: unknown): LoadState => (errorCode(error) === 'permission-denied' ? 'denied' : 'error');
 const lastOf = <T,>(items: readonly T[]): T | undefined => items[items.length - 1];
 /** Steht `a` in der Abfrage vor `b`? Bei gleichem Zeitpunkt ordnet Firestore nach der Kennung, ebenfalls absteigend. */

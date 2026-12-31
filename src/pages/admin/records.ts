@@ -3,7 +3,7 @@ import { dialable } from '../../lib/phone.ts';
 
 /**
  * Die drei Arten von Eingängen. Hier steht, was Firestore liefert und wie es auf Deutsch
- * heißt; die Anzeige liegt in RecordList.tsx und RecordDetail.tsx. Ohne Firebase und mit
+ * heißt; die Anzeige liegt in RecordRow.tsx und RecordDetail.tsx. Ohne Firebase und mit
  * relativen Importen, damit die Tests die Übersetzung direkt prüfen können.
  */
 export type Area = 'offers' | 'contacts' | 'jobs';
@@ -84,7 +84,7 @@ export interface AdminRecord {
   phone: string;
   email: string;
   /** Nur Bewerbungen: Einwilligung für WhatsApp. */
-  whatsapp: boolean | null;
+  whatsapp: boolean;
   /** Worum es geht, in einer Zeile für die Liste. */
   preview: string;
   /** Ort des Objekts oder Wohnort, für die Liste. */
@@ -154,7 +154,7 @@ const base = (area: Area, id: string, data: Raw) => ({
   phone: text(data.phone),
   email: text(data.email),
   place: text(data.location),
-  whatsapp: null,
+  whatsapp: false,
   message: '',
   status: text(data.status) || 'new',
   mail: data.emailSent !== false ? ('sent' as const) : data.notificationStatus === 'pending' ? ('pending' as const) : ('failed' as const),

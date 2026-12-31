@@ -3,9 +3,8 @@ import { auth, googleProvider, onAuthStateChanged, signInWithPopup, type Firebas
 import Logo from '@/components/Logo';
 import SEO from '@/components/SEO';
 import { Button } from '@/components/ui/Button';
+import { errorCode } from './admin/feed';
 import Inbox from './admin/Inbox';
-
-const errorCode = (error: unknown) => (error && typeof error === 'object' && 'code' in error ? String(error.code) : '');
 
 export default function Admin() {
   const [user, setUser] = useState<FirebaseUser | null>(null);

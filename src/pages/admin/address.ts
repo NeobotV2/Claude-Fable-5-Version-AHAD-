@@ -17,6 +17,14 @@ export interface View {
   open: { area: Area; id: string } | null;
 }
 
+/** Steht am Eintrag im Browserverlauf, wenn jemand einen Eintrag geöffnet hat. */
+export interface Visit {
+  /** Der Fokus geht mit in den Eintrag. */
+  opened: boolean;
+  /** Davor war die Liste zu sehen: „Zurück zur Liste“ ist dann dasselbe wie „Zurück“. */
+  fromList: boolean;
+}
+
 /** So heißen die Arten in der Adresse. Die Mail (api/_lib/admin-link.ts) benutzt dieselben Wörter. */
 const NAME: Record<Area, string> = { offers: 'besichtigungen', contacts: 'nachrichten', jobs: 'bewerbungen' };
 const areaOf = (name: string | null | undefined) => (Object.keys(NAME) as Area[]).find((area) => NAME[area] === name) ?? null;

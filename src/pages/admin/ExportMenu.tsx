@@ -63,7 +63,7 @@ export default function ExportMenu({ feeds }: { feeds: Record<Area, Feed> }) {
         <ChevronDown size={16} className={cn('transition-transform', open && 'rotate-180')} aria-hidden="true" />
       </button>
       {open && (
-        <ul className="absolute end-0 top-full z-10 w-72 max-w-[calc(100vw-2rem)] border border-line bg-white py-1 shadow-lifted">
+        <ul className="absolute end-0 top-full z-20 w-72 max-w-[calc(100vw-2rem)] border border-line bg-white py-1 shadow-lifted">
           {AREAS.map((area) => (
             <li key={area}>
               <button

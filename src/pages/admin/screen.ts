@@ -1,12 +1,12 @@
-import { useEffect, useState, useSyncExternalStore, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 
-/** Was der Posteingang über Bildschirm, Uhr, Tastaturfokus und Maustasten wissen muss. */
+/** Was der Posteingang über Bildschirm, Verbindung, Uhr und Maustasten wissen muss. */
 
 /** Ab hier stehen Liste und Eintrag nebeneinander; dieselbe Grenze wie „lg:“ in Tailwind. */
 const WIDE = '(min-width: 64rem)';
 let lastWide = false;
 /** Beim Drucken zählt die Breite des Papiers. Baute sich die Seite dafür um, verlöre die Liste ihre Stelle. */
-const isWide = () => {
+export const isWide = () => {
   if (!window.matchMedia('print').matches) lastWide = window.matchMedia(WIDE).matches;
   return lastWide;
 };
@@ -46,28 +46,27 @@ export function useMinute(): number {
   return now;
 }
 
-export const LIST_ID = 'liste';
-/** Auf die Zeile. Gibt es sie nicht mehr, auf die an ihrer Stelle, und in einer leeren Liste auf die Liste. */
-export function focusRow(id: string, place: number) {
-  const list = document.getElementById(LIST_ID);
-  const rows = list?.querySelectorAll<HTMLElement>('li > a') ?? [];
-  const target = document.getElementById(id) ?? rows[Math.min(place, rows.length - 1)] ?? list;
-  if (!target) return;
-  target.focus({ preventScroll: true });
-  const { top, bottom } = target.getBoundingClientRect();
-  // Ist sie am Handy schon zu sehen, bleibt die Liste genau da, wo sie war.
-  if (isWide() || bottom <= 0 || top >= window.innerHeight) target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+/**
+ * Fragt vor dem Schließen der Seite nach, solange `pending` gilt. Das Ergebnis stellt die Frage bis zu einem Zeitpunkt ab.
+ * „Anrufen“ und „E-Mail“ verlassen die Seite nicht. Chrome fragte trotzdem: Der Klick zählt dort als Wechsel der Adresse.
+ */
+export function useLeaveWarning(pending: boolean) {
+  const noWarningUntil = useRef(0);
+  useEffect(() => {
+    if (!pending) return;
+    const onClick = ({ target, timeStamp }: Event) => {
+      if (target instanceof Element && target.closest('a[href^="tel:"], a[href^="mailto:"]')) noWarningUntil.current = timeStamp + 1000;
+    };
+    const warn = (event: BeforeUnloadEvent) => event.timeStamp > noWarningUntil.current && event.preventDefault();
+    document.addEventListener('click', onClick);
+    window.addEventListener('beforeunload', warn);
+    return () => {
+      document.removeEventListener('click', onClick);
+      window.removeEventListener('beforeunload', warn);
+    };
+  }, [pending]);
+  return noWarningUntil;
 }
-/** Scrollt die Liste neben dem Eintrag, bis die Zeile zu sehen ist. Nach scrollIntoView begänne die Tabulatortaste in älteren Browsern erst hinter der Zeile. */
-export function showRow(id: string) {
-  const list = document.getElementById(LIST_ID);
-  const row = document.getElementById(id);
-  if (!list || !row) return;
-  const frame = list.getBoundingClientRect();
-  const { top, bottom } = row.getBoundingClientRect();
-  list.scrollTop += Math.min(top - frame.top, 0) || Math.max(bottom - frame.bottom, 0);
-}
-/** An welcher Stelle der Liste der Fokus steht. Knöpfe und Links zwischen den Zeilen zählen zum Anfang. */
-export const placeOf = (target: Element) => Math.max(0, [...document.querySelectorAll(`#${LIST_ID} li > a`)].indexOf(target));
+
 /** Mit Strg oder Befehlstaste öffnet der Klick einen neuen Tab. Dieser hier bleibt dann, wie er ist. */
 export const inThisTab = (event: MouseEvent) => !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);

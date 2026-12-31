@@ -1,23 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { AREA } from '../src/pages/admin/records.ts';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 /** Jeder Status, den die Oberfläche anbietet, muss sich auch speichern lassen — und umgekehrt. */
 test('the admin offers exactly the statuses the database rules accept', () => {
   const rules = read('firestore.rules');
-  const records = read('src/pages/admin/records.ts');
-
-  for (const collection of ['leads', 'offer_leads', 'job_applications']) {
+  for (const { collection, statuses } of Object.values(AREA)) {
     const allowed = rules.match(new RegExp(`match /${collection}/[\\s\\S]*?validManagedUpdate\\(\\[([^\\]]+)\\]`))?.[1];
-    const offered = records.match(new RegExp(`collection: '${collection}',[\\s\\S]*?statuses: \\[([\\s\\S]*?)\\n    \\],`))?.[1];
-    assert.ok(allowed && offered, collection);
-    assert.deepEqual(
-      [...offered.matchAll(/\['([a-z]+)', '[^']+'\]/g)].map((match) => match[1]),
-      [...allowed.matchAll(/'([a-z]+)'/g)].map((match) => match[1]),
-      collection,
-    );
+    assert.ok(allowed, collection);
+    assert.deepEqual(statuses.map(([value]) => value), [...allowed.matchAll(/'([a-z]+)'/g)].map((match) => match[1]), collection);
   }
 });
 

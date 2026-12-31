@@ -1,4 +1,4 @@
-import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { startTransition, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Link, useLocation, useNavigate, type Location } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { auth, signOut, type FirebaseUser } from '@/firebase';
@@ -7,14 +7,15 @@ import { Button } from '@/components/ui/Button';
 import { controlClasses, Select } from '@/components/ui/Form';
 import { useDoubleTapGuard } from '@/lib/funnel-step';
 import { cn } from '@/lib/utils';
-import { readView, viewHash, type View } from './address';
+import { readView, viewHash, type View, type Visit } from './address';
 import ExportMenu from './ExportMenu';
 import type { LoadState } from './feed';
+import { focusRow, LIST_ID, useFocusKeeper } from './focus';
 import { matches, newestFirst } from './listing';
-import { RecordRow } from './RecordList';
 import RecordDetail from './RecordDetail';
+import RecordRow from './RecordRow';
 import { AREA, AREAS, isClosed, recordKey, rowId, type AdminRecord, type Area } from './records';
-import { focusRow, inThisTab, LIST_ID, placeOf, showRow, useMinute, useOnline, useWide } from './screen';
+import { inThisTab, useLeaveWarning, useMinute, useOnline, useWide } from './screen';
 import { isDeletion, useRecords, type Save } from './useRecords';
 
 /** „Besichtigungen und Bewerbungen“; sind es alle, schlicht „Anfragen“. */
@@ -22,6 +23,8 @@ const namesOf = (areas: readonly Area[]) => (areas.length === AREAS.length ? 'An
 
 /** Hinweis in der Liste: gleiche Kanten wie die Zeilen. */
 const NOTE = 'border-line px-gutter py-5 text-body-sm text-slate sm:px-gutter-sm lg:px-5';
+/** Meldung für die ganze Seite. */
+const PROBLEM = 'border-line px-gutter text-body-sm font-medium text-danger sm:px-gutter-sm lg:px-5';
 
 const WATCH_TEXT: Record<LoadState | 'gone', string> = {
   loading: 'Anfrage wird geladen …',
@@ -34,14 +37,6 @@ const WATCH_TEXT: Record<LoadState | 'gone', string> = {
 
 const idOf = ({ area, id }: AdminRecord) => ({ area, id });
 const NO_FILTER = { area: null, all: true } as const;
-
-/** Steht am Eintrag im Browserverlauf, wenn jemand einen Eintrag geöffnet hat. */
-interface Visit {
-  /** Der Fokus geht mit in den Eintrag. */
-  opened: boolean;
-  /** Davor war die Liste zu sehen: „Zurück zur Liste“ ist dann dasselbe wie „Zurück“. */
-  fromList: boolean;
-}
 
 export default function Inbox({ user }: { user: FirebaseUser }) {
   const visit = useLocation() as Location<Visit | null>;
@@ -58,12 +53,13 @@ export default function Inbox({ user }: { user: FirebaseUser }) {
 
   // Nebeneinander steht rechts immer ein Eintrag. Hat niemand einen gewählt, ist es der neueste, beim
   // Suchen der erste Treffer. Das steht nicht in der Adresse: Ein Lesezeichen auf /admin soll morgen
-  // den dann neuesten zeigen. Es gilt, solange in der Adresse derselbe Eintrag steht (`base`).
-  const [preset, setPreset] = useState<{ base: string | null; open: View['open'] } | null>(null);
+  // den dann neuesten zeigen. Es gilt, solange die Adresse dieselbe bleibt (`base`).
+  const [preset, setPreset] = useState<{ base: string; open: View['open'] } | null>(null);
+  const presetBeforeSearch = useRef(preset);
   // Zusammen mit einem Wechsel der Adresse: beides in einem Schritt, denn der Router nimmt sich dafür selbst
   // eine Transition. Sonst öffnete sich dazwischen kurz ein dritter Eintrag.
   const presetWithAddress = (next: typeof preset) => startTransition(() => setPreset(next));
-  const base = view.open && recordKey(view.open);
+  const base = viewHash(address);
   const active = wide && preset?.base === base ? preset : null;
   const opened = active ? active.open : view.open;
   const openKey = opened && recordKey(opened);
@@ -109,10 +105,10 @@ export default function Inbox({ user }: { user: FirebaseUser }) {
 
   if (wide && settled && !opened && list[0]) setPreset({ base, open: idOf(list[0]) });
 
-  const save = openKey ? saves[openKey]?.state : undefined;
+  const save = openKey ? saves[openKey] : undefined;
   /** Beim Löschen ist der Eintrag sofort aus allen Listen. Er bleibt offen, bis der Server geantwortet hat. */
   const [leaving, setLeaving] = useState<AdminRecord | null>(null);
-  const left = leaving && recordKey(leaving) === openKey && isDeletion(save) ? leaving : undefined;
+  const left = leaving && recordKey(leaving) === openKey && isDeletion(save?.state) ? leaving : undefined;
   const record = watched?.record ?? everything.find((item) => recordKey(item) === openKey) ?? left;
 
   const latestKey = useRef(openKey);
@@ -126,69 +122,31 @@ export default function Inbox({ user }: { user: FirebaseUser }) {
 
   // Was noch nicht beim Server ist, ginge mit dem Schließen der Seite verloren.
   const pending = Object.values(saves).some((item) => item?.state === 'saving' || item?.state === 'deleting');
-  const signingOut = useRef(false);
-  useEffect(() => {
-    if (!pending) return;
-    const warn = (event: BeforeUnloadEvent) => !signingOut.current && event.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [pending]);
+  const noWarningUntil = useLeaveWarning(pending);
 
-  const pane = useRef<HTMLElement>(null);
-  const title = useRef<HTMLHeadingElement>(null);
   const row = opened && rowId(opened);
-  /** Stelle des offenen Eintrags in der Liste: Ist er danach gelöscht oder abgeschlossen, geht es dort weiter. */
-  const place = useRef(0);
   const index = list.findIndex((item) => recordKey(item) === openKey);
-  useLayoutEffect(() => {
-    if (index >= 0) place.current = index;
-  }, [index]);
-  const last = useRef({ visit, row });
-  useLayoutEffect(() => {
-    const before = last.current;
-    last.current = { visit, row };
-    // Beim Laden der Seite, beim Suchen und beim Filtern bleibt der Fokus, wo er ist.
-    if (before.visit === visit || (wide && !state?.opened)) return;
-    if (row) {
-      if (row !== before.row && !wide) window.scrollTo({ top: 0, behavior: 'instant' });
-      title.current?.focus({ preventScroll: !wide });
-    } else if (before.row) focusRow(before.row, place.current);
-  }, [visit, row, wide, state]);
-
-  /** Worauf der Fokus steht: Stelle in der Liste oder „im Eintrag“. Nimmt React das Element weg, meldet der Browser kein blur. */
-  const focusAt = useRef<number | 'record' | null>(null);
-  const noFocus = () => void (focusAt.current = null);
-  // Verschwindet es (Zeile abgeschlossen, Knopf erledigt, Eintrag gelöscht), geht es daneben weiter statt am Anfang der Seite.
-  useLayoutEffect(() => {
-    const at = focusAt.current;
-    if (at === null || document.activeElement !== document.body) return;
-    if (opened && (at === 'record' || !wide)) (title.current ?? pane.current)?.focus({ preventScroll: true });
-    else focusRow('', at === 'record' ? place.current : at);
-  });
-
-  // Eine andere Liste beginnt oben. Danach kommt der offene Eintrag ins Bild: Ein Link führt auch zu denen weit unten.
-  useLayoutEffect(() => {
-    document.getElementById(LIST_ID)?.scrollTo(0, 0);
-  }, [view.area, view.all, search]);
-  const listed = settled && wide && index >= 0;
-  useLayoutEffect(() => {
-    if (listed && row) showRow(row);
-  }, [listed, row, view.area, view.all]);
+  const { pane, title, place, inList, inRecord } = useFocusKeeper({ visit, row, index, wide, settled, filters: viewHash({ ...view, open: null }), search });
 
   const addressOf = (next: Partial<View>) => ({ search: visit.search, hash: viewHash({ ...address, ...next }) });
 
   /** Anderer Filter: Der offene Eintrag bleibt, wenn er dazu passt, sonst öffnet der erste der neuen Liste. */
   const filter = (next: Partial<View>) => {
     const target = { ...view, ...next };
-    const fits = opened && (!target.area || opened.area === target.area) && (target.all || !record || !isClosed(record.status));
+    const fits = (open: View['open']) => {
+      if (!open || (target.area && open.area !== target.area)) return false;
+      const item = recordKey(open) === openKey ? record : everything.find((other) => recordKey(other) === recordKey(open));
+      return target.all || !item || !isClosed(item.status);
+    };
+    // Beim Suchen steht rechts ein Treffer und in der Adresse noch der Eintrag davor: Beide müssen passen.
+    const to = addressOf({ ...target, open: fits(view.open) ? view.open : null });
     return {
-      to: addressOf({ ...target, open: fits ? view.open : null }),
+      to,
       apply: () =>
         startTransition(() => {
           setEverywhere(false);
-          if (fits) return;
           const first = listFor(target, search)[0];
-          setPreset(first ? { base: null, open: idOf(first) } : null);
+          setPreset({ base: to.hash, open: fits(opened) ? opened : first ? idOf(first) : null });
         }),
     };
   };
@@ -198,10 +156,13 @@ export default function Inbox({ user }: { user: FirebaseUser }) {
     if (!found.some((item) => recordKey(item) === openKey)) setPreset({ base, open: found[0] ? idOf(found[0]) : null });
   };
   const searchFor = (text: string) => {
+    if (!searching) presetBeforeSearch.current = preset;
     setSearch(text);
     if (text.trim()) return openHit(listFor(view, text));
+    // Wieder leer: Es öffnet sich, was vor der Suche offen war, wenn es das noch gibt.
+    const before = presetBeforeSearch.current;
     setEverywhere(false);
-    setPreset(null);
+    setPreset(everything.some((item) => before?.open && recordKey(item) === recordKey(before.open)) ? before : null);
   };
   const searchEverywhere = () => {
     setEverywhere(true);
@@ -210,9 +171,13 @@ export default function Inbox({ user }: { user: FirebaseUser }) {
 
   /** Beim sehr schnellen zweiten Tippen ist der Browser schon einen Schritt weiter als die Seite. Der erste Eintrag im Verlauf hat keinen Schlüssel. */
   const isAhead = () => (window.history.state?.key ?? 'default') !== visit.key;
+  const closed = useRef<typeof visit | null>(null);
   const closeRecord = () => {
-    if (!state?.fromList) navigate(addressOf({ open: null }), { replace: true });
-    else if (!isAhead()) navigate(-1);
+    if (!state?.fromList) return navigate(addressOf({ open: null }), { replace: true });
+    // Nur einmal je Besuch: „Zurück“ dauert einen Moment, und ein zweiter Tipp darin führte aus der Verwaltung hinaus.
+    if (closed.current === visit) return;
+    closed.current = visit;
+    navigate(-1);
   };
 
   const remove = async (target: AdminRecord) => {
@@ -221,23 +186,25 @@ export default function Inbox({ user }: { user: FirebaseUser }) {
     // Was nachrückt, auch wenn der Eintrag nach dem Abschließen schon nicht mehr in der Liste stand.
     const rest = list.filter((item) => recordKey(item) !== recordKey(target));
     const next = rest[Math.min(place.current, rest.length - 1)] ?? null;
-    const openHere = () => readView(window.location.hash).open?.id;
-    const before = openHere();
+    const addressNow = () => readView(window.location.hash);
+    const before = addressNow().open?.id;
     setLeaving(target);
     // Wer inzwischen selbst weitergeklickt hat, bleibt dort. Die Adresse weiß es einen Moment früher als die Seite.
-    if (!(await store.remove(target)) || latestKey.current !== recordKey(target) || openHere() !== before) return;
+    if (!(await store.remove(target)) || latestKey.current !== recordKey(target) || addressNow().open?.id !== before) return;
     if (!wide) return closeRecord();
-    presetWithAddress({ base: null, open: next && idOf(next) });
-    navigate({ search: visit.search, hash: viewHash({ ...readView(window.location.hash), open: null }) }, { replace: true });
+    // War er nur ein Treffer der Suche, steht in der Adresse noch der Eintrag davor. Der bleibt.
+    const hash = viewHash({ ...addressNow(), ...(before === target.id && { open: null }) });
+    presetWithAddress({ base: hash, open: next && idOf(next) });
+    navigate({ search: visit.search, hash }, { replace: true });
   };
 
   const signOutHere = async () => {
     if (pending && !window.confirm('Eine Änderung ist noch nicht gespeichert und geht verloren. Trotzdem abmelden?')) return;
-    signingOut.current = true;
+    noWarningUntil.current = Infinity;
     try {
       await signOut(auth);
     } catch (error) {
-      signingOut.current = false;
+      noWarningUntil.current = 0;
       console.error('Logout error:', error);
     }
   };
@@ -263,15 +230,21 @@ export default function Inbox({ user }: { user: FirebaseUser }) {
   };
 
   /** So öffnet sich ein Eintrag, aus der Liste wie aus einer Meldung. */
-  const opening = (item: AdminRecord, filters: Partial<View> = {}) => ({
+  const opening = (item: AdminRecord, filters: Partial<View> = {}, alongWith?: () => void) => ({
     to: addressOf({ ...filters, open: idOf(item) }),
     // Nebeneinander führt „Zurück“ zum Eintrag davor, etwa zu einem versehentlich abgeschlossenen; am Handy zur Liste.
-    replace: !wide && view.open !== null,
-    state: { opened: true, fromList: !view.open } satisfies Visit,
+    // Derselbe noch einmal ist kein neuer Schritt.
+    replace: recordKey(item) === openKey || (!wide && view.open !== null),
+    state: { opened: true, fromList: !opened } satisfies Visit,
     onClick: (event: MouseEvent) => {
       if (!inThisTab(event)) return;
-      if (isAhead()) event.preventDefault();
-      else presetWithAddress(null);
+      if (isAhead()) return event.preventDefault();
+      // Was von selbst offen war, steht noch nicht in der Adresse. Auch dorthin soll „Zurück“ führen.
+      if (opened && !view.open && openKey !== recordKey(item)) {
+        navigate(addressOf({ open: opened }), { replace: true, state: { opened: true, fromList: false } satisfies Visit });
+      }
+      alongWith?.();
+      presetWithAddress(null);
     },
   });
 
@@ -284,7 +257,7 @@ export default function Inbox({ user }: { user: FirebaseUser }) {
             record={item}
             link={opening(item)}
             current={recordKey(item) === openKey}
-            save={saves[recordKey(item)]?.state}
+            save={saves[recordKey(item)]}
             now={now}
           />
         ))}
@@ -296,6 +269,8 @@ export default function Inbox({ user }: { user: FirebaseUser }) {
     (item): item is Save => (item?.state === 'failed' || item?.state === 'deleteFailed') && recordKey(item.record) !== openKey,
   );
 
+  const disconnected = !online && AREAS.some((area) => feeds[area].state === 'ready');
+  const onTop = !wide && opened !== null;
   const things = view.area ? AREA[view.area].name : 'Anfragen';
   const offline = inState('offline');
   let notice = '';
@@ -361,18 +336,16 @@ export default function Inbox({ user }: { user: FirebaseUser }) {
       {/* Am Handy zwei Zeilen: Titel und Export, darunter Konto und Abmelden. */}
       <header className={cn('flex flex-wrap items-center gap-x-6 border-b border-line px-gutter py-1.5 sm:flex-nowrap sm:px-gutter-sm lg:px-5 lg:py-3', opened && !denied && 'max-lg:hidden')}>
         <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-x-4">
-          <div className="flex min-h-11 items-center gap-3 whitespace-nowrap">
+          {/* Auf sehr schmalen Bildschirmen eine eigene Zeile: Sonst rückte alles nach unten, sobald „4 neu“ erscheint. */}
+          <div className="flex min-h-11 items-center gap-3 whitespace-nowrap max-[22rem]:w-full">
             <h1 className="text-xl font-bold text-navy">Anfragen</h1>
             {fresh && (
               // Führt zum jüngsten, den noch niemand bearbeitet hat, auch wenn er weit unten steht.
               <Link
-                {...opening(newOnes[0], { area: address.area === newOnes[0].area ? address.area : null })}
-                onClick={(event) => {
-                  if (!inThisTab(event)) return;
+                {...opening(newOnes[0], { area: address.area === newOnes[0].area ? address.area : null }, () => {
                   setSearch('');
                   setEverywhere(false);
-                  presetWithAddress(null);
-                }}
+                })}
                 className="inline-link inline-flex min-h-11 items-center text-body-sm"
               >
                 {fresh} neu
@@ -392,14 +365,14 @@ export default function Inbox({ user }: { user: FirebaseUser }) {
         </div>
       </header>
 
-      {/* Über Liste und Eintrag, am Handy oben mitlaufend: So ist es in jeder Ansicht zu sehen. */}
-      <div className="max-lg:sticky max-lg:top-0 max-lg:z-10 max-lg:bg-white print:hidden">
-        <p role="status" className="px-gutter text-body-sm font-medium text-danger not-empty:border-b not-empty:border-line not-empty:py-2.5 sm:px-gutter-sm lg:px-5">
-          {!online && AREAS.some((area) => feeds[area].state === 'ready') && 'Keine Internetverbindung. Änderungen werden nachgeholt, wenn die Seite offen bleibt.'}
+      {/* Am unteren Rand: Kommt eine Meldung dazu, verrutscht darüber nichts. Nur wo unten schon „Anrufen“ steht, kommt sie nach oben. */}
+      <div className={cn('sticky z-10 bg-white print:hidden', onTop ? 'top-0' : 'order-last bottom-0', !onTop && (disconnected || failed.length > 0) && 'pb-[env(safe-area-inset-bottom)]')}>
+        <p role="status" className={cn(PROBLEM, 'not-empty:py-2.5', onTop ? 'not-empty:border-b' : 'not-empty:border-t')}>
+          {disconnected && 'Keine Internetverbindung'}
         </p>
         <div role="alert">
           {failed.map(({ state: problem, record: item }) => (
-            <p key={recordKey(item)} className="flex items-center gap-4 border-b border-line px-gutter py-1 text-body-sm font-medium text-danger sm:px-gutter-sm lg:px-5">
+            <p key={recordKey(item)} className={cn(PROBLEM, 'flex items-center gap-4 py-1', onTop ? 'border-b' : 'border-t')}>
               {`${item.title || 'Ohne Namen'}: ${problem === 'failed' ? 'Status nicht gespeichert.' : 'Nicht gelöscht.'}`}
               <Link {...opening(item)} className="inline-link inline-flex min-h-11 items-center">
                 Öffnen
@@ -466,8 +439,7 @@ export default function Inbox({ user }: { user: FirebaseUser }) {
             <div
               id={LIST_ID}
               tabIndex={-1}
-              onFocus={({ target }) => void (focusAt.current = placeOf(target))}
-              onBlur={noFocus}
+              {...inList}
               className="focus-visible:-outline-offset-2 lg:relative lg:min-h-0 lg:flex-1 lg:overflow-y-auto"
             >
               {content}
@@ -479,8 +451,7 @@ export default function Inbox({ user }: { user: FirebaseUser }) {
             key={openKey}
             ref={pane}
             tabIndex={-1}
-            onFocus={() => void (focusAt.current = 'record')}
-            onBlur={noFocus}
+            {...inRecord}
             aria-label="Ausgewählte Anfrage"
             className={cn('outline-none lg:relative lg:min-h-0 lg:overflow-y-auto print:overflow-visible', !opened && 'max-lg:hidden')}
           >

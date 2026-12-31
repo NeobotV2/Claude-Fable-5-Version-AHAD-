@@ -47,7 +47,7 @@ npm run test:e2e        # Playwright/axe; benötigt Chromium und einen Build
 | `api/send-email.ts` | Server-only Leadannahme, Idempotenz, Rate Limit und Benachrichtigung |
 | `api/_lib/lead-validation.ts` | Strikte Payload-Schemas für Kontakt, Angebot und Bewerbung |
 | `firestore.rules` | Server-only Creates und begrenzte Adminrechte |
-| `src/pages/admin/` | Posteingang für Anfragen und Bewerbungen: `feed.ts` liest, `useRecords.ts` ändert und löscht, `records.ts` übersetzt die Datensätze |
+| `src/pages/admin/` | Posteingang für Anfragen und Bewerbungen: `feed.ts` liest, `useRecords.ts` ändert und löscht, `records.ts` übersetzt die Datensätze, `focus.ts` führt Tastatur und Bildlauf |
 | `scripts/prerender.mjs` | Fail-closed Windows-/Linux-Prerendering |
 | `scripts/check-performance-budget.mjs` | Post-Build-Qualitäts- und Performancebudgets |
 | `tests/` | Unit-, Route-/Claim- und Playwright-/axe-Regressionstests; `tests/admin/` ersetzt Firebase für die Browsertests des Posteingangs |

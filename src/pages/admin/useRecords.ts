@@ -10,7 +10,10 @@ export const isDeletion = (state?: SaveState) => state === 'deleting' || state =
 export interface Save {
   state: SaveState;
   record: AdminRecord;
+  /** Noch keine Antwort. Ohne Verbindung meldet Firestore gar nichts, auch keinen Fehler: Die Änderung liegt dann nur in dieser Seite. */
+  slow: boolean;
 }
+const SLOW_AFTER_MS = 8000;
 
 const START: Feed = { state: 'loading', records: [], end: null, older: 'idle' };
 
@@ -54,11 +57,15 @@ export function useRecords(user: FirebaseUser, open: View['open']) {
     const key = recordKey(record);
     const turn = (latest.current[key] ?? 0) + 1;
     latest.current[key] = turn;
-    const mark = (state: SaveState | undefined) => {
-      if (latest.current[key] === turn) setSaves((current) => ({ ...current, [key]: state && { state, record } }));
+    const mark = (state: SaveState | undefined, slow = false) => {
+      if (latest.current[key] === turn) setSaves((current) => ({ ...current, [key]: state && { state, record, slow } }));
     };
-    mark(first);
-    return mark;
+    mark(first, !navigator.onLine);
+    const timer = window.setTimeout(() => mark(first, true), SLOW_AFTER_MS);
+    return (state: SaveState | undefined) => {
+      window.clearTimeout(timer);
+      mark(state);
+    };
   };
 
   /** Eine Fehlermeldung, die am offenen Eintrag stand, ist gelesen und kommt nicht wieder. */

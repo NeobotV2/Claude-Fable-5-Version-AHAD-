@@ -36,6 +36,8 @@ async function openInbox(page: Page, { path = '/admin', ...setup }: { path?: str
   await page.goto(path);
 }
 const writes = (page: Page) => page.evaluate(() => (window as unknown as { __admin: { writes: { type: string; path: string; data?: Data }[] } }).__admin.writes);
+/** Ab jetzt antwortet der Ersatz für Firebase anders. */
+const setUp = (page: Page, next: object) => page.evaluate((value) => Object.assign((window as unknown as { __admin: object }).__admin, value), next);
 /** Eine Änderung in der Datenbank, die nicht von dieser Seite kommt. */
 const change = (page: Page, collection: string, id: string, data: Data | null) =>
   page.evaluate(([name, key, value]) => (window as unknown as { __change: (...args: unknown[]) => void }).__change(name, key, value), [collection, id, data] as const);
@@ -108,7 +110,7 @@ test('whoever has moved on still learns that a change did not arrive', async ({ 
   await expect(row).toContainText('Abgeschlossen · wird gespeichert …');
   await list(page).getByRole('link', { name: /Hausverwaltung Muster/ }).click();
   await expect(alerts(page)).toHaveText(/^Muster Präzisionstechnik GmbH: Status nicht gespeichert\.\s*Öffnen$/);
-  await expect(row).toContainText('Nicht gespeichert');
+  await expect(row).toContainText('Neu');
   await alerts(page).getByRole('link', { name: 'Öffnen' }).click();
   await expect(detail(page).getByRole('heading', { name: 'Muster Präzisionstechnik GmbH' })).toBeFocused();
   await expect(alerts(page)).toHaveText('Nicht gespeichert. Bitte noch einmal wählen.');
@@ -121,30 +123,103 @@ test('a change that waits for the connection says so, and closing the page asks 
   await openInbox(page, { writeDelay: 60_000 });
   await detail(page).getByRole('button', { name: 'Kontaktiert' }).click();
   await expect(detail(page).getByText('Wird gespeichert …')).toBeVisible();
+  // Auch wer schon weiterliest, sieht es: an der Zeile und beim Zurückkommen.
+  const row = list(page).getByRole('link', { name: /Muster Präzisionstechnik GmbH/ });
+  await list(page).getByRole('link', { name: /Hausverwaltung Muster/ }).click();
+  await expect(row).toContainText('Kontaktiert · wird gespeichert …');
   await page.clock.fastForward(9000);
+  await expect(row).toContainText('Kontaktiert · noch nicht gespeichert');
+  await row.click();
   await expect(detail(page).getByText('Noch nicht gespeichert. Seite offen lassen.')).toBeVisible();
 
+  // Meldet schon der Browser, dass die Verbindung fehlt, steht es sofort da.
   await context.setOffline(true);
-  await expect(page.getByText('Keine Internetverbindung. Änderungen werden nachgeholt, wenn die Seite offen bleibt.')).toBeVisible();
+  await expect(page.getByText('Keine Internetverbindung')).toBeVisible();
+  await detail(page).getByRole('button', { name: 'Besichtigt' }).click();
+  await expect(detail(page).getByText('Noch nicht gespeichert. Seite offen lassen.')).toBeVisible();
   await context.setOffline(false);
-  await expect(page.getByText(/Keine Internetverbindung/)).toHaveCount(0);
+  await expect(page.getByText('Keine Internetverbindung')).toHaveCount(0);
 
   const [question] = await Promise.all([page.waitForEvent('dialog'), page.close({ runBeforeUnload: true })]);
   expect(question.type()).toBe('beforeunload');
   await question.accept();
 });
 
-test('on a laptop, Back leads to the request read before, even if it was closed by mistake', async ({ page }) => {
+test('calling and writing ask nothing, even while a change is still on its way', async ({ page }) => {
+  await openInbox(page, { writeDelay: 60_000 });
+  await detail(page).getByRole('button', { name: 'Kontaktiert' }).click();
+  await expect(detail(page).getByText('Wird gespeichert …')).toBeVisible();
+  // Dem Link zu folgen riefe das Betriebssystem. Ob der Browser fragen würde, zeigt sich schon davor.
+  await page.evaluate(() => {
+    const target = window as unknown as { asks: () => boolean; asked: boolean[] };
+    target.asks = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+    target.asked = [target.asks()];
+    document.addEventListener('click', (event) => {
+      event.preventDefault();
+      target.asked.push(target.asks());
+    });
+  });
+  await detail(page).getByRole('link', { name: '+49 7721 000001 anrufen' }).click();
+  await detail(page).getByRole('link', { name: 'E-Mail schreiben' }).click();
+  expect(await page.evaluate(() => (window as unknown as { asked: boolean[] }).asked)).toEqual([true, false, false]);
+});
+
+test('messages for the whole page move nothing under the mouse', async ({ page, context }) => {
+  await openInbox(page, { rejectWrites: true, writeDelay: 300 });
+  const places = async () => [(await detail(page).getByRole('group', { name: 'Status' }).boundingBox())!.y, (await list(page).getByRole('listitem').first().boundingBox())!.y];
+  await detail(page).getByRole('button', { name: 'Kontaktiert' }).click();
+  await list(page).getByRole('link', { name: /Hausverwaltung Muster/ }).click();
+  await expect(detail(page).getByRole('heading', { name: 'Hausverwaltung Muster' })).toBeFocused();
+  const before = await places();
+  await expect(alerts(page)).toHaveCount(1);
+  await context.setOffline(true);
+  await expect(page.getByText('Keine Internetverbindung')).toBeInViewport({ ratio: 1 });
+  expect(await places()).toEqual(before);
+
+  // Am Handy ebenso, solange die Liste zu sehen ist.
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.getByRole('button', { name: 'Zurück zur Liste' }).click();
+  const top = async () => (await list(page).getByRole('listitem').first().boundingBox())!.y;
+  await expect(page.getByText('Keine Internetverbindung')).toBeInViewport({ ratio: 1 });
+  const without = await top();
+  await context.setOffline(false);
+  await expect(page.getByText('Keine Internetverbindung')).toHaveCount(0);
+  expect(await top()).toBe(without);
+});
+
+test('on a laptop, Back leads to the request before, even if it had opened by itself and was closed by mistake', async ({ page }) => {
   await openInbox(page);
-  await list(page).getByRole('link', { name: /Muster Präzisionstechnik GmbH/ }).click();
   await detail(page).getByRole('button', { name: 'Abgeschlossen' }).click();
   await expect(list(page).getByText('Muster Präzisionstechnik GmbH')).toHaveCount(0);
-  await list(page).getByRole('link', { name: /Hausverwaltung Muster/ }).click();
-  await expect(detail(page).getByRole('heading', { name: 'Hausverwaltung Muster' })).toBeVisible();
+  const next = list(page).getByRole('link', { name: /Hausverwaltung Muster/ });
+  await next.click();
+  await expect(detail(page).getByRole('heading', { name: 'Hausverwaltung Muster' })).toBeFocused();
+  // Derselbe noch einmal ist kein neuer Schritt. Kurz warten: Ein Doppelklick zählt ohnehin nicht.
+  await page.waitForTimeout(600);
+  await next.click();
   await page.goBack();
   await expect(detail(page).getByRole('heading', { name: 'Muster Präzisionstechnik GmbH' })).toBeVisible();
   await detail(page).getByRole('button', { name: 'Neu' }).click();
   await expect(list(page).getByRole('link', { name: /Muster Präzisionstechnik GmbH/ })).toBeVisible();
+
+  // Im schmalen Fenster führt „Zurück zur Liste“ zur Liste, nicht zur Anfrage davor.
+  await next.click();
+  await expect(detail(page).getByRole('heading', { name: 'Hausverwaltung Muster' })).toBeFocused();
+  await page.setViewportSize({ width: 800, height: 720 });
+  await page.getByRole('button', { name: 'Zurück zur Liste' }).click();
+  await expect(next).toBeFocused();
+});
+
+test('after Back over a filter change, the open request belongs to the list again', async ({ page }) => {
+  await openInbox(page, { data: { leads: { c1: message() }, job_applications: { j1: job({ status: 'new' }), j2: job({ name: 'Piotr Muster', status: 'new', createdAt: at('2026-12-21T09:12:00+01:00') }) } } });
+  await page.getByLabel('Art').selectOption('Bewerbungen');
+  await list(page).getByRole('link', { name: /Piotr Muster/ }).click();
+  await expect(detail(page).getByRole('heading', { name: 'Piotr Muster' })).toBeFocused();
+  await page.getByLabel('Art').selectOption('Nachrichten');
+  await expect(detail(page).getByRole('heading', { name: 'Hausverwaltung Muster' })).toBeVisible();
+  await page.goBack();
+  await expect(detail(page).getByRole('heading', { name: 'Amira Beispiel' })).toBeVisible();
+  await expect(list(page).getByRole('link', { name: /Amira Beispiel/ })).toHaveAttribute('aria-current', 'true');
 });
 
 test('deleting asks first, is logged and opens the next request', async ({ page }) => {
@@ -173,8 +248,13 @@ test('deleting asks first, is logged and opens the next request', async ({ page 
 test('a failed deletion keeps the request and says so', async ({ page }) => {
   await openInbox(page, { rejectWrites: true });
   page.once('dialog', (dialog) => dialog.accept());
-  await detail(page).getByRole('button', { name: 'Anfrage löschen' }).click();
+  await page.setViewportSize({ width: 1280, height: 600 });
+  const button = detail(page).getByRole('button', { name: 'Anfrage löschen' });
+  // Nur gerade bis zum Knopf geblättert: Die Meldung ist trotzdem zu sehen.
+  await button.evaluate((element) => element.scrollIntoView({ block: 'end', behavior: 'instant' }));
+  await button.click();
   await expect(alerts(page)).toHaveText('Nicht gelöscht. Bitte noch einmal versuchen.');
+  await expect(alerts(page)).toBeInViewport({ ratio: 1 });
   await expect(detail(page).getByRole('button', { name: 'Anfrage löschen' })).toBeFocused();
   await expect(list(page).getByRole('link', { name: /Muster Präzisionstechnik GmbH/ })).toBeVisible();
 });
@@ -183,7 +263,7 @@ test('a deletion right after a status change is not mixed up with it', async ({ 
   await openInbox(page, { writeDelay: 300 });
   page.on('dialog', (dialog) => void dialog.accept());
   await detail(page).getByRole('button', { name: 'Kontaktiert' }).click();
-  await page.evaluate(() => Object.assign((window as unknown as { __admin: object }).__admin, { writeDelay: 1200 }));
+  await setUp(page, { writeDelay: 1200 });
   await detail(page).getByRole('button', { name: 'Anfrage löschen' }).click();
   // Die Antwort auf den Status kommt, während das Löschen noch läuft.
   await page.waitForTimeout(600);
@@ -260,14 +340,71 @@ test('the number of new ones leads to the next one, wherever it stands', async (
   await expect(page.getByRole('link', { name: '1 neu' })).toHaveCount(0);
 });
 
-test('clearing the search brings back the request that was open before', async ({ page }) => {
-  await openInbox(page);
-  await list(page).getByRole('link', { name: /Hausverwaltung Muster/ }).click();
-  await expect(detail(page).getByRole('heading', { name: 'Hausverwaltung Muster' })).toBeFocused();
-  await page.getByLabel('Suchen').fill('Präzision');
-  await expect(detail(page).getByRole('heading', { name: 'Muster Präzisionstechnik GmbH' })).toBeVisible();
-  await page.getByLabel('Suchen').fill('');
-  await expect(detail(page).getByRole('heading', { name: 'Hausverwaltung Muster' })).toBeVisible();
+test.describe('clearing the search', () => {
+  const [a, b, c] = ['Autohaus', 'Bäckerei', 'Druckerei'].map((company, i) => message({ company, status: 'new', createdAt: at(`2026-12-29T1${2 - i}:00:00+01:00`) }));
+  const opened = (page: Page, name: string) => expect(detail(page).getByRole('heading', { name })).toBeVisible();
+
+  test('brings back the request that was open before', async ({ page }) => {
+    await openInbox(page, { data: { leads: { a, b, c } } });
+    page.on('dialog', (dialog) => void dialog.accept());
+    await list(page).getByRole('link', { name: /Druckerei/ }).click();
+    await expect(detail(page).getByRole('heading', { name: 'Druckerei' })).toBeFocused();
+    const field = page.getByLabel('Suchen');
+    await field.fill('Bäckerei');
+    await opened(page, 'Bäckerei');
+    await field.fill('');
+    await opened(page, 'Druckerei');
+
+    // Auch wenn dabei ein Treffer gelöscht wurde.
+    await field.fill('Bäckerei');
+    await detail(page).getByRole('button', { name: 'Nachricht löschen' }).click();
+    await expect(detail(page)).toBeEmpty();
+    await field.fill('');
+    await opened(page, 'Druckerei');
+  });
+
+  test('also brings back what had opened by itself, unless it is gone', async ({ page }) => {
+    await openInbox(page, { data: { leads: { a, b, c } } });
+    page.on('dialog', (dialog) => void dialog.accept());
+    await detail(page).getByRole('button', { name: 'Abgeschlossen' }).click();
+    await expect(list(page).getByText('Autohaus')).toHaveCount(0);
+    const field = page.getByLabel('Suchen');
+    await field.fill('Druckerei');
+    await opened(page, 'Druckerei');
+    await field.fill('');
+    await opened(page, 'Autohaus');
+
+    // Gelöscht, während gesucht wurde.
+    await detail(page).getByRole('button', { name: 'Neu' }).click();
+    await field.fill('Autohaus');
+    await detail(page).getByRole('button', { name: 'Nachricht löschen' }).click();
+    await expect(detail(page)).toBeEmpty();
+    await field.fill('');
+    await opened(page, 'Bäckerei');
+  });
+
+  test('never opens a closed request under „Offen“', async ({ page }) => {
+    await openInbox(page, { path: '/admin#status=alle&eintrag=bewerbungen.j1', data: { leads: { a, b }, job_applications: { j1: job() } } });
+    await opened(page, 'Amira Beispiel');
+    await page.getByLabel('Suchen').fill('Bäckerei');
+    await list(page).getByRole('link', { name: /^Offen/ }).click();
+    await opened(page, 'Bäckerei');
+    await page.getByLabel('Suchen').fill('');
+    await opened(page, 'Autohaus');
+    await expect(list(page).getByRole('link', { name: /Autohaus/ })).toHaveAttribute('aria-current', 'true');
+    await expect(page).toHaveURL(/\/admin$/);
+  });
+
+  test('keeps the row of the open request in view', async ({ page }) => {
+    const some = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`c${i}`, message({ company: `Firma ${i}`, createdAt: at(new Date(Date.UTC(2026, 11, 29) - i * 3_600_000).toISOString()) })]));
+    await openInbox(page, { data: { leads: some } });
+    await page.getByLabel('Suchen').fill('Firma 3');
+    const row = list(page).getByRole('link', { name: /Firma 35 / });
+    await row.click();
+    await page.getByLabel('Suchen').fill('');
+    await expect(list(page).getByRole('listitem')).toHaveCount(40);
+    await expect(row).toBeInViewport({ ratio: 1 });
+  });
 });
 
 test('keyboard: Enter leads into the open request, and the way back leads to its row', async ({ page }) => {
@@ -412,8 +549,19 @@ test('one failing kind does not hide the others', async ({ page }) => {
   await expect(list(page).getByRole('link', { name: /Muster Präzisionstechnik GmbH/ })).toBeVisible();
 });
 
-test('a link opens a request that is not in the list, and says so when it is gone', async ({ page }) => {
-  await openInbox(page, { path: '/admin#eintrag=bewerbungen.j1' });
+test('what did not load can be asked for again', async ({ page }) => {
+  await openInbox(page, { path: '/admin#eintrag=nachrichten.c1', modes: { leads: 'error' } });
+  await expect(detail(page)).toContainText('Die Anfrage konnte nicht geladen werden.');
+  await setUp(page, { modes: {} });
+  await page.getByRole('button', { name: 'Erneut laden' }).click();
+  await expect(list(page).getByRole('link', { name: /Hausverwaltung Muster/ })).toBeVisible();
+  await expect(detail(page).getByRole('heading', { name: 'Hausverwaltung Muster' })).toBeVisible();
+  await expect(alerts(page)).toHaveCount(0);
+});
+
+test('the link in the mail leads through the sign-in to its request, even if the list does not show it, and says so when it is gone', async ({ page }) => {
+  await openInbox(page, { path: '/admin#eintrag=bewerbungen.j1', mode: 'signedOut' });
+  await page.getByRole('button', { name: 'Mit Google anmelden' }).click();
   await expect(detail(page).getByRole('heading', { name: 'Amira Beispiel' })).toBeVisible();
   await openInbox(page, { path: '/admin#eintrag=bewerbungen.weg' });
   await page.reload();
@@ -446,6 +594,19 @@ test.describe('more than 100', () => {
     await expect(list(page).getByText('Ältere Bewerbungen sind noch nicht geladen.')).toBeVisible();
   });
 
+  test('older ones that did not load can be asked for again', async ({ page }) => {
+    await openInbox(page, { data: { job_applications: many } });
+    const older = list(page).getByRole('button', { name: 'Ältere laden' });
+    await expect(older).toBeVisible();
+    await setUp(page, { mode: 'error' });
+    await older.click();
+    await expect(alerts(page)).toHaveText('Nicht geladen. Bitte noch einmal versuchen.');
+    await expect(list(page).getByRole('listitem')).toHaveCount(100);
+    await setUp(page, { mode: 'ready' });
+    await older.click();
+    await expect(list(page).getByRole('listitem')).toHaveCount(120);
+  });
+
   test('the notice stands where the list stops being complete, and the export says so too', async ({ page }) => {
     // Bewerbung 99 kam am 25. Dezember, die Besichtigung am 1.: Dazwischen fehlen 20 Bewerbungen.
     await openInbox(page, { data: { job_applications: many, offer_leads: { o1: offer({ createdAt: at('2026-12-01T08:00:00+01:00') }) } } });
@@ -474,7 +635,7 @@ test.describe('more than 100', () => {
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
   const many = Object.fromEntries(
-    Array.from({ length: 30 }, (_, i) => [`c${i}`, message({ company: `Firma ${i}`, status: 'new', createdAt: at(new Date(Date.UTC(2026, 11, 29) - i * 3_600_000).toISOString()) })]),
+    Array.from({ length: 30 }, (_, i) => [`c${i}`, message({ company: `Firma ${i}`, phone: '07721 000003', status: 'new', createdAt: at(new Date(Date.UTC(2026, 11, 29) - i * 3_600_000).toISOString()) })]),
   );
 
   test('list, tap, call, and back to the same place in the list', async ({ page }) => {
@@ -487,6 +648,7 @@ test.describe('on a phone', () => {
     await row.click();
     await expect(page.getByRole('heading', { name: 'Firma 20' })).toBeFocused();
     await expect(list(page)).toBeHidden();
+    await expect(page.getByRole('link', { name: 'Anrufen' })).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
     // „Zurück“ am Gerät und „Zurück zur Liste“ auf der Seite führen beide an dieselbe Stelle.
@@ -504,7 +666,7 @@ test.describe('on a phone', () => {
     await list(page).getByRole('link', { name: /^Alle/ }).click();
     const first = list(page).getByRole('link', { name: /Muster Präzisionstechnik GmbH/ });
     await first.click();
-    await page.mouse.wheel(0, 600);
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
     await page.goBack();
     await expect(first).toBeInViewport();
     await expect(first).toBeFocused();
@@ -579,11 +741,21 @@ test.describe('on a phone', () => {
     await page.waitForTimeout(600);
     await page.getByRole('button', { name: 'Zurück zur Liste' }).tap();
     await expect(row).toBeFocused();
+
+    // Zwei Klicks, bevor sich die Seite überhaupt ändern konnte: „n neu“ ist ein Schritt, und zurück geht es nur bis zur Liste.
+    const twice = (element: HTMLElement | SVGElement) => [1, 2].forEach(() => element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })));
+    await page.getByRole('link', { name: '31 neu' }).evaluate(twice);
+    await expect(page.getByRole('heading', { name: 'Muster Präzisionstechnik GmbH' })).toBeVisible();
+    await page.waitForTimeout(600);
+    await page.getByRole('button', { name: 'Zurück zur Liste' }).evaluate(twice);
+    await expect(list(page)).toBeVisible();
+    await expect(page).toHaveURL(/\/admin$/);
   });
 
   test('call and status are in reach, whatever the length of the request', async ({ page }) => {
-    await openInbox(page, { path: '/admin#eintrag=besichtigungen.o1' });
-    await expect(page.getByRole('link', { name: 'Anrufen' })).toBeInViewport();
+    await openInbox(page, { path: '/admin#eintrag=besichtigungen.o1', data: { ...three, offer_leads: { o1: offer({ serviceDetails: { specialRequirements: 'Eine Zeile.\n'.repeat(80) } }) } } });
+    await expect(page.getByRole('link', { name: 'Anrufen' })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByLabel('Status')).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole('link', { name: 'E-Mail' })).toHaveAttribute('href', 'mailto:einkauf@muster.example');
     await page.getByLabel('Status').selectOption('contacted');
     await expect(page.getByText('Gespeichert', { exact: true })).toBeVisible();

@@ -1,21 +1,20 @@
 import { Link, type LinkProps } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { AREA, formatWhen, mailMissing, rowId, statusLabel, type AdminRecord } from './records';
-import type { SaveState } from './useRecords';
+import type { Save } from './useRecords';
 
 interface RecordRowProps {
   record: AdminRecord;
   /** Wohin der Klick führt und was er im Browserverlauf hinterlässt. */
   link: Pick<LinkProps, 'to' | 'replace' | 'state' | 'onClick'>;
   current: boolean;
-  save?: SaveState;
+  save?: Save;
   now: number;
 }
 
 /** Ein Eintrag in der Liste: wer, wann, worum es geht und wie weit es ist. */
-export function RecordRow({ record, link, current, save, now }: RecordRowProps) {
+export default function RecordRow({ record, link, current, save, now }: RecordRowProps) {
   const isNew = record.status === 'new';
-  const problem = save === 'failed' ? 'Nicht gespeichert' : save === 'deleteFailed' ? 'Nicht gelöscht' : '';
   return (
     <li className="border-b border-line">
       <Link
@@ -37,20 +36,13 @@ export function RecordRow({ record, link, current, save, now }: RecordRowProps) 
           {record.preview && `: ${record.preview}`}
         </span>
         <span className="mt-1 block truncate text-caption font-semibold text-slate">
-          {problem ? (
-            // Wer schon beim nächsten Eintrag ist, erfährt hier, dass die Änderung davor nicht ankam.
-            <span className="text-danger">{problem}</span>
-          ) : (
-            <>
-              <span className={cn(isNew && 'text-accent')}>
-                {isNew && <span aria-hidden="true" className="me-1.5 inline-block h-2 w-2 rounded-full bg-accent" />}
-                {statusLabel(record.area, record.status)}
-              </span>
-              {save === 'saving' && ' · wird gespeichert …'}
-              {mailMissing(record, now) && <span className="text-notice"> · kam nicht per E-Mail</span>}
-              {record.place && <span className="font-normal"> · {record.place}</span>}
-            </>
-          )}
+          <span className={cn(isNew && 'text-accent')}>
+            {isNew && <span aria-hidden="true" className="me-1.5 inline-block h-2 w-2 rounded-full bg-accent" />}
+            {statusLabel(record.area, record.status)}
+          </span>
+          {save?.state === 'saving' && (save.slow ? <span className="text-danger"> · noch nicht gespeichert</span> : ' · wird gespeichert …')}
+          {mailMissing(record, now) && <span className="text-notice"> · kam nicht per E-Mail</span>}
+          {record.place && <span className="font-normal"> · {record.place}</span>}
         </span>
       </Link>
     </li>

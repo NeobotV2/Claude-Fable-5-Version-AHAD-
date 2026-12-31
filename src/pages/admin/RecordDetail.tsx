@@ -1,10 +1,10 @@
-import { useEffect, useId, useState, type Ref } from 'react';
+import { useId, type Ref } from 'react';
 import { buttonClasses } from '@/components/ui/Button';
 import { SelectField } from '@/components/ui/Form';
 import { whatsappNumber } from '@/lib/phone';
 import { cn } from '@/lib/utils';
 import { AREA, callHref, formatDay, formatReceived, isClosed, mailMissing, type AdminRecord } from './records';
-import { isDeletion, type SaveState } from './useRecords';
+import { isDeletion, type Save, type SaveState } from './useRecords';
 
 const SAVE_TEXT: Record<SaveState, string> = {
   saving: 'Wird gespeichert …',
@@ -15,32 +15,22 @@ const SAVE_TEXT: Record<SaveState, string> = {
   deleteFailed: 'Nicht gelöscht. Bitte noch einmal versuchen.',
 };
 
-/** Ohne Verbindung antwortet Firestore gar nicht, auch nicht mit einem Fehler. Die Änderung liegt dann nur in dieser Seite. */
 const SLOW_TEXT: Partial<Record<SaveState, string>> = {
   saving: 'Noch nicht gespeichert. Seite offen lassen.',
   deleting: 'Noch nicht gelöscht. Seite offen lassen.',
 };
-const SLOW_AFTER_MS = 8000;
 
 /**
- * Immer im DOM und immer eine Zeile hoch: Vorleseprogramme bekommen die Änderung mit, und nichts springt.
+ * Immer im DOM und immer gleich hoch: Vorleseprogramme bekommen die Änderung mit, und nichts springt.
  * `fact` steht dort, solange es nichts zu melden gibt, und hinter „Gespeichert“.
  */
-function SaveNote({ state, fact = '' }: { state?: SaveState; fact?: string }) {
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    if (state !== 'saving' && state !== 'deleting') return;
-    const timer = window.setTimeout(() => setSlow(true), SLOW_AFTER_MS);
-    return () => {
-      window.clearTimeout(timer);
-      setSlow(false);
-    };
-  }, [state]);
+function SaveNote({ save, fact = '' }: { save?: Save; fact?: string }) {
+  const state = save?.state;
   const problem = state === 'failed' || state === 'deleteFailed';
   const usual = state === 'saved' && fact ? `${SAVE_TEXT.saved}. ${fact}` : state ? SAVE_TEXT[state] : '';
-  const text = (slow && state && SLOW_TEXT[state]) || usual;
+  const text = (save?.slow && SLOW_TEXT[save.state]) || usual;
   return (
-    <div className="min-h-6 text-body-sm text-slate">
+    <div className="min-h-6 text-body-sm text-slate max-[22.5rem]:min-h-12">
       <p role="status">{!problem && text}</p>
       <p role="alert" className="font-medium text-danger">
         {problem && text}
@@ -59,7 +49,7 @@ interface RecordDetailProps {
   record: AdminRecord;
   /** Liste und Eintrag nebeneinander: Platz für einen Knopf je Status. */
   wide: boolean;
-  save?: SaveState;
+  save?: Save;
   now: number;
   titleRef: Ref<HTMLHeadingElement>;
   onStatus: (status: string) => void;
@@ -72,8 +62,8 @@ export default function RecordDetail({ record, wide, save, now, titleRef, onStat
   const { kind, noun, received, statuses } = AREA[record.area];
   const call = callHref(record.phone);
   const whatsapp = record.whatsapp ? whatsappNumber(record.phone) : null;
-  const aboutDeletion = isDeletion(save);
-  const deleting = aboutDeletion && save !== 'deleteFailed';
+  const aboutDeletion = isDeletion(save?.state);
+  const deleting = aboutDeletion && save?.state !== 'deleteFailed';
   // Die Nummer steht oben schon auf dem Knopf; hier zum Kopieren und für den Ausdruck.
   const facts = record.phone ? [...record.facts, { label: 'Telefon', text: record.phone }] : record.facts;
 
@@ -97,7 +87,7 @@ export default function RecordDetail({ record, wide, save, now, titleRef, onStat
 
       {(call || record.email || whatsapp) && (
         // Am Handy eine feste Leiste unten, in Reichweite des Daumens; sonst und bei wenig Höhe stehen die Knöpfe beim Namen.
-        <div className="flex flex-row-reverse gap-3 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-20 max-sm:border-t max-sm:border-line max-sm:bg-white max-sm:px-gutter max-sm:pt-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:mt-5 sm:flex-row sm:flex-wrap low:static low:mt-5 low:border-0 low:p-0 print:hidden">
+        <div className="flex flex-row-reverse flex-wrap gap-3 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-20 max-sm:border-t max-sm:border-line max-sm:bg-white max-sm:px-gutter max-sm:pt-3 max-sm:pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:mt-5 sm:flex-row low:static low:mt-5 low:border-0 low:p-0 print:hidden">
           {call && (
             <a href={call} className={buttonClasses('primary', 'md', IN_BAR)}>
               <span className="sm:hidden">Anrufen</span>
@@ -168,7 +158,7 @@ export default function RecordDetail({ record, wide, save, now, titleRef, onStat
         )}
         <div className="mt-1.5">
           <SaveNote
-            state={aboutDeletion ? undefined : save}
+            save={aboutDeletion ? undefined : save}
             // Mit dem Abschluss beginnt die kürzere Frist. Deshalb steht das Datum dort, wo man ihn setzt.
             fact={isClosed(record.status) && record.expiresAt !== null ? `Löschdatum: ${formatDay(record.expiresAt)}` : ''}
           />
@@ -182,9 +172,10 @@ export default function RecordDetail({ record, wide, save, now, titleRef, onStat
       )}
       {facts.length > 0 && (
         // Die erste Spalte richtet sich nach der längsten Bezeichnung: So stößt auch bei großer Schrift nichts aneinander.
-        <dl className={cn('grid grid-cols-[fit-content(50%)_minmax(0,1fr)] gap-x-4 border-t border-navy', record.message ? 'mt-6' : 'mt-3')}>
+        // Bleibt für den Wert zu wenig Platz, steht er darunter.
+        <dl className={cn('grid grid-cols-[fit-content(50%)_minmax(0,1fr)] gap-x-4 border-t border-navy max-[20rem]:block', record.message ? 'mt-6' : 'mt-3')}>
           {facts.map((fact) => (
-            <div key={fact.label} className="col-span-2 grid grid-cols-subgrid items-baseline border-b border-line py-3 lg:py-1.5">
+            <div key={fact.label} className="col-span-2 grid grid-cols-subgrid items-baseline border-b border-line py-3 max-[20rem]:block lg:py-1.5">
               <dt className="min-w-26 text-body-sm text-slate [overflow-wrap:anywhere] sm:min-w-40">{fact.label}</dt>
               <dd className="font-medium hyphens-auto whitespace-pre-line text-navy [hyphenate-limit-chars:12_5_5] [overflow-wrap:anywhere]">{fact.text}</dd>
             </div>
@@ -192,18 +183,19 @@ export default function RecordDetail({ record, wide, save, now, titleRef, onStat
         </dl>
       )}
 
-      <div className="mt-5 print:hidden">
+      {/* Daneben, nicht darunter: Wer nur bis zum Knopf geblättert hat, sähe die Meldung sonst nicht. */}
+      <div className="mt-5 flex items-center gap-4 print:hidden">
         <button
           type="button"
           // Nicht „disabled“: Damit verlöre der Knopf den Fokus, und wer die Tastatur benutzt, stünde wieder am Anfang.
           aria-disabled={deleting}
           onClick={() => !deleting && onDelete()}
-          className="min-h-11 text-body-sm font-semibold text-danger underline underline-offset-4 aria-disabled:cursor-progress aria-disabled:opacity-60"
+          className="min-h-11 shrink-0 text-body-sm font-semibold text-danger underline underline-offset-4 aria-disabled:cursor-progress aria-disabled:opacity-60"
         >
           {noun} löschen
         </button>
+        <SaveNote save={aboutDeletion ? save : undefined} />
       </div>
-      <SaveNote state={aboutDeletion ? save : undefined} />
     </article>
   );
 }

@@ -25,7 +25,8 @@ export default function Layout() {
         lang="de"
         dir="ltr"
         // Als normaler Sprung stünde „#main-content“ im Verlauf: Die Dankeseite eines Formulars
-        // verschwände, und die Verwaltung wechselte den Bereich.
+        // verschwände, und in der Verwaltung gingen Filter und offene Anfrage verloren.
+        // Dort führt der Sprung an der Liste vorbei in die Anfrage (RecordDetail.tsx).
         onClick={(event) => {
           event.preventDefault();
           (document.getElementById('anfrage') ?? document.getElementById('main-content'))?.focus();
