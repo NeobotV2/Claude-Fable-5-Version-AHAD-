@@ -58,6 +58,15 @@ export function focusRow(id: string, place: number) {
   // Ist sie am Handy schon zu sehen, bleibt die Liste genau da, wo sie war.
   if (isWide() || bottom <= 0 || top >= window.innerHeight) target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 }
+/** Scrollt die Liste neben dem Eintrag, bis die Zeile zu sehen ist. Nach scrollIntoView begänne die Tabulatortaste in älteren Browsern erst hinter der Zeile. */
+export function showRow(id: string) {
+  const list = document.getElementById(LIST_ID);
+  const row = document.getElementById(id);
+  if (!list || !row) return;
+  const frame = list.getBoundingClientRect();
+  const { top, bottom } = row.getBoundingClientRect();
+  list.scrollTop += Math.min(top - frame.top, 0) || Math.max(bottom - frame.bottom, 0);
+}
 /** An welcher Stelle der Liste der Fokus steht. Knöpfe und Links zwischen den Zeilen zählen zum Anfang. */
 export const placeOf = (target: Element) => Math.max(0, [...document.querySelectorAll(`#${LIST_ID} li > a`)].indexOf(target));
 /** Mit Strg oder Befehlstaste öffnet der Klick einen neuen Tab. Dieser hier bleibt dann, wie er ist. */

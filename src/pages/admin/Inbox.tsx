@@ -14,7 +14,7 @@ import { matches, newestFirst } from './listing';
 import { RecordRow } from './RecordList';
 import RecordDetail from './RecordDetail';
 import { AREA, AREAS, isClosed, recordKey, rowId, type AdminRecord, type Area } from './records';
-import { focusRow, inThisTab, LIST_ID, placeOf, useMinute, useOnline, useWide } from './screen';
+import { focusRow, inThisTab, LIST_ID, placeOf, showRow, useMinute, useOnline, useWide } from './screen';
 import { isDeletion, useRecords, type Save } from './useRecords';
 
 /** „Besichtigungen und Bewerbungen“; sind es alle, schlicht „Anfragen“. */
@@ -172,7 +172,7 @@ export default function Inbox({ user }: { user: FirebaseUser }) {
   }, [view.area, view.all, search]);
   const listed = settled && wide && index >= 0;
   useLayoutEffect(() => {
-    if (listed && row) document.getElementById(row)?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    if (listed && row) showRow(row);
   }, [listed, row, view.area, view.all]);
 
   const addressOf = (next: Partial<View>) => ({ search: visit.search, hash: viewHash({ ...address, ...next }) });
