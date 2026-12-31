@@ -90,14 +90,15 @@ export function useEarlyChoice(name: string, ready: boolean, choose: (value: str
  * Schutz vor Doppelklick und Doppeltipp: Der erste Klick wechselt den Schritt,
  * der zweite träfe sonst eine Auswahl des nächsten Schritts, die niemand wollte.
  * Ignoriert wird nur ein Klick an derselben Stelle kurz nach einem Wechsel.
- * Als onClickCapture am Rahmen des Formulars verwenden.
+ * Als onClickCapture am Rahmen verwenden, im Formular wie in der Verwaltung (dort zählt
+ * als „Schritt“, welcher Eintrag offen ist).
  *
  * Nach einer nachgeholten Auswahl (useEarlyChoice) wechselt der Schritt erst
  * verzögert. Wer währenddessen ungeduldig noch einmal tippt, meint die alte
  * Ansicht: Bis kurz nach dem Wechsel zählt dann kein Klick.
  */
-export function useDoubleTapGuard(step: number, earlyChoiceAt?: RefObject<number>) {
-  const last = useRef<{ x: number; y: number; time: number; step: number } | null>(null);
+export function useDoubleTapGuard(step: number | string | null, earlyChoiceAt?: RefObject<number>) {
+  const last = useRef<{ x: number; y: number; time: number; step: number | string | null } | null>(null);
   return useCallback(
     (event: MouseEvent) => {
       const previous = last.current;

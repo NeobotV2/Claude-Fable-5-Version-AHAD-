@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { auth, googleProvider, onAuthStateChanged, signInWithPopup, type FirebaseUser } from '@/firebase';
 import Logo from '@/components/Logo';
 import SEO from '@/components/SEO';
@@ -10,12 +10,17 @@ const errorCode = (error: unknown) => (error && typeof error === 'object' && 'co
 export default function Admin() {
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [checkingAccount, setCheckingAccount] = useState(true);
+  const signedIn = useRef(false);
 
   useEffect(
     // Zugriffsschutz liegt bewusst NICHT im Client: Welche Konten lesen dürfen,
     // entscheiden allein die Firestore-Sicherheitsregeln (siehe firestore.rules).
     () =>
       onAuthStateChanged(auth, (firebaseUser) => {
+        // Abgemeldet, hier oder in einem anderen Tab: Firestore behält Geladenes im Arbeitsspeicher.
+        // Erst neu laden leert ihn für das nächste Konto an diesem Gerät.
+        if (!firebaseUser && signedIn.current) return window.location.replace('/admin');
+        signedIn.current = Boolean(firebaseUser);
         setUser(firebaseUser);
         setCheckingAccount(false);
       }),
@@ -64,7 +69,7 @@ function Login() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-paper p-4">
-      <SEO title="Admin Login | AHAD Cleaning" description="Admin Bereich für AHAD Cleaning." noindex />
+      <SEO title="Anmelden | AHAD Cleaning" description="Geschützter Verwaltungsbereich von AHAD Cleaning." noindex />
       <div className="w-full max-w-sm border border-line bg-white p-8">
         <Logo size={34} />
         <h1 className="mt-8 text-2xl font-bold text-navy">Anfragen und Bewerbungen</h1>

@@ -47,7 +47,7 @@ export function RecordRow({ record, link, current, save, now }: RecordRowProps) 
                 {statusLabel(record.area, record.status)}
               </span>
               {save === 'saving' && ' · wird gespeichert …'}
-              {isNew && mailMissing(record, now) && <span className="text-notice"> · keine E-Mail an uns</span>}
+              {mailMissing(record, now) && <span className="text-notice"> · kam nicht per E-Mail</span>}
               {record.place && <span className="font-normal"> · {record.place}</span>}
             </>
           )}

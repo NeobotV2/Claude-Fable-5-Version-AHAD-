@@ -22,7 +22,7 @@ Stand: 12. Juli 2026
 
 1. CI, Unit-/E2E-Tests und den Produktionsbuild ohne Prerender-Fallback abschließen.
 2. Website und `/api/send-email` mit den Servervariablen auf Vercel deployen.
-3. Je einen ausdrücklich als Test markierten Kontakt-, Angebots- und Bewerbungslead senden. In Firestore genau einen Datensatz, eine stabile Request-ID, korrekte Ablaufzeit und den Benachrichtigungsstatus prüfen. Testdaten anschließend über den Adminweg löschen; der Löschvorgang muss im Audit-Log stehen.
+3. Je einen ausdrücklich als Test markierten Kontakt-, Angebots- und Bewerbungslead senden. In Firestore genau einen Datensatz, eine stabile Request-ID, korrekte Ablaufzeit und den Benachrichtigungsstatus prüfen. Der Link in der Benachrichtigungs-Mail muss genau diesen Eingang in der Verwaltung öffnen. Testdaten anschließend über den Adminweg löschen; der Löschvorgang muss im Audit-Log stehen.
 4. Erst danach `npm run firebase:deploy` ausführen. Die neuen Regeln sperren Browser-Creates; ein vorgezogener Rules-Deploy würde die alte Live-Version unterbrechen.
 5. Canonicals, Robots, Sitemap, Redirects, CSP-Reports, Asset-Caching und die drei Formularwege auf der Produktionsorigin erneut prüfen.
 

@@ -14,14 +14,12 @@ interface AreaConfig {
   collection: 'offer_leads' | 'leads' | 'job_applications';
   /** Ein Eingang dieser Art, z. B. „Besichtigung: Unterhaltsreinigung“. */
   kind: string;
-  /** Mehrzahl für Filter und Meldungen. */
+  /** Mehrzahl für Filter, Meldungen und den Dateinamen beim Export. */
   name: string;
   /** Wie der Eintrag im Löschknopf heißt. */
   noun: string;
   /** So beginnt die Zeile über dem Namen. „Besichtigung am …“ läse sich wie ein Termin. */
   received: string;
-  /** Anfang des Dateinamens beim CSV-Export. */
-  file: string;
   /** Muss zu validManagedUpdate in firestore.rules passen. */
   statuses: readonly (readonly [value: string, label: string])[];
 }
@@ -33,7 +31,6 @@ export const AREA: Record<Area, AreaConfig> = {
     name: 'Besichtigungen',
     noun: 'Anfrage',
     received: 'Besichtigung angefragt am',
-    file: 'angebotsanfragen',
     statuses: [
       ['new', 'Neu'],
       ['contacted', 'Kontaktiert'],
@@ -48,7 +45,6 @@ export const AREA: Record<Area, AreaConfig> = {
     name: 'Nachrichten',
     noun: 'Nachricht',
     received: 'Nachricht vom',
-    file: 'kontaktanfragen',
     statuses: [
       ['new', 'Neu'],
       ['contacted', 'Kontaktiert'],
@@ -61,7 +57,6 @@ export const AREA: Record<Area, AreaConfig> = {
     name: 'Bewerbungen',
     noun: 'Bewerbung',
     received: 'Bewerbung vom',
-    file: 'bewerbungen',
     statuses: [
       ['new', 'Neu'],
       ['reviewed', 'Geprüft'],
@@ -143,9 +138,12 @@ export function formatWhen(value: number | null, now: number): string {
 const csvPhone = (value: string) => value.trim().replace(/^\+/, '00').replace(/^(\d{4})(?=\d+$)/, '$1 ');
 const yesNo = (value: unknown) => (value === true ? 'Ja' : 'Nein');
 
-/** Die Benachrichtigung ging nicht hinaus: Der Eintrag steht nur hier. Nach fünf Minuten kommt keine mehr. */
-export const mailMissing = ({ mail, createdAt }: AdminRecord, now: number) =>
-  mail === 'failed' || (mail === 'pending' && now - (createdAt ?? 0) > 5 * 60_000);
+/**
+ * Die Benachrichtigung ging nicht hinaus, der Eintrag steht nur hier. Nach fünf Minuten kommt keine mehr.
+ * Hat ihn schon jemand bearbeitet, ist das ohne Belang.
+ */
+export const mailMissing = ({ status, mail, createdAt }: AdminRecord, now: number) =>
+  status === 'new' && (mail === 'failed' || (mail === 'pending' && now - (createdAt ?? 0) > 5 * 60_000));
 
 const facts = (entries: [label: string, text: string][]) =>
   entries.filter(([, value]) => value !== '').map(([label, value]) => ({ label, text: value }));
@@ -176,7 +174,10 @@ const DETAIL_LABELS: Record<string, string> = {
 const lineOf = (...parts: string[]) => parts.filter(Boolean).join(', ');
 /** „Guten Tag,“ oder „Sehr geehrte Damen und Herren,“ sagt in der Liste nichts: Dort zählt der erste Satz danach. */
 const GREETING = /^(?:sehr geehrte|guten? (?:tag|morgen|abend)|gr(?:ü|ue)(?:ß|ss)|hallo|hi\b|moin|liebe)(?:(?!\b(?:wir|ich)\b)[^,!.\n]){0,60}[,!.\n]\s*/i;
-const firstWords = (message: string) => (message.replace(GREETING, '') || message).replace(/\s+/g, ' ').slice(0, 160);
+const firstWords = (message: string) => {
+  const words = (message.replace(GREETING, '') || message).replace(/\s+/g, ' ').slice(0, 160);
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
 
 function offer(id: string, data: Raw): AdminRecord {
   const company = text(data.companyName);
@@ -192,14 +193,15 @@ function offer(id: string, data: Raw): AdminRecord {
     person: company ? person : '',
     preview: list(data.services).join(', ') || text(data.objectType),
     facts: facts([
+      // Das Erste, was man für die Besichtigung braucht: wo und wann.
       ['Ort', text(data.location)],
+      ['Wunschtermin', text(data.preferredTime)],
       ['Objekt', text(data.objectType)],
       ['Leistungen', list(data.services).join(', ')],
       ['Fläche', text(data.areaSize)],
       ['Wie oft', text(data.frequency)],
       ['Wünsche', list(data.anforderungen).join(', ')],
       ...details,
-      ['Wunschtermin', text(data.preferredTime)],
     ]),
     csv: [
       id, company, person, record.email, csvPhone(record.phone), text(data.location), text(data.objectType),
@@ -222,7 +224,8 @@ function contact(id: string, data: Raw): AdminRecord {
     ...record,
     title: company || person,
     person: company ? person : '',
-    preview: wanted || firstWords(message),
+    // Die Leistung steht rechts. In der Liste zählt, was jemand schreibt: „Sonstiges“ kann dringend sein.
+    preview: firstWords(message) || wanted,
     facts: facts([['Leistung', wanted]]),
     message,
     csv: [
@@ -261,14 +264,15 @@ function job(id: string, data: Raw): AdminRecord {
     whatsapp: data.whatsappOptIn === true,
     facts: facts([
       ['Sprache', language],
-      ['Beworben als', appliedFor],
+      ['Stelle', appliedFor],
       ['Bereich', text(data.department)],
       ['Arbeitsmodell', text(data.jobType)],
       ['Start', start === 'Sofort' ? 'sofort' : startDay && `ab ${startDay}`],
       ['Erfahrung', EXPERIENCE[experience] ?? experience],
       ['Arbeitsweg', mobility === 'Nur in' ? (place ? `nur in der Nähe von ${place}` : 'nur in der Nähe (kein Ort angegeben)') : mobility.replace(/^Ich (habe ein|nutze) /, '')],
       ['Wohnort', mobility === 'Nur in' ? '' : place],
-      ['WhatsApp', data.whatsappOptIn === true ? 'erlaubt' : 'nicht erlaubt'],
+      // Erlaubt zeigt schon der Knopf.
+      ['WhatsApp', data.whatsappOptIn === true ? '' : 'nicht erlaubt'],
     ]),
     csv: [
       id, text(data.name), csvPhone(record.phone), text(data.jobType), text(data.department), appliedFor, experience,

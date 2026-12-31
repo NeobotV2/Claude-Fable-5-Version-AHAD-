@@ -1,7 +1,8 @@
-import type { AdminRecord, Area } from './records';
+import { plainDigits } from '../../lib/phone.ts';
+import { AREA, statusLabel, type AdminRecord } from './records.ts';
 
 /**
- * Regeln der Liste: Reihenfolge, Suche und welcher Eintrag nach dem Löschen folgt.
+ * Regeln der Liste: Reihenfolge und Suche.
  * Ohne React und Firebase, damit sie sich direkt testen lassen.
  */
 
@@ -20,27 +21,25 @@ const plain = (value: string) =>
     .replace(/[ßłıøđæœ]/g, (letter) => LETTERS[letter]);
 /** Ausgeschriebene Umlaute: „Mueller“. */
 const spelledOut = (value: string) => plain(value.toLowerCase().normalize('NFC').replace(/[äöü]/g, '$&e'));
-/** Rufnummer ohne Zeichen, Landes- und Ortsvorwahl-Null: +49 7721 …, 0049 7721 … und 07721 … sind dieselbe. */
-const localDigits = (value: string) => value.replace(/\D/g, '').replace(/^(?:00)?49|^0/, '');
+/** Rufnummer ohne Zeichen, deutsche Landesvorwahl und Nullen davor: +49 (0)7721 …, 0049 7721 … und 07721 … sind dieselbe. */
+const localDigits = (value: string) => value.replace('(0)', '').replace(/\D/g, '').replace(/^(?:00)?490?|^00?/, '');
 
-/** Sucht in allem, was der Eintrag zeigt. Mehrere Wörter müssen alle vorkommen. */
+/** Sucht in allem, was der Eintrag zeigt, auch in Art und Status („angebot erstellt“). Mehrere Wörter müssen alle vorkommen. */
 export function matches(record: AdminRecord, search: string): boolean {
   const text = search.trim();
   if (!text) return true;
-  const shown = [record.title, record.person, record.email, record.phone, record.message, ...record.facts.map((fact) => fact.text)].join(' ');
+  const shown = [
+    AREA[record.area].kind, statusLabel(record.area, record.status),
+    record.title, record.person, record.email, record.phone, record.message, ...record.facts.map((fact) => fact.text),
+  ].join(' ');
   const content = `${plain(shown)} ${spelledOut(shown)}`;
-  // Eine Nummer im Display kommt mit anderen Lücken als die im Formular.
-  if (/^[\d\s+()/.-]+$/.test(text)) {
-    const digits = localDigits(text);
+  // Eine Nummer aus dem Display oder einer Signatur („Tel.: …“) kommt mit anderen Lücken und Strichen als die im Formular.
+  const number = plainDigits(text).replace(/^tel\S*/i, '');
+  if (/^[\d\s+()/.-]+$/.test(number)) {
+    const digits = localDigits(number);
     if (digits.length >= 3 && localDigits(record.phone).includes(digits)) return true;
   }
   return plain(text)
     .split(/\s+/)
     .every((word) => content.includes(word));
-}
-
-/** Der Eintrag, der nach dem Löschen an dieselbe Stelle rückt. */
-export function neighbour(list: readonly AdminRecord[], area: Area, id: string): AdminRecord | null {
-  const index = list.findIndex((record) => record.area === area && record.id === id);
-  return index < 0 ? (list[0] ?? null) : (list[index + 1] ?? list[index - 1] ?? null);
 }

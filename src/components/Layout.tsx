@@ -28,7 +28,7 @@ export default function Layout() {
         // verschwände, und die Verwaltung wechselte den Bereich.
         onClick={(event) => {
           event.preventDefault();
-          document.getElementById('main-content')?.focus();
+          (document.getElementById('anfrage') ?? document.getElementById('main-content'))?.focus();
         }}
       >
         Zum Inhalt springen

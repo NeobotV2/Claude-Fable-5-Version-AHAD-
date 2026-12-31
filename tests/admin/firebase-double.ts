@@ -169,11 +169,12 @@ async function write(apply: () => void) {
 const plain = (data: Data): Data =>
   Object.fromEntries(Object.entries(data).map(([key, value]) => [key, value instanceof Timestamp ? { $time: value.toDate().toISOString() } : value]));
 
-export const setDoc = (ref: Ref, data: Data) =>
+/** Ohne „merge“ ersetzt Firestore den ganzen Datensatz. */
+export const setDoc = (ref: Ref, data: Data, options: { merge?: boolean } = {}) =>
   write(() => {
     const target = setup();
     const records = (target.data[ref.collection] ??= {});
-    records[ref.id] = { ...records[ref.id], ...plain(data) };
+    records[ref.id] = { ...(options.merge && records[ref.id]), ...plain(data) };
     target.writes.push({ type: 'set', path: `${ref.collection}/${ref.id}`, data: plain(data) });
   });
 

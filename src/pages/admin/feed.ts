@@ -30,6 +30,9 @@ export interface Feed {
 const errorCode = (error: unknown) => (error && typeof error === 'object' && 'code' in error ? String(error.code) : '');
 const failure = (error: unknown): LoadState => (errorCode(error) === 'permission-denied' ? 'denied' : 'error');
 const lastOf = <T,>(items: readonly T[]): T | undefined => items[items.length - 1];
+/** Steht `a` in der Abfrage vor `b`? Bei gleichem Zeitpunkt ordnet Firestore nach der Kennung, ebenfalls absteigend. */
+const isBefore = (a: QueryDocumentSnapshot, b: QueryDocumentSnapshot) =>
+  a.get('createdAt') > b.get('createdAt') || (!(a.get('createdAt') < b.get('createdAt')) && a.id > b.id);
 
 interface Page {
   /** Die Abfrage beginnt hinter diesem Eintrag. */
@@ -78,7 +81,7 @@ export function openFeed(area: Area, emit: (feed: Feed) => void) {
           // Kamen mehr neue Einträge, als die Überlappung fasst, klafft dahinter eine Lücke: Dort endet die Liste wieder.
           const gap = pages.findIndex(({ confirmed }, index) => {
             const next = pages[index + 1]?.after;
-            return next && confirmed?.length === PAGE_LIMIT && confirmed[PAGE_LIMIT - 1].get('createdAt') > next.get('createdAt');
+            return next && confirmed?.length === PAGE_LIMIT && isBefore(confirmed[PAGE_LIMIT - 1], next);
           });
           if (gap >= 0) pages.splice(gap + 1).forEach((rest) => rest.stop());
         }

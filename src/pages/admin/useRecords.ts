@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { collection, db, doc, serverTimestamp, setDoc, Timestamp, writeBatch, type FirebaseUser } from '@/firebase';
 import type { View } from './address';
 import { openFeed, watchRecord, type Feed, type Watched } from './feed';
 import { AREA, isClosed, recordKey, type AdminRecord, type Area } from './records';
 
 /** Zustand der letzten Änderung an einem Eintrag. */
-export type SaveState = 'saving' | 'saved' | 'failed' | 'deleting' | 'deleteFailed';
+export type SaveState = 'saving' | 'saved' | 'failed' | 'deleting' | 'deleted' | 'deleteFailed';
+export const isDeletion = (state?: SaveState) => state === 'deleting' || state === 'deleted' || state === 'deleteFailed';
 export interface Save {
   state: SaveState;
   record: AdminRecord;
@@ -47,20 +48,31 @@ export function useRecords(user: FirebaseUser, open: View['open']) {
     return watchRecord(openArea, openId, (next) => setWatched({ key, ...next }));
   }, [openArea, openId, attempt]);
 
-  const mark = (record: AdminRecord, state: SaveState | undefined) =>
-    setSaves((current) => ({ ...current, [recordKey(record)]: state && { state, record } }));
-  /** Laufende Nummer der letzten Änderung je Eintrag: Nur ihr Ergebnis zählt. */
-  const latestSave = useRef<Record<string, number>>({});
+  /** Laufende Nummer der letzten Änderung je Eintrag: Nur ihr Ergebnis zählt, auch wenn ein früheres später kommt. */
+  const latest = useRef<Record<string, number>>({});
+  const begin = (record: AdminRecord, first: SaveState) => {
+    const key = recordKey(record);
+    const turn = (latest.current[key] ?? 0) + 1;
+    latest.current[key] = turn;
+    const mark = (state: SaveState | undefined) => {
+      if (latest.current[key] === turn) setSaves((current) => ({ ...current, [key]: state && { state, record } }));
+    };
+    mark(first);
+    return mark;
+  };
+
+  /** Eine Fehlermeldung, die am offenen Eintrag stand, ist gelesen und kommt nicht wieder. */
+  const dismiss = useCallback(
+    (key: string) =>
+      setSaves((current) => (current[key]?.state === 'failed' || current[key]?.state === 'deleteFailed' ? { ...current, [key]: undefined } : current)),
+    [],
+  );
 
   const setStatus = async (record: AdminRecord, status: string) => {
     const { area, id } = record;
     if (!AREA[area].statuses.some(([value]) => value === status)) return;
-    const key = recordKey(record);
     const retentionDays = isClosed(status) ? (area === 'jobs' ? 180 : 90) : 365;
-    const save = (latestSave.current[key] ?? 0) + 1;
-    latestSave.current[key] = save;
-    const finish = (state: SaveState | undefined) => latestSave.current[key] === save && mark(record, state);
-    mark(record, 'saving');
+    const mark = begin(record, 'saving');
     try {
       await setDoc(
         doc(db, AREA[area].collection, id),
@@ -71,19 +83,19 @@ export function useRecords(user: FirebaseUser, open: View['open']) {
         },
         { merge: true },
       );
-      finish('saved');
+      mark('saved');
       // Bestätigung nur kurz: Stünde sie dauerhaft da, sagte sie bald nichts mehr.
-      window.setTimeout(() => finish(undefined), 5000);
+      window.setTimeout(() => mark(undefined), 5000);
     } catch (error) {
       console.error(`Error updating status in ${AREA[area].collection}:`, error);
-      finish('failed');
+      mark('failed');
     }
   };
 
   /** Löschen mit Eintrag im Protokoll. Meldet, ob es geklappt hat. */
   const remove = async (record: AdminRecord): Promise<boolean> => {
     const { area, id } = record;
-    mark(record, 'deleting');
+    const mark = begin(record, 'deleting');
     try {
       const batch = writeBatch(db);
       batch.delete(doc(db, AREA[area].collection, id));
@@ -96,10 +108,11 @@ export function useRecords(user: FirebaseUser, open: View['open']) {
         createdAt: serverTimestamp(),
       });
       await batch.commit();
+      mark('deleted');
       return true;
     } catch (error) {
       console.error('Admin deletion failed', error);
-      mark(record, 'deleteFailed');
+      mark('deleteFailed');
       return false;
     }
   };
@@ -108,6 +121,7 @@ export function useRecords(user: FirebaseUser, open: View['open']) {
     feeds: { offers: kinds.offers.feed, contacts: kinds.contacts.feed, jobs: kinds.jobs.feed },
     watched: watched?.key === openKey ? watched : null,
     saves,
+    dismiss,
     setStatus,
     remove,
     loadOlder: (areas: readonly Area[]) => areas.forEach((area) => kinds[area].loadOlder()),
