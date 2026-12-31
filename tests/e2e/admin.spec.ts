@@ -201,13 +201,16 @@ test('on a laptop, Back leads to the request before, even if it had opened by it
   await expect(detail(page).getByRole('heading', { name: 'Muster Präzisionstechnik GmbH' })).toBeVisible();
   await detail(page).getByRole('button', { name: 'Neu' }).click();
   await expect(list(page).getByRole('link', { name: /Muster Präzisionstechnik GmbH/ })).toBeVisible();
+});
 
-  // Im schmalen Fenster führt „Zurück zur Liste“ zur Liste, nicht zur Anfrage davor.
-  await next.click();
+test('in a window that has become narrow, the way back leads to the list, not to the request before', async ({ page }) => {
+  await openInbox(page);
+  const row = list(page).getByRole('link', { name: /Hausverwaltung Muster/ });
+  await row.click();
   await expect(detail(page).getByRole('heading', { name: 'Hausverwaltung Muster' })).toBeFocused();
   await page.setViewportSize({ width: 800, height: 720 });
   await page.getByRole('button', { name: 'Zurück zur Liste' }).click();
-  await expect(next).toBeFocused();
+  await expect(row).toBeFocused();
 });
 
 test('after Back over a filter change, the open request belongs to the list again', async ({ page }) => {
@@ -237,9 +240,12 @@ test('deleting asks first, is logged and opens the next request', async ({ page 
   await expect(list(page).getByText('Muster Präzisionstechnik GmbH')).toHaveCount(0);
   await expect(detail(page).getByText('Wird gelöscht …')).toBeVisible();
   await expect(detail(page).getByRole('button', { name: 'Anfrage löschen' })).toBeFocused();
+  // Ein Status legte den Datensatz halb wieder an.
+  await detail(page).getByRole('button', { name: 'Kontaktiert' }).dispatchEvent('click');
   await expect(detail(page).getByRole('heading', { name: 'Hausverwaltung Muster' })).toBeFocused();
   await expect(list(page).getByText('Muster Präzisionstechnik GmbH')).toHaveCount(0);
-  const [removed, log] = await writes(page);
+  const [removed, log, ...more] = await writes(page);
+  expect(more).toEqual([]);
   expect(removed).toMatchObject({ type: 'delete', path: 'offer_leads/o1' });
   expect(log.path).toMatch(/^admin_audit_logs\//);
   expect(log.data).toMatchObject({ action: 'delete', collection: 'offer_leads', recordId: 'o1', actorUid: 'test', actorEmail: 'verwaltung@example.com' });
@@ -480,17 +486,24 @@ test('signing out leaves neither a request in the address nor on the screen', as
   await expect(page).toHaveURL(/\/admin$/);
 });
 
-test('signing out asks first while a change is still on its way', async ({ page }) => {
+test('signing out asks first while a change is still on its way, and only once', async ({ page }) => {
   await openInbox(page, { writeDelay: 60_000 });
   await detail(page).getByRole('button', { name: 'Kontaktiert' }).click();
-  let question = '';
-  page.once('dialog', (dialog) => {
-    question = dialog.message();
-    void dialog.dismiss();
+  const questions: string[] = [];
+  let leave = false;
+  page.on('dialog', (dialog) => {
+    questions.push(`${dialog.type()}: ${dialog.message()}`);
+    void (leave ? dialog.accept() : dialog.dismiss());
   });
+  const question = 'confirm: Eine Änderung ist noch nicht gespeichert und geht verloren. Trotzdem abmelden?';
   await page.getByRole('button', { name: 'Abmelden' }).click();
-  expect(question).toBe('Eine Änderung ist noch nicht gespeichert und geht verloren. Trotzdem abmelden?');
   await expect(detail(page).getByRole('heading', { name: 'Muster Präzisionstechnik GmbH' })).toBeVisible();
+  expect(questions).toEqual([question]);
+  // Danach fragt der Browser nicht noch einmal.
+  leave = true;
+  await page.getByRole('button', { name: 'Abmelden' }).click();
+  await expect(page.getByRole('button', { name: 'Mit Google anmelden' })).toBeVisible();
+  expect(questions).toEqual([question, question]);
 });
 
 test('the export opens in German Excel with readable values, one file per kind', async ({ page }) => {
