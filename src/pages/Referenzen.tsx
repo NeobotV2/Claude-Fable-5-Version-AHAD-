@@ -1,33 +1,16 @@
 import SEO from '@/components/SEO';
 import PageHero from '@/components/PageHero';
+import FaqSection from '@/components/FaqSection';
 import SectionHeading from '@/components/ui/SectionHeading';
 import CTABand from '@/components/CTABand';
 import ButtonLink from '@/components/ui/Button';
 import ClientLogos from '@/components/ClientLogos';
 import LinkList from '@/components/ui/LinkList';
-import RuleColumns from '@/components/ui/RuleColumns';
 import Reviews from '@/components/Reviews';
-import FeaturedTestimonial from '@/components/FeaturedTestimonial';
-import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
+import { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
 import { IMG } from '@/lib/images';
 import { CLIENT_REFERENCES, SITE } from '@/lib/site';
 import { BRANCHEN } from '@/data/branchen';
-
-/**
- * Nicht gebundene Inhalte: Wie Referenzen bei AHAD zustande kommen. Namen,
- * Logos und Zitate selbst erscheinen nur nach dokumentierter Freigabe im
- * Claim-Register (site.ts) – bis dahin trägt diese Seite trotzdem Substanz.
- */
-const REFERENZ_PRINZIPIEN = [
-  {
-    title: 'Referenzgespräch',
-    text: 'Auf Anfrage stellen wir den Kontakt zu einem Bestandskunden mit vergleichbarem Objekt her: gleiche Branche, ähnliche Fläche, dieselbe Leistung.',
-  },
-  {
-    title: 'Nachweise aus dem laufenden Betrieb',
-    text: 'Bei der Besichtigung zeigen wir Ihnen anonymisierte Leistungsverzeichnisse, Prüfprotokolle und Qualitätsdokumentation aus laufenden Objekten.',
-  },
-];
 
 /** Beispiele aus der freigegebenen Kundenliste; ohne Freigabe entfällt die Antwort. */
 const namedClients = CLIENT_REFERENCES.slice(0, 4).map((client) => client.name);
@@ -64,44 +47,36 @@ export default function Referenzen() {
       />
 
       <PageHero
-        eyebrow="Referenzen"
         title="Unsere Auftraggeber und was sie über uns sagen."
-        lead="Wir reinigen für Industrie, Verwaltung und Mittelstand. Hier sehen Sie, für wen wir arbeiten und wie Sie uns selbst prüfen können."
-        image={IMG.handshake}
+        lead="Wir reinigen für Industrie, Verwaltung und Mittelstand."
+        image={IMG.glasfassade}
         crumbs={[{ label: 'Referenzen' }]}
         cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot' }}
+        secondaryCta={{ label: SITE.phone, href: SITE.phoneHref }}
       />
 
-      {/* Auftraggeber — echte Kundenlogos, einheitlich normiert (nur mit Logo) */}
+      {/* Auftraggeber — echte Kundenlogos, einheitlich normiert (nur mit Freigabe) */}
       {CLIENT_REFERENCES.length > 0 && (
         <section className="section-y bg-white">
-          <SectionHeading
-            eyebrow="Auswahl betreuter Auftraggeber"
-            title="Unternehmen, die wir betreuen."
-            lead="Vom regionalen Mittelständler bis zum internationalen Konzern, jeweils mit einem eigenen Reinigungskonzept für das Objekt."
-            className="container-page mb-12"
-          />
+          <SectionHeading title="Unternehmen, die wir betreuen" className="container-page mb-10" />
           <ClientLogos />
         </section>
       )}
 
       {/* Referenzgespräch direkt unter den Logos: der stärkste Nachweis für vorsichtige Einkäufer */}
-      <section className="section-y bg-paper border-t border-line">
+      <section className="section-y border-t border-line bg-paper">
         <div className="container-page">
           <SectionHeading
-            eyebrow="Weiter prüfen"
-            title="Referenzen, die Sie selbst prüfen können."
-            lead="Auf Wunsch vermitteln wir Ihnen ein Gespräch mit einem Bestandskunden und zeigen Ihnen unsere Dokumentation."
-            className="mb-12"
+            title="Sprechen Sie mit einem unserer Kunden"
+            lead="Auf Anfrage stellen wir den Kontakt zu einem Bestandskunden mit vergleichbarem Objekt her: gleiche Branche, ähnliche Fläche, dieselbe Leistung."
           />
-          <RuleColumns cols={2} items={REFERENZ_PRINZIPIEN} />
-          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <ButtonLink to="/kontakt" arrow>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <ButtonLink to="/kontakt?anliegen=referenzgespraech" size="lg" arrow className="w-full sm:w-auto">
               Referenzgespräch anfragen
             </ButtonLink>
             <p className="text-slate">
-              Oder rufen Sie uns an:{' '}
-              <a href={SITE.phoneHref} className="inline-block py-2 font-semibold text-accent underline underline-offset-4">
+              oder telefonisch:{' '}
+              <a href={SITE.phoneHref} className="inline-link inline-block whitespace-nowrap py-2">
                 {SITE.phone}
               </a>
             </p>
@@ -109,44 +84,23 @@ export default function Referenzen() {
         </div>
       </section>
 
-      {/* Hervorgehobene, echte Kundenstimme (namentlich, mit Freigabe) */}
-      <FeaturedTestimonial />
+      {/* Namentliche Kundenstimme im ganzen Wortlaut, darunter alle Google-Bewertungen */}
+      <Reviews withTestimonial fullQuote />
 
-      {/* Echte Google-Bewertungen statt anonymer Zitate */}
-      <Reviews />
-
-      {/* Branchen, in denen wir arbeiten — belegbare Substanz statt Zahlen */}
-      <section className="section-y bg-white border-t border-line">
+      <section className="section-y border-t border-line bg-white">
         <div className="container-page">
-          <SectionHeading
-            eyebrow="Einsatzfelder"
-            title="Branchen, in denen wir arbeiten."
-            lead="Jede Branche hat eigene Anforderungen an Hygiene, Nachweise und Ablauf. Auf den Branchenseiten beschreiben wir, wie wir dort vorgehen."
-            className="mb-10"
-          />
           <LinkList
+            heading="Branchen, für die wir arbeiten"
+            headingAs="h2"
             cols={3}
             items={BRANCHEN.map((branche) => ({ to: branche.path, title: branche.name, sub: branche.claim }))}
           />
         </div>
       </section>
 
-      {/* Häufige Fragen */}
-      <section className="section-y bg-paper border-t border-line">
-        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10">
-          <div className="lg:col-span-4">
-            <SectionHeading eyebrow="Häufige Fragen" title="Fragen zu unseren Referenzen" />
-          </div>
-          <div className="lg:col-span-8">
-            <Accordion items={faqs} />
-          </div>
-        </div>
-      </section>
+      <FaqSection items={faqs} />
 
-      <CTABand
-        title="Angebot für Ihr Objekt anfordern"
-        lead="Wir besichtigen Ihr Objekt und erstellen daraus ein Reinigungskonzept."
-      />
+      <CTABand />
     </div>
   );
 }

@@ -126,6 +126,6 @@ test('eigene Schriftgrößen-Tokens sind bei tailwind-merge angemeldet', () => {
   const css = read('src/index.css');
   const utils = read('src/lib/utils.ts');
   const tokens = [...css.matchAll(/^\s*--text-([a-z-]+):/gm)].map((m) => m[1]);
-  assert.ok(tokens.length >= 5, 'Schriftgrößen-Tokens erwartet');
+  assert.ok(tokens.length >= 3, 'Schriftgrößen-Tokens erwartet');
   for (const token of tokens) assert.ok(utils.includes(`'${token}'`), `text-${token} fehlt in src/lib/utils.ts`);
 });

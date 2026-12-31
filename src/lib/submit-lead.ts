@@ -1,4 +1,5 @@
 import { readAttribution, rememberAttribution } from './analytics';
+import { plainDigits } from './phone';
 
 /**
  * Gemeinsamer Übermittlungsweg für Kontaktformular, Angebots- und Karriere-Funnel.
@@ -79,6 +80,12 @@ export async function submitLead(input: {
   keyPrefix: string;
 }): Promise<SubmitLeadResult> {
   input.idempotency.current ||= newIdempotencyKey(input.keyPrefix);
+  // Sonst weist der Server gültige Nummern ab, die auf einer arabischen Tastatur getippt
+  // oder mit unsichtbaren Zeichen aus einer anderen App kopiert wurden.
+  const data =
+    'phone' in input.data && typeof input.data.phone === 'string'
+      ? { ...input.data, phone: plainDigits(input.data.phone) }
+      : input.data;
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
     let response: Response;
@@ -93,7 +100,7 @@ export async function submitLead(input: {
         headers: { 'Content-Type': 'application/json', 'Idempotency-Key': input.idempotency.current },
         body: JSON.stringify({
           type: input.type,
-          data: input.data,
+          data,
           website: input.website,
           formStartedAt: input.formStartedAt,
           idempotencyKey: input.idempotency.current,

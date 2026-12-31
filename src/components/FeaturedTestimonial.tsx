@@ -3,30 +3,26 @@ import { cn } from '@/lib/utils';
 import { intrinsicSizeFor } from '@/lib/images';
 
 interface FeaturedTestimonialProps {
-  /**
-   * Ohne eigene Sektion und ohne eigene Überzeile: für die gemeinsame
-   * Kundenstimmen-Sektion der Startseite (siehe Reviews).
-   */
+  /** Ohne eigene Sektion: für die gemeinsame Kundenstimmen-Sektion (siehe Reviews). */
   embedded?: boolean;
+  /** Ganzes Zitat statt des Anfangs (Referenzen-Seite). */
+  full?: boolean;
   className?: string;
 }
 
 /**
  * Hervorgehobene, echte Kundenstimme (Südwest Messe) — das stärkste
  * Vertrauenselement: namentlich, detailliert, mit Kundenlogo und Freigabe.
- *
- * Gesetzt wie ein Zitat in einem Geschäftsbericht: links wer spricht, rechts
- * der unveränderte Wortlaut. Keine Karte, keine Zierzeichen.
+ * Links wer spricht, rechts der unveränderte Wortlaut.
  */
-export default function FeaturedTestimonial({ embedded = false, className }: FeaturedTestimonialProps) {
+export default function FeaturedTestimonial({ embedded = false, full = false, className }: FeaturedTestimonialProps) {
   if (!FEATURED_TESTIMONIAL_PUBLISHABLE || !T) return null;
 
   const figure = (
     <figure
-      className={cn('grid grid-cols-1 lg:grid-cols-12 gap-x-12 gap-y-10', !embedded && 'container-page', className)}
+      className={cn('grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-8', !embedded && 'container-page', className)}
     >
       <figcaption className="lg:col-span-4 lg:order-1 order-2">
-        {!embedded && <p className="eyebrow text-accent mb-5">Kundenstimme</p>}
         <img
           src={T.logo}
           alt={`Logo ${T.shortName}`}
@@ -34,7 +30,7 @@ export default function FeaturedTestimonial({ embedded = false, className }: Fea
           title={T.company}
           loading="lazy"
           decoding="async"
-          className="h-14 w-auto max-w-[13rem] object-contain object-left mb-6"
+          className="h-14 w-auto max-w-[13rem] object-contain object-left mb-5"
         />
         <p className="font-semibold text-navy">{T.person}</p>
         <p className="text-body-sm text-slate leading-relaxed">
@@ -42,28 +38,27 @@ export default function FeaturedTestimonial({ embedded = false, className }: Fea
           <br />
           {T.company}
         </p>
-        <p className="mt-3 text-body-sm text-slate">
+        <p className="mt-2 text-body-sm text-slate">
           {T.relationship} · {T.location}
         </p>
       </figcaption>
 
-      <div className="lg:col-span-8 lg:order-2 order-1 lg:border-l lg:border-line lg:pl-12">
-        <blockquote className="text-xl lg:text-2xl leading-[1.5] font-medium text-navy">
-          „{T.quote}“
-        </blockquote>
-        {/* Genannte Leistungen als Belegkette */}
-        <p className="mt-8 text-body-sm text-slate">
-          <span className="font-semibold text-navy">Im Zitat genannte Leistungen:</span>{' '}
-          {T.services.join(', ')}
-        </p>
-      </div>
+      <blockquote
+        className={cn(
+          'order-1 font-medium text-navy lg:order-2 lg:col-span-8',
+          // Der ganze Wortlaut ist zehn Zeilen lang: kleiner, damit man ihn wirklich liest.
+          full ? 'text-lg leading-relaxed' : 'text-xl leading-[1.5] lg:text-2xl',
+        )}
+      >
+        „{full ? T.quote : T.excerpt}“
+      </blockquote>
     </figure>
   );
 
   if (embedded) return figure;
 
   return (
-    <section className="section-y bg-white border-t border-line" aria-label="Hervorgehobene Kundenstimme">
+    <section className="section-y bg-white border-t border-line" aria-label="Kundenstimme">
       {figure}
     </section>
   );

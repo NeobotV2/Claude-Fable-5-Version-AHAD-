@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { Plus, Minus } from 'lucide-react';
+import HeadlineText from '@/components/ui/HeadlineText';
 import { cn } from '@/lib/utils';
 
 export interface FAQItem {
@@ -20,25 +21,30 @@ export function AccordionItem({ item, defaultOpen = false }: { item: FAQItem; de
   const panelId = useId();
   return (
     <div className="border-b border-line">
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        aria-expanded={open}
-        aria-controls={panelId}
-        className="group w-full flex justify-between items-start gap-6 py-5 text-left cursor-pointer"
-      >
-        <span className="font-headline font-semibold text-lg text-navy group-hover:text-accent transition-colors">
-          {item.question}
-        </span>
-        <span className="flex-shrink-0 mt-1 text-navy group-hover:text-accent transition-colors" aria-hidden>
-          {open ? <Minus size={20} aria-hidden="true" /> : <Plus size={20} aria-hidden="true" />}
-        </span>
-      </button>
+      {/* Als Überschrift, damit Screenreader von Frage zu Frage springen können. */}
+      <h3>
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-controls={panelId}
+          className="group flex w-full items-start justify-between gap-6 py-5 text-left"
+        >
+          <span className="text-lg font-semibold text-navy transition-colors group-hover:text-accent">
+            <HeadlineText text={item.question} />
+          </span>
+          <span className="mt-1 flex-shrink-0 text-navy transition-colors group-hover:text-accent print:hidden" aria-hidden="true">
+            {open ? <Minus size={20} /> : <Plus size={20} />}
+          </span>
+        </button>
+      </h3>
       <div
         id={panelId}
         className={cn(
           'grid transition-opacity duration-200 ease-out motion-reduce:transition-none',
-          open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+          // Gedruckt stehen alle Antworten da: Auf Papier lässt sich nichts aufklappen.
+          'print:grid-rows-[1fr] print:opacity-100',
+          open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
         )}
         aria-hidden={!open}
       >
@@ -50,7 +56,7 @@ export function AccordionItem({ item, defaultOpen = false }: { item: FAQItem; de
   );
 }
 
-export default function Accordion({ items }: { items: FAQItem[] }) {
+export default function Accordion({ items }: { items: readonly FAQItem[] }) {
   return (
     <div className="border-t border-navy">
       {items.map((item, i) => (
@@ -61,7 +67,7 @@ export default function Accordion({ items }: { items: FAQItem[] }) {
 }
 
 /** Erzeugt das schema.org-FAQPage-Markup aus denselben Daten. */
-export function faqSchemaFrom(items: FAQItem[]) {
+export function faqSchemaFrom(items: readonly FAQItem[]) {
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',

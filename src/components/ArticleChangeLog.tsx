@@ -1,13 +1,5 @@
 import { EDITORIAL_ARTICLES, type EditorialArticle, type EditorialArticleSlug } from '@/data/editorial';
-
-const dateFormatter = new Intl.DateTimeFormat('de-DE', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
-const formatDate = (value: string) => dateFormatter.format(new Date(`${value}T00:00:00Z`));
+import { formatDate } from '@/lib/dates';
 
 /**
  * Datierte Änderungen eines Beitrags mit laufendem Stand, neueste zuerst.
@@ -19,13 +11,16 @@ export default function ArticleChangeLog({ slug }: { slug: EditorialArticleSlug 
   if (!changes?.length) return null;
 
   return (
-    <section aria-labelledby={`${slug}-aenderungen`} className="not-prose mb-12 border-y border-line py-6">
-      <h2 id={`${slug}-aenderungen`} className="eyebrow text-brand">
+    <section aria-labelledby={`${slug}-aenderungen`} className="border-t border-navy">
+      <h2 id={`${slug}-aenderungen`} className="pt-4 pb-1 text-base font-bold text-navy">
         Letzte Änderungen
       </h2>
-      <ol className="mt-3 divide-y divide-line">
+      <ol>
         {changes.map((change) => (
-          <li key={change.date} className="grid gap-1 py-3.5 text-body-sm leading-relaxed sm:grid-cols-[10.5rem_1fr] sm:gap-6">
+          <li
+            key={change.date}
+            className="grid gap-x-6 gap-y-1 border-b border-line py-3 text-body-sm leading-relaxed sm:grid-cols-[10.5rem_1fr]"
+          >
             <time dateTime={change.date} className="font-semibold text-navy tabular-nums">
               {formatDate(change.date)}
             </time>
@@ -34,7 +29,7 @@ export default function ArticleChangeLog({ slug }: { slug: EditorialArticleSlug 
               {change.sectionId && (
                 <>
                   {' '}
-                  <a href={`#${change.sectionId}`} className="text-link whitespace-nowrap">
+                  <a href={`#${change.sectionId}`} className="inline-link whitespace-nowrap">
                     Zum Abschnitt
                   </a>
                 </>
@@ -43,9 +38,6 @@ export default function ArticleChangeLog({ slug }: { slug: EditorialArticleSlug 
           </li>
         ))}
       </ol>
-      <p className="mt-4 text-caption text-slate">
-        Diese Seite bleibt der aktuelle Stand: Gibt es ein Ergebnis, steht es zuerst hier.
-      </p>
     </section>
   );
 }

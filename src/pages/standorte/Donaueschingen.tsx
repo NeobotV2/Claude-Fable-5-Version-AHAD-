@@ -3,8 +3,12 @@ import SEO from '@/components/SEO';
 import PageHero from '@/components/PageHero';
 import CustomerProof from '@/components/CustomerProof';
 import CTABand from '@/components/CTABand';
+import FaqSection from '@/components/FaqSection';
+import { LocationIntro, LocationLinks } from '@/components/LocationSections';
+import { contactLink } from '@/components/ui/ContactRows';
 import RuleColumns from '@/components/ui/RuleColumns';
-import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
+import SectionHeading from '@/components/ui/SectionHeading';
+import { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
 import { ORG_REF, SITE } from '@/lib/site';
 import { IMG } from '@/lib/images';
 
@@ -14,34 +18,34 @@ import { IMG } from '@/lib/images';
 
 const LOCAL_SERVICES = [
   {
-    title: 'Unterhaltsreinigung in Donaueschingen',
+    title: 'Unterhaltsreinigung',
     to: '/leistungen/unterhaltsreinigung',
     desc: 'Büros, Verwaltungen, Praxen und Sozialräume in Donaueschingen und Hüfingen, gereinigt im vereinbarten Intervall und nach einem festen Reinigungsplan.',
   },
   {
-    title: 'Fenster- & Glasreinigung in Donaueschingen',
+    title: 'Fenster- & Glasreinigung',
     to: '/leistungen/glas-fassadenreinigung',
-    desc: 'Fenster, Rahmen, Glasfronten und Fassadenflächen von Büro- und Gewerbebauten, auch in der Höhe und im Osmose-Verfahren mit Reinwasser.',
+    desc: 'Fenster, Rahmen, Glasfronten und Fassadenflächen von Büro- und Gewerbebauten, auch in der Höhe und im Osmose-Verfahren.',
   },
   {
-    title: 'Teppichreinigung in Donaueschingen',
+    title: 'Teppichreinigung',
     to: '/leistungen/teppichreinigung',
     desc: 'Teppichböden, Polster und Bürostühle. Nach dem Winter entfernen wir auch Streusalzränder in Eingangsbereichen und auf Laufstraßen.',
   },
   {
-    title: 'Winterdienst & Hausmeisterservice in Donaueschingen',
+    title: 'Winterdienst & Hausmeisterservice',
     to: '/leistungen/winterdienst-hausmeisterservice',
     desc: 'Räumen und Streuen von Zufahrten, Gehwegen und Parkflächen mit Einsatzprotokoll, dazu Kontrollgänge und Kleinreparaturen im Objekt.',
   },
   {
-    title: 'Industrie- & Produktionsreinigung in Donaueschingen',
+    title: 'Industrie- & Produktionsreinigung',
     to: '/leistungen/industrie-produktionsreinigung',
     desc: 'Hallen-, Lager- und Produktionsflächen sowie Sozialräume auf der Baar, abgestimmt auf Ihre Schichtzeiten und Arbeitsschutzvorgaben.',
   },
   {
-    title: 'Baureinigung in Donaueschingen',
+    title: 'Baureinigung',
     to: '/leistungen/baureinigung',
-    desc: 'Grob-, Zwischen- und Bauendreinigung für Neubau und Sanierung, terminiert auf Übergabe und Abnahme mit der Bauleitung.',
+    desc: 'Grob-, Fein- und Endreinigung für Neubau und Sanierung, terminiert auf Übergabe und Abnahme mit der Bauleitung.',
   },
 ];
 
@@ -171,7 +175,7 @@ export default function StandortDonaueschingen() {
         schema={[regionalServiceSchema, faqSchemaFrom(LOCAL_FAQS)]}
       />
       <PageHero
-        eyebrow="Einsatzgebiet · Baar"
+        eyebrow="Einsatzgebiet"
         title="Gebäudereinigung in Donaueschingen und Hüfingen"
         lead="Von unserer Zentrale in Villingen-Schwenningen aus übernehmen wir die Reinigung von Büros, Praxen, Gewerbe- und Produktionsflächen in Donaueschingen, Hüfingen, Bräunlingen und den umliegenden Gemeinden der Baar."
         image={IMG.hausmeister}
@@ -181,149 +185,68 @@ export default function StandortDonaueschingen() {
         secondaryCta={{ label: SITE.phone, href: SITE.phoneHref }}
       />
 
-      <section className="bg-white">
+      <LocationIntro
+        title="Reinigungsfirma für Donaueschingen und die Baar"
+        office={{
+          label: 'Betreut von',
+          content: (
+            <Link to="/standorte/villingen-schwenningen" className={contactLink}>
+              Zentrale Villingen-Schwenningen
+            </Link>
+          ),
+        }}
+      >
+        <p>
+          Donaueschingen liegt im Schwarzwald-Baar-Kreis, im selben Landkreis wie unsere Zentrale. Wir planen
+          Unterhaltsreinigung, Glasreinigung und Winterdienst für Ihr Objekt von Villingen-Schwenningen aus und schicken
+          feste Teams, die Ihr Objekt und Ihre Abläufe kennen.
+        </p>
+        <p>
+          Ob Bürogebäude in der Innenstadt, Praxis in Hüfingen oder Lagerhalle in Bräunlingen: Für jedes Objekt
+          gibt es einen Reinigungsplan mit Leistungen, Intervallen und Zeitfenstern sowie eine Objektleitung, die
+          Qualitätskontrollen durchführt und Änderungen mit Ihnen abstimmt.
+        </p>
+      </LocationIntro>
+
+      {/* Lage und Klima der Baar */}
+      <section className="section-y border-t border-line bg-paper">
         <div className="container-page">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10 section-y-sm">
-            <div className="lg:col-span-7">
-              <h2 className="display-md text-navy mb-6">Reinigungsfirma für Donaueschingen und die Baar</h2>
-              <p className="text-lg text-slate mb-6 leading-relaxed">
-                Donaueschingen liegt im Schwarzwald-Baar-Kreis, im selben Landkreis wie unsere Zentrale. Wir planen
-                Reinigung, Glasreinigung und Winterdienst für Ihr Objekt von Villingen-Schwenningen aus und schicken
-                feste Teams, die Ihr Objekt und Ihre Abläufe kennen.
-              </p>
-              <p className="text-lg text-slate mb-8 leading-relaxed">
-                Ob Bürogebäude in der Innenstadt, Praxis in Hüfingen oder Lagerhalle in Bräunlingen: Für jedes Objekt
-                gibt es einen Reinigungsplan mit Leistungen, Intervallen und Zeitfenstern sowie eine Objektleitung, die
-                Qualitätskontrollen durchführt und Änderungen mit Ihnen abstimmt.
-              </p>
-              <ul className="border-t border-navy">
-                {[
-                  'Büro- und Unterhaltsreinigung im festen Intervall',
-                  'Fenster- & Glasreinigung für Büro- und Gewerbebauten',
-                  'Teppich- und Polsterreinigung außerhalb der Betriebszeit',
-                  'Winterdienst mit protokollierten Einsätzen',
-                  'Bauendreinigung vor Übergabe und Abnahme',
-                  'Feste Objektleitung als Ansprechpartner',
-                ].map((item) => (
-                  <li key={item} className="py-3 border-b border-line font-medium text-navy">
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="lg:col-span-5">
-              <h3 className="pb-4 border-b border-navy font-semibold text-navy">Kontakt Region Donaueschingen</h3>
-              <div>
-                <div className="grid grid-cols-[7.5rem_1fr] gap-x-4 py-3.5 border-b border-line">
-                  <p className="text-body-sm text-slate">Einsatzgebiet</p>
-                  <div className="font-medium">
-                    <p className="text-navy">Donaueschingen, Hüfingen, Bräunlingen und Umgebung nach objektbezogener Abstimmung</p>
-                  </div>
-                </div>
-                <div className="grid grid-cols-[7.5rem_1fr] gap-x-4 py-3.5 border-b border-line">
-                  <p className="text-body-sm text-slate">Betreut von</p>
-                  <div className="font-medium">
-                    <Link
-                      to="/standorte/villingen-schwenningen"
-                      className="inline-block py-3 -my-3 text-navy hover:text-accent transition-colors"
-                    >
-                      Zentrale Villingen-Schwenningen
-                    </Link>
-                  </div>
-                </div>
-                <div className="grid grid-cols-[7.5rem_1fr] gap-x-4 py-3.5 border-b border-line">
-                  <p className="text-body-sm text-slate">Telefon</p>
-                  <div className="font-medium">
-                    <a href={SITE.phoneHref} className="inline-block py-3 -my-3 text-navy hover:text-accent transition-colors">
-                      {SITE.phone}
-                    </a>
-                  </div>
-                </div>
-                <div className="grid grid-cols-[7.5rem_1fr] gap-x-4 py-3.5 border-b border-line">
-                  <p className="text-body-sm text-slate">E-Mail</p>
-                  <div className="font-medium">
-                    <a href={SITE.emailHref} className="inline-block py-3 -my-3 text-navy hover:text-accent transition-colors">
-                      {SITE.email}
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <SectionHeading
+            title="Was die Lage auf der Baar für Ihre Reinigung bedeutet"
+            lead="Donaueschingen liegt dort, wo Brigach und Breg zur Donau zusammenfließen, auf der Hochfläche der Baar. Klima und Verkehrslage wirken sich auf Winterdienst, Bodenpflege und Einsatzplanung aus."
+            className="mb-8"
+          />
+          <RuleColumns cols={3} items={BAAR_FAKTOREN} />
+        </div>
+      </section>
 
-          {/* Lage und Klima der Baar */}
-          <div className="section-y-sm border-t border-line">
-            <h2 className="display-md text-navy mb-4">Was die Lage auf der Baar für Ihre Reinigung bedeutet</h2>
-            <p className="text-lg text-slate mb-10 max-w-3xl leading-relaxed">
-              Donaueschingen liegt dort, wo Brigach und Breg zur Donau zusammenfließen, auf der Hochfläche der Baar.
-              Klima und Verkehrslage wirken sich auf Winterdienst, Bodenpflege und Einsatzplanung aus.
-            </p>
-            <RuleColumns cols={3} items={BAAR_FAKTOREN.map(({ title, text }) => ({ title, text }))} />
-          </div>
+      <LocationLinks
+        surface="white"
+        title="Unsere Leistungen in Donaueschingen"
+        lead="Sie können einzelne Leistungen beauftragen oder mehrere in einem Vertrag zusammenfassen."
+        items={LOCAL_SERVICES}
+        all={{ title: 'Alle Leistungen', to: '/leistungen' }}
+      />
+      <LocationLinks surface="paper" title="Branchen, für die wir in Donaueschingen reinigen" items={LOCAL_BRANCHEN} />
 
-          {/* Leistungen im Einsatzgebiet */}
-          <div className="section-y-sm border-t border-line">
-            <h2 className="display-md text-navy mb-4">Unsere Leistungen in Donaueschingen</h2>
-            <p className="text-lg text-slate mb-10 max-w-3xl leading-relaxed">
-              Gebäudereinigung und Objektservice für Unternehmen in Donaueschingen und Umgebung. Sie können einzelne
-              Leistungen beauftragen oder mehrere in einem Vertrag zusammenfassen.
-            </p>
-            <RuleColumns cols={3} items={LOCAL_SERVICES.map((entry) => ({ title: entry.title, text: entry.desc, to: entry.to }))} />
-          </div>
-
-          {/* Branchen im Einsatzgebiet */}
-          <div className="section-y-sm border-t border-line">
-            <h2 className="display-md text-navy mb-4">Branchen, für die wir in Donaueschingen reinigen</h2>
-            <p className="text-lg text-slate mb-10 max-w-3xl leading-relaxed">
-              Eine Arztpraxis braucht andere Mittel und Intervalle als eine Lagerhalle oder ein Hotel. Wir legen
-              Umfang und Zeitfenster nach Branche und Nutzung fest.
-            </p>
-            <RuleColumns cols={3} items={LOCAL_BRANCHEN.map((entry) => ({ title: entry.title, text: entry.desc, to: entry.to }))} />
-          </div>
-
-          {/* Einsatzgebiete */}
-          <div className="section-y-sm border-t border-line">
-            <h2 className="display-md text-navy mb-4">Einsatzgebiete rund um Donaueschingen</h2>
-            <p className="text-lg text-slate mb-8 max-w-3xl leading-relaxed">
-              In diesen Orten können Sie Reinigung und Winterdienst bei uns anfragen:
-            </p>
-            <p className="text-lg font-medium text-navy leading-relaxed max-w-4xl">{SERVICE_AREAS.join(' · ')}</p>
-
-            <RuleColumns cols={3} className="mt-12" items={UMLAND.map(({ title, text }) => ({ title, text }))} />
-          </div>
-
-          {/* Warum AHAD für Donaueschingen */}
-          <div className="bg-navy text-white px-6 py-10 sm:p-12 lg:p-14 mb-14 lg:mb-16">
-            <div>
-              <div className="max-w-3xl">
-                <h2 className="display-md text-white mb-5">Warum AHAD Cleaning für Donaueschingen?</h2>
-                <p className="text-lg text-ondark mb-8 leading-relaxed">
-                  Unsere Zentrale liegt im selben Landkreis. Die zuständige Objektleitung kommt zur Besichtigung, zu
-                  Qualitätskontrollen und zu Abstimmungsterminen zu Ihnen ins Objekt. Im Winter wird jeder Einsatz
-                  protokolliert, damit Sie nachvollziehen können, wann und wo geräumt und gestreut wurde.
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 border-t border-white/30">
-                  <p className="py-3.5 border-b border-white/15 font-medium">Zentrale im Schwarzwald-Baar-Kreis</p>
-                  <p className="py-3.5 border-b border-white/15 font-medium">Protokollierter Winterdienst</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Lokale FAQ */}
-          <div className="section-y-sm border-t border-line max-w-4xl">
-            <h2 className="display-md text-navy mb-6">Häufige Fragen zur Gebäudereinigung in Donaueschingen</h2>
-            <Accordion items={LOCAL_FAQS} />
-          </div>
+      <section className="section-y border-t border-line bg-white">
+        <div className="container-page">
+          <SectionHeading
+            title="Einsatzgebiete rund um Donaueschingen"
+            lead="In diesen Orten können Sie Reinigung und Winterdienst bei uns anfragen:"
+          />
+          <p className="mt-3 max-w-4xl text-lg leading-relaxed text-navy">{SERVICE_AREAS.join(', ')}</p>
+          <RuleColumns cols={3} className="mt-10" items={UMLAND} />
         </div>
       </section>
 
       <CustomerProof />
 
+      <FaqSection items={LOCAL_FAQS} />
+
       <CTABand
         ctaTo="/angebot?ort=donaueschingen"
         title="Ihr Objekt in Donaueschingen oder Hüfingen?"
-        lead="Wir besichtigen Ihr Objekt zu einem abgestimmten Termin und erstellen danach ein Angebot. Den Winterdienst vereinbaren Sie am besten vor Saisonbeginn."
       />
     </div>
   );

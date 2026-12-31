@@ -4,41 +4,40 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { ArrowRight, ChevronDown, Menu, X, Phone } from 'lucide-react';
 import Logo from '@/components/Logo';
 import ButtonLink, { buttonClasses } from '@/components/ui/Button';
-import { SITE, WHATSAPP_HREF } from '@/lib/site';
+import { ctaFor, SITE, WHATSAPP_CAREER_HREF, WHATSAPP_HREF } from '@/lib/site';
 
 interface SubLink {
   name: string;
   href: string;
-  description?: string;
+  /** Kurz und sachlich: hilft bei Fachbegriffen, die nicht jeder kennt. */
+  description: string;
 }
 
 interface NavItem {
   name: string;
   href: string;
-  mega?: boolean;
   align?: 'left' | 'right';
   sublinks?: SubLink[];
-  extraLinks?: SubLink[];
+  /** Link am Fuß eines langen Menüs. */
+  allLabel?: string;
 }
 
 const navLinks: NavItem[] = [
   {
     name: 'Leistungen',
     href: '/leistungen',
-    mega: true,
+    allLabel: 'Alle Leistungen im Überblick',
     sublinks: [
       { name: 'Unterhaltsreinigung', href: '/leistungen/unterhaltsreinigung', description: 'Büros und Objekte nach festem Plan' },
-      { name: 'Industriereinigung', href: '/leistungen/industrie-produktionsreinigung', description: 'Reinigung im laufenden Betrieb' },
-      { name: 'Glas- & Fassadenreinigung', href: '/leistungen/glas-fassadenreinigung', description: 'Werterhalt der Gebäudehülle' },
-      { name: 'Baureinigung', href: '/leistungen/baureinigung', description: 'Termingerechte Übergaben' },
+      { name: 'Industriereinigung', href: '/leistungen/industrie-produktionsreinigung', description: 'Hallen und Lager im laufenden Betrieb' },
+      { name: 'Glas- & Fassadenreinigung', href: '/leistungen/glas-fassadenreinigung', description: 'Fenster, Glasfronten und Fassaden' },
+      { name: 'Baureinigung', href: '/leistungen/baureinigung', description: 'Grob-, Fein- und Endreinigung' },
       { name: 'Medizintechnik & Reinraum', href: '/leistungen/medizintechnik-reinigung', description: 'Mit Nachweisen für Audits' },
-      { name: 'Sonderreinigung', href: '/leistungen/sonderreinigung-stillstandsservice', description: 'Grundreinigung & Stillstand' },
+      { name: 'Sonderreinigung', href: '/leistungen/sonderreinigung-stillstandsservice', description: 'Grundreinigung und Stillstand' },
       { name: 'Winterdienst & Hausmeister', href: '/leistungen/winterdienst-hausmeisterservice', description: 'Räumen, Streuen, Objektbetreuung' },
       { name: 'Küchenabluftreinigung', href: '/leistungen/kuechenabluftreinigung-vdi-2052', description: 'Nach VDI 2052, mit Nachweis' },
-    ],
-    extraLinks: [
-      { name: 'Maschinenreinigung', href: '/leistungen/maschinenreinigung' },
-      { name: 'Teppichreinigung', href: '/leistungen/teppichreinigung' },
+      { name: 'Maschinenreinigung', href: '/leistungen/maschinenreinigung', description: 'Nach Herstellervorgaben, mit Protokoll' },
+      { name: 'Teppichreinigung', href: '/leistungen/teppichreinigung', description: 'Teppichboden, Polster und Stühle' },
     ],
   },
   {
@@ -47,7 +46,7 @@ const navLinks: NavItem[] = [
     sublinks: [
       { name: 'Industrie & Produktion', href: '/branchen/industrie-produktion', description: 'Im laufenden Schichtbetrieb' },
       { name: 'Medizintechnik', href: '/branchen/medizintechnik', description: 'Reinigung nach Ihren SOPs' },
-      { name: 'Büro & Verwaltung', href: '/branchen/buero-verwaltung', description: 'Diskrete Standards im Alltag' },
+      { name: 'Büro & Verwaltung', href: '/branchen/buero-verwaltung', description: 'Passend zu Ihren Bürozeiten' },
       { name: 'Gewerbeobjekte', href: '/branchen/gewerbeobjekte', description: 'Große Flächen nach festem Plan' },
       { name: 'Hotellerie & Objektbetrieb', href: '/branchen/hotellerie-objektbetrieb', description: 'Abgestimmt auf den Gästebetrieb' },
     ],
@@ -60,10 +59,10 @@ const navLinks: NavItem[] = [
     align: 'right',
     sublinks: [
       { name: 'Über uns', href: '/unternehmen', description: 'Inhabergeführt seit 2015' },
-      { name: 'Standorte', href: '/standorte', description: 'VS, Stuttgart & Bodenseeregion' },
-      { name: 'Karriere', href: '/karriere', description: 'Jobs ohne Lebenslauf in 11 Sprachen' },
-      { name: 'Fachwissen', href: '/fachwissen', description: 'Leitfäden für Einkauf & Betrieb' },
-      { name: 'Aktuelles', href: '/aktuelles', description: 'Meldungen & Güntzel-Fortführung' },
+      { name: 'Standorte', href: '/standorte', description: 'Villingen-Schwenningen, Stuttgart, Konstanz' },
+      { name: 'Karriere', href: '/karriere', description: 'Bewerben ohne Lebenslauf, in 11 Sprachen' },
+      { name: 'Fachwissen', href: '/fachwissen', description: 'Leitfäden für Einkauf und Betrieb' },
+      { name: 'Aktuelles', href: '/aktuelles', description: 'Meldungen und Presseberichte' },
     ],
   },
   { name: 'Kontakt', href: '/kontakt' },
@@ -81,9 +80,6 @@ function isNavItemActive(pathname: string, link: NavItem): boolean {
   if (link.sublinks?.some((sub) => isSubLinkActive(pathname, sub.href, link.href))) {
     return true;
   }
-  if (link.extraLinks?.some((sub) => isSubLinkActive(pathname, sub.href, link.href))) {
-    return true;
-  }
   return false;
 }
 
@@ -94,7 +90,7 @@ function isNavItemActive(pathname: string, link: NavItem): boolean {
  */
 export default function Header() {
   const location = useLocation();
-  const isOfferPage = location.pathname.replace(/\/$/, '') === '/angebot';
+  const cta = ctaFor(location.pathname);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mobileActiveDropdown, setMobileActiveDropdown] = useState<string | null>(null);
@@ -259,11 +255,13 @@ export default function Header() {
   }, [location.pathname, closeMobileMenu, closeDesktopDropdownImmediate]);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50">
+    // Sprache und Richtung fest: Die arabische Bewerbung stellt die ganze Seite auf
+    // „von rechts nach links“ um, die deutsche Kopfzeile samt Telefonnummer nicht.
+    <header lang="de" dir="ltr" className="fixed top-0 left-0 right-0 z-50">
       <div ref={headerChromeRef}>
         {/* Hauptleiste — immer weiß, Logo in Markenfarben */}
         <div className="bg-white border-b border-line">
-          <nav className="flex justify-between items-center gap-2 xl:gap-3 px-4 sm:px-6 lg:px-4 xl:px-6 2xl:px-8 h-16 w-full max-w-7xl mx-auto">
+          <nav className="container-page flex h-16 items-center justify-between gap-2 xl:gap-3">
             <Logo size={34} className="shrink-0" />
 
             <div className="hidden lg:flex items-stretch h-full">
@@ -293,9 +291,11 @@ export default function Header() {
                   >
                     <div
                       className={cn(
-                        'relative flex items-stretch text-sm xl:text-nav font-medium transition-colors',
+                        'relative flex items-stretch text-sm font-medium transition-colors',
+                        // Gleiche Schriftstärke in beiden Zuständen: Fett wäre breiter und schöbe
+                        // die Nachbarpunkte beim Seitenwechsel zur Seite.
                         groupActive
-                          ? 'text-accent font-semibold after:absolute after:inset-x-1.5 xl:after:inset-x-2 2xl:after:inset-x-2.5 after:bottom-0 after:h-0.5 after:bg-accent'
+                          ? 'text-accent after:absolute after:inset-x-1.5 xl:after:inset-x-2 2xl:after:inset-x-2.5 after:bottom-0 after:h-0.5 after:bg-accent'
                           : 'text-ink hover:text-accent',
                       )}
                     >
@@ -348,140 +348,46 @@ export default function Header() {
                         onPointerEnter={(event) => event.pointerType === 'mouse' && openDesktopDropdown(link.name)}
                         onPointerLeave={(event) => event.pointerType === 'mouse' && scheduleCloseDesktopDropdown()}
                         className={cn(
-                          'absolute top-full bg-white shadow-lifted border border-line overflow-hidden z-50 animate-fade-in',
-                          link.mega
-                            ? 'left-0 w-[720px]'
-                            : link.align === 'right'
-                              ? 'right-0 w-72'
-                              : 'left-0 w-72',
+                          'absolute top-full z-50 border border-line bg-white p-2 shadow-lifted animate-fade-in',
+                          link.align === 'right' ? 'right-0' : 'left-0',
+                          link.sublinks.length > 6 ? 'w-[36rem]' : 'w-80',
                         )}
                       >
-                        {link.mega ? (
-                          <div className="grid grid-cols-[1fr_16.5rem]">
-                            {/* Zwei gleich breite Spalten: Name oben, Erläuterung darunter. */}
-                            <div className="p-4">
-                              <div className="grid grid-cols-2 gap-x-2">
-                                {link.sublinks.map((sub) => {
-                                  const subActive = isSubLinkActive(location.pathname, sub.href, link.href);
-                                  return (
-                                    <Link
-                                      key={sub.name}
-                                      to={sub.href}
-                                      aria-current={location.pathname === sub.href ? 'page' : undefined}
-                                      onClick={closeDesktopDropdownImmediate}
-                                      className={cn(
-                                        'group/item block px-3 py-2.5 transition-colors',
-                                        subActive ? 'bg-accent/6' : 'hover:bg-paper',
-                                      )}
-                                    >
-                                      <span
-                                        className={cn(
-                                          'block text-nav font-semibold whitespace-nowrap transition-colors',
-                                          subActive ? 'text-accent' : 'text-navy group-hover/item:text-accent',
-                                        )}
-                                      >
-                                        {sub.name}
-                                      </span>
-                                      <span className="block mt-0.5 text-caption text-slate">{sub.description}</span>
-                                    </Link>
-                                  );
-                                })}
-                              </div>
-                              <div className="mt-2 mx-3 pt-3 border-t border-line flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                        <ul className={cn('grid', link.sublinks.length > 6 && 'grid-cols-2')}>
+                          {link.sublinks.map((sub) => {
+                            const subActive = isSubLinkActive(location.pathname, sub.href, link.href);
+                            return (
+                              <li key={sub.href}>
                                 <Link
-                                  to={link.href}
-                                  aria-current={location.pathname === link.href ? 'page' : undefined}
-                                  onClick={closeDesktopDropdownImmediate}
-                                  className="text-link text-nav"
-                                >
-                                  Alle Leistungen im Überblick
-                                  <ArrowRight size={15} aria-hidden="true" />
-                                </Link>
-                                {link.extraLinks && (
-                                  <span className="flex items-center gap-2 text-caption text-slate">
-                                    <span>Spezial:</span>
-                                    {link.extraLinks.map((extra, extraIdx) => (
-                                      <span key={extra.href} className="inline-flex items-center gap-2">
-                                        {extraIdx > 0 && <span aria-hidden="true">·</span>}
-                                        <Link
-                                          to={extra.href}
-                                          aria-current={location.pathname === extra.href ? 'page' : undefined}
-                                          onClick={closeDesktopDropdownImmediate}
-                                          className={cn(
-                                            'font-semibold hover:text-accent transition-colors',
-                                            location.pathname === extra.href ? 'text-accent underline underline-offset-4' : 'text-navy',
-                                          )}
-                                        >
-                                          {extra.name}
-                                        </Link>
-                                      </span>
-                                    ))}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                            <div className="bg-navy text-white p-6 flex flex-col justify-between gap-5">
-                              <div>
-                                <span className="eyebrow text-mint mb-2">In drei Schritten</span>
-                                <p className="font-semibold text-lead leading-snug">
-                                  Anforderungen klären, Besichtigung, Festpreisangebot.
-                                </p>
-                                <ol className="mt-4 space-y-1.5 text-caption text-ondark/85">
-                                  <li>1. Objekt &amp; Umfang kurz angeben</li>
-                                  <li>2. Kostenlose Besichtigung vor Ort</li>
-                                  <li>3. Verbindliches Angebot mit LV</li>
-                                </ol>
-                              </div>
-                              <div className="space-y-3">
-                                <ButtonLink
-                                  to="/angebot"
-                                  variant="mint"
-                                  arrow
-                                  onClick={closeDesktopDropdownImmediate}
-                                  className="w-full whitespace-nowrap px-3 py-2.5 text-sm"
-                                >
-                                  Besichtigung anfragen
-                                </ButtonLink>
-                                <a
-                                  href={SITE.phoneHref}
-                                  className="inline-flex items-center gap-2 text-caption font-semibold text-ondark hover:text-mint transition-colors"
-                                >
-                                  <Phone size={14} aria-hidden="true" />
-                                  {SITE.phone}
-                                </a>
-                              </div>
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="py-2">
-                            {link.sublinks.map((sub) => {
-                              const subActive = isSubLinkActive(location.pathname, sub.href, link.href);
-                              return (
-                                <Link
-                                  key={sub.name}
                                   to={sub.href}
                                   aria-current={location.pathname === sub.href ? 'page' : undefined}
                                   onClick={closeDesktopDropdownImmediate}
-                                  className={cn(
-                                    'group/sub block px-5 py-2.5 transition-colors',
-                                    subActive ? 'bg-accent/6' : 'hover:bg-paper',
-                                  )}
+                                  className={cn('group/item block px-4 py-2.5 transition-colors', subActive ? 'bg-accent/6' : 'hover:bg-paper')}
                                 >
                                   <span
                                     className={cn(
-                                      'block text-nav font-semibold transition-colors',
-                                      subActive ? 'text-accent' : 'text-navy group-hover/sub:text-accent',
+                                      'block text-body-sm font-semibold transition-colors',
+                                      subActive ? 'text-accent' : 'text-navy group-hover/item:text-accent',
                                     )}
                                   >
                                     {sub.name}
                                   </span>
-                                  {sub.description && (
-                                    <span className="block text-caption text-slate mt-0.5">{sub.description}</span>
-                                  )}
+                                  <span className="block text-caption text-slate">{sub.description}</span>
                                 </Link>
-                              );
-                            })}
-                          </div>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                        {link.allLabel && (
+                          <Link
+                            to={link.href}
+                            aria-current={location.pathname === link.href ? 'page' : undefined}
+                            onClick={closeDesktopDropdownImmediate}
+                            className="mt-2 flex items-center gap-2 border-t border-line px-4 pt-4 pb-3 text-body-sm font-semibold text-accent hover:text-accent-dark hover:underline underline-offset-4"
+                          >
+                            {link.allLabel}
+                            <ArrowRight size={16} aria-hidden="true" />
+                          </Link>
                         )}
                       </div>
                     )}
@@ -493,33 +399,32 @@ export default function Header() {
             <div className="flex items-center gap-1.5 xl:gap-2.5 shrink-0">
               <a
                 href={SITE.phoneHref}
-                className="hidden xl:flex items-center gap-1.5 flex-shrink-0 whitespace-nowrap font-semibold text-nav text-navy hover:text-accent transition-colors mr-0.5"
+                className="hidden xl:flex items-center gap-1.5 flex-shrink-0 whitespace-nowrap font-semibold text-sm text-navy hover:text-accent transition-colors mr-0.5"
               >
                 <Phone size={15} aria-hidden="true" />
                 {SITE.phone}
               </a>
-              {/* Bis xl gibt es keine ausgeschriebene Nummer – das Icon bleibt deshalb
-                  auch auf lg-Breiten sichtbar (die Sticky-Leiste endet dort). */}
+              {/* Bis xl fehlt der Platz für die ausgeschriebene Nummer. */}
               <a
                 href={SITE.phoneHref}
-                className="xl:hidden p-1.5 text-navy hover:text-accent transition-colors"
+                className="xl:hidden grid h-11 w-11 place-items-center text-navy hover:text-accent transition-colors"
                 aria-label={`Anrufen: ${SITE.phone}`}
                 title={SITE.phone}
               >
                 <Phone size={19} aria-hidden="true" />
               </a>
 
-              {/* Im Anfrageformular würde der Knopf auf Schritt 1 zurückwerfen. */}
-              {!isOfferPage && (
-                <ButtonLink to="/angebot" arrow className="hidden sm:inline-flex flex-shrink-0 whitespace-nowrap px-2.5 xl:px-3.5 py-2 xl:py-2.5 text-sm xl:text-nav">
-                  Besichtigung anfragen
+              {/* Auf der Kontaktseite ist „Nachricht senden“ der Hauptknopf; der Weg zur Besichtigung steht dort in der Liste. */}
+              {cta && !location.pathname.startsWith('/kontakt') && (
+                <ButtonLink to={cta.to} arrow className="hidden sm:inline-flex flex-shrink-0 whitespace-nowrap px-3 xl:px-4 py-2.5 text-sm lg:max-xl:[&>svg]:hidden">
+                  {cta.label}
                 </ButtonLink>
               )}
 
               <button
                 ref={mobileMenuTriggerRef}
                 type="button"
-                className="lg:hidden p-2.5 text-navy hover:text-accent transition-colors"
+                className="lg:hidden -mr-2 grid h-11 w-11 place-items-center text-navy hover:text-accent transition-colors"
                 onClick={isMobileMenuOpen ? closeMobileMenu : openMobileMenu}
                 aria-label={isMobileMenuOpen ? 'Menü schließen' : 'Menü öffnen'}
                 aria-haspopup="dialog"
@@ -548,22 +453,22 @@ export default function Header() {
             aria-modal="true"
             aria-label="Hauptnavigation"
             tabIndex={-1}
-            className="fixed inset-y-0 right-0 h-dvh w-[88%] max-w-sm bg-white z-[70] lg:hidden shadow-lifted flex flex-col animate-slide-in-right"
+            className="fixed inset-y-0 right-0 h-dvh w-[88%] max-w-sm bg-white z-[70] lg:hidden shadow-lifted flex flex-col animate-slide-in-right low:overflow-y-auto"
           >
-            <div className="flex items-center justify-between px-6 h-16 border-b border-line flex-shrink-0">
+            <div className="flex items-center justify-between px-6 h-16 border-b border-line flex-shrink-0 low:sticky low:top-0 low:z-10 low:bg-white">
               <Logo size={34} onClick={closeMobileMenuForNavigation} />
               <button
                 ref={mobileCloseRef}
                 type="button"
                 onClick={closeMobileMenu}
-                className="p-2 text-slate hover:text-navy hover:bg-paper rounded-lg transition-colors"
+                className="-mr-2 grid h-11 w-11 place-items-center text-navy hover:text-accent transition-colors"
                 aria-label="Menü schließen"
               >
                 <X size={24} aria-hidden="true" />
               </button>
             </div>
 
-            <div className="flex-grow overflow-y-auto overscroll-contain px-6 py-3">
+            <div className="flex-grow overflow-y-auto overscroll-contain px-6 py-3 low:flex-none low:overflow-visible">
               <div className="flex flex-col">
                 {navLinks.map((link, i) => {
                   const groupActive = isNavItemActive(location.pathname, link);
@@ -606,56 +511,24 @@ export default function Header() {
                       {link.sublinks && mobileActiveDropdown === link.name && (
                         <div id={`mobile-submenu-${i}`} className="overflow-hidden">
                           <div className="flex flex-col pb-3">
-                            {link.href !== '/unternehmen' && (
-                              <Link
-                                to={link.href}
-                                aria-current={location.pathname === link.href ? 'page' : undefined}
-                                className={cn(
-                                  'px-4 py-2.5 text-sm font-semibold mb-1',
-                                  location.pathname === link.href
-                                    ? 'bg-accent/10 text-accent'
-                                    : 'text-accent bg-paper',
-                                )}
-                                onClick={closeMobileMenuForNavigation}
-                              >
-                                {link.name}: Übersicht
-                              </Link>
-                            )}
-                            {link.sublinks.map((sub) => {
+                            {[
+                              // „Über uns“ ist schon die Übersicht des Unternehmens-Menüs.
+                              ...(link.href === '/unternehmen' ? [] : [{ name: 'Übersicht', href: link.href }]),
+                              ...link.sublinks,
+                            ].map((sub) => {
                               const subActive = isSubLinkActive(location.pathname, sub.href, link.href);
                               return (
                                 <Link
-                                  key={sub.name}
+                                  key={sub.href}
                                   to={sub.href}
                                   aria-current={location.pathname === sub.href ? 'page' : undefined}
                                   className={cn(
-                                    'px-4 py-2.5 text-body-sm transition-colors',
-                                    subActive
-                                      ? 'bg-accent/8 text-accent font-semibold'
-                                      : 'font-medium text-ink hover:text-accent',
+                                    'flex min-h-11 items-center px-4 text-base transition-colors',
+                                    subActive ? 'bg-accent/8 font-semibold text-accent' : 'text-ink hover:text-accent',
                                   )}
                                   onClick={closeMobileMenuForNavigation}
                                 >
                                   {sub.name}
-                                </Link>
-                              );
-                            })}
-                            {link.extraLinks?.map((extra) => {
-                              const extraActive = isSubLinkActive(location.pathname, extra.href, link.href);
-                              return (
-                                <Link
-                                  key={extra.name}
-                                  to={extra.href}
-                                  aria-current={location.pathname === extra.href ? 'page' : undefined}
-                                  className={cn(
-                                    'px-4 py-2.5 text-body-sm transition-colors',
-                                    extraActive
-                                      ? 'bg-accent/8 text-accent font-semibold'
-                                      : 'font-medium text-slate hover:text-accent',
-                                  )}
-                                  onClick={closeMobileMenuForNavigation}
-                                >
-                                  {extra.name}
                                 </Link>
                               );
                             })}
@@ -669,9 +542,9 @@ export default function Header() {
             </div>
 
             <div className="p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] border-t border-line flex-shrink-0 space-y-3">
-              {!isOfferPage && (
-                <ButtonLink to="/angebot" size="lg" arrow className="w-full" onClick={closeMobileMenuForNavigation}>
-                  Besichtigung anfragen
+              {cta && (
+                <ButtonLink to={cta.to} size="lg" arrow className="w-full" onClick={closeMobileMenuForNavigation}>
+                  {cta.label}
                 </ButtonLink>
               )}
               <a href={SITE.phoneHref} className={buttonClasses('outline', 'lg', 'w-full')}>
@@ -680,10 +553,10 @@ export default function Header() {
               </a>
               <div className="flex items-center justify-center gap-3 text-caption text-slate pt-0.5">
                 <a
-                  href={WHATSAPP_HREF}
+                  href={location.pathname.startsWith('/karriere') ? WHATSAPP_CAREER_HREF : WHATSAPP_HREF}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-semibold text-accent hover:underline underline-offset-4"
+                  className="inline-link py-3"
                 >
                   WhatsApp
                 </a>

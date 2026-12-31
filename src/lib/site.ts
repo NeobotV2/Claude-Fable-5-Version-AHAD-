@@ -52,6 +52,23 @@ export const WHATSAPP_FOLLOW_UP_HREF = whatsappHref(
   'Guten Tag, ich habe gerade über Ihre Website eine Besichtigung angefragt und möchte etwas ergänzen: ',
 );
 
+/** Auf den Karriereseiten fragt niemand nach einem Reinigungsangebot. */
+export const WHATSAPP_CAREER_HREF = whatsappHref(
+  'Hallo AHAD Cleaning, ich interessiere mich für eine Stelle in der Gebäudereinigung.',
+);
+
+/**
+ * Der eine Knopf in Kopfzeile, Handy-Menü und fester Leiste. Auf der Karriereseite sind
+ * Bewerber unterwegs, keine Auftraggeber. In den Formularen selbst entfällt er: Dort
+ * würde er aus dem Formular herausführen oder auf Schritt 1 zurückwerfen.
+ */
+export function ctaFor(pathname: string): { to: string; label: string } | null {
+  const path = pathname.replace(/\/$/, '');
+  if (path === '/angebot' || path === '/karriere/bewerbung') return null;
+  if (path === '/karriere') return { to: '/karriere/bewerbung', label: 'Jetzt bewerben' };
+  return { to: '/angebot', label: 'Besichtigung anfragen' };
+}
+
 /** Pfade, auf denen schwebende Conversion-Elemente (Sticky-Leiste, WhatsApp) verborgen bleiben. */
 export const CONVERSION_HIDDEN_PATHS = ['/angebot', '/karriere/bewerbung', '/admin'] as const;
 /** Die feste Handy-Leiste entfällt zusätzlich dort, wo ein Formular den eigenen Absende-Knopf hat. */
@@ -239,7 +256,7 @@ export const LOCATION_PUBLICATIONS = {
  */
 const PROMISE_CANDIDATES = [
   // Bewusst ohne Fristen (Entscheidung der Geschäftsführung): keine Stunden- oder Tagesangaben.
-  { value: '0 €', label: 'für die Objektbesichtigung' },
+  { value: 'Besichtigung', label: 'kostenlos und unverbindlich' },
   { value: 'Festpreis', label: 'nach Leistungsverzeichnis' },
   { value: 'Nachbesserung', label: 'kostenfrei bei berechtigter Reklamation' },
 ] as const;
@@ -251,21 +268,28 @@ export const PROMISES = canPublishVerification(CLAIM_VERIFICATIONS.serviceLevels
 /** Eine Zahl für alle Stellen: Kennzahlen, Unternehmensseite, strukturierte Daten, llms.txt. */
 export const EMPLOYEE_COUNT = 90;
 
-const STAT_CANDIDATES = [
-  // Werte gemäß Pressemitteilung vom 31.08.2026 (Schultze & Braun): „Seit 2015
-  // am Markt" und „rund 90 Mitarbeiterinnen und Mitarbeiter" nach der Übernahme
-  // von Güntzel Objekt-Service. Vorher standen hier 15+ Jahre und 80+ — die
-  // Jahresangabe widersprach der eigenen Pressemitteilung. 10+ bleibt richtig,
-  // ohne jedes Jahr nachgepflegt werden zu müssen.
-  { value: EMPLOYEE_COUNT, suffix: '', label: 'Mitarbeitende' },
-  { value: 10, suffix: '+', label: 'Jahre am Markt' },
-  { value: 10, suffix: '', label: 'Leistungen' },
-  { value: 3, suffix: '', label: 'Standorte in Süddeutschland' },
-] as const;
-
-export const STATS = canPublishVerification(CLAIM_VERIFICATIONS.companyStatistics)
-  ? STAT_CANDIDATES
-  : [];
+/**
+ * Eckdaten der Startseite. Jeder Wert trägt seinen Beleg direkt darunter, jeder Teil
+ * hängt an seiner eigenen Freigabe und entfällt ohne sie. Werte gemäß Pressemitteilung
+ * vom 31.08.2026: „seit 2015 am Markt“ und „rund 90 Mitarbeiterinnen und Mitarbeiter“.
+ * „10+“ bleibt richtig, ohne jedes Jahr nachgepflegt zu werden.
+ */
+export const KEY_FACTS: { value: string; label: string; sub?: string }[] = [
+  ...(canPublishVerification(CLAIM_VERIFICATIONS.companyStatistics)
+    ? [
+        {
+          value: String(EMPLOYEE_COUNT),
+          label: 'Mitarbeitende',
+          sub: canPublishVerification(CLAIM_VERIFICATIONS.workforce) ? 'fest angestellt und sozialversichert' : undefined,
+        },
+        { value: '10+', label: 'Jahre am Markt', sub: `gegründet ${SITE.foundingYear}` },
+        { value: '3', label: 'Standorte', sub: 'Villingen-Schwenningen, Stuttgart, Konstanz' },
+      ]
+    : []),
+  ...(ISO_CERTIFICATES.length === 2
+    ? [{ value: 'ISO', label: '9001 und 14001 zertifiziert', sub: 'Qualitäts- und Umweltmanagement' }]
+    : []),
+];
 
 /**
  * Öffentliche Google-Bewertung — nur zur sichtbaren Anzeige + Verlinkung.
@@ -286,22 +310,6 @@ export const GOOGLE_RATING =
   GOOGLE_RATING_CANDIDATE.url.startsWith('https://')
     ? GOOGLE_RATING_CANDIDATE
     : null;
-
-/**
- * Vertrauenssignale fürs Trust-Band unter dem Hero. NUR belegbare Aussagen —
- * Zertifikate erst freischalten, wenn nachweislich vorhanden (Abmahnrisiko).
- * `icon` ist ein Schlüssel, der in TrustBand.tsx auf ein Symbol gemappt wird.
- */
-const TRUST_BADGE_CANDIDATES = [
-  { icon: 'badge', label: 'ISO 9001 zertifiziert', sub: 'Qualitätsmanagement', verification: CLAIM_VERIFICATIONS.iso9001 },
-  { icon: 'badge', label: 'ISO 14001 zertifiziert', sub: 'Umweltmanagement', verification: CLAIM_VERIFICATIONS.iso14001 },
-  { icon: 'users', label: 'Festangestellte Teams', sub: 'sozialversichert', verification: CLAIM_VERIFICATIONS.workforce },
-  { icon: 'shield', label: 'Versichert', sub: 'Betriebshaftpflicht', verification: CLAIM_VERIFICATIONS.insurance },
-] as const;
-
-export const TRUST_BADGES = TRUST_BADGE_CANDIDATES.filter((badge) =>
-  canPublishVerification(badge.verification),
-);
 
 export interface ClientReference {
   name: string;
@@ -371,32 +379,6 @@ export const GUARANTEES = canPublishVerification(CLAIM_VERIFICATIONS.serviceLeve
   : [];
 
 /**
- * Belegbare Eckwerte (operative Zusagen, keine fabrizierten Statistiken).
- * Sobald echte Kennzahlen vorliegen (z. B. gemessene SLA-Quote), hier
- * ergänzen — bis dahin nur, wofür AHAD vertraglich einsteht.
- */
-const PROOF_POINT_CANDIDATES = [
-  { value: '0 €', label: 'für die Objektbesichtigung', sub: 'kostenlos und unverbindlich' },
-  { value: '1', label: 'feste Objektleitung', sub: 'pro Objekt' },
-  { value: '100 %', label: 'dokumentierte Leistung', sub: 'für Audits nachweisbar' },
-] as const;
-
-export const PROOF_POINTS = canPublishVerification(CLAIM_VERIFICATIONS.serviceLevels)
-  ? PROOF_POINT_CANDIDATES
-  : [];
-
-/**
- * Feste Objektleitung. Der Text ist eine Aussage des Unternehmens, kein Zitat:
- * Anführungszeichen erst, wenn eine echte Person sie mit Namen freigibt.
- */
-export const OBJEKTLEITUNG = {
-  name: 'Ihre feste Objektleitung',
-  role: 'Direkter Ansprechpartner für Ihr Objekt',
-  photo: '', // z. B. '/team/objektleitung.jpg' — leer => gebrandeter Platzhalter
-  text: 'Ihre Objektleitung erreichen Sie direkt am Telefon, ohne Ticketsystem und Warteschleife.',
-} as const;
-
-/**
  * Ansprechpartner für Angebote. Name, Funktion und Zitat stehen wörtlich in der
  * veröffentlichten Meldung zu Güntzel Objekt-Service (ein Test vergleicht beides).
  */
@@ -404,7 +386,6 @@ export const SALES_CONTACT = {
   name: 'Muhammet Ali Yerlikaya',
   role: 'Prokurist und Vertriebsleiter',
   quote: 'Wir sind selbst ein Familienbetrieb aus Villingen-Schwenningen und kennen diese Arbeit.',
-  quoteSource: '/aktuelles/guentzel-objekt-service-fortfuehrung',
 } as const;
 
 /**
@@ -423,7 +404,6 @@ export interface FeaturedTestimonialData {
   location: string;
   relationship: string;
   logo: string;
-  services: readonly string[];
   verification: PublicationVerification;
 }
 
@@ -443,14 +423,6 @@ export const FEATURED_TESTIMONIAL: FeaturedTestimonialData | null = {
   location: 'Villingen-Schwenningen',
   relationship: 'Langjähriger Kunde',
   logo: '/images/clients/sma-suedwest-messe.png',
-  /** Im Zitat genannte Leistungen — belegen die Breite der Zusammenarbeit. */
-  services: [
-    'Hallen-Grundreinigung',
-    'Veranstaltungsservice',
-    'Unterhaltsreinigung',
-    'Glasreinigung',
-    'Sonderreinigung',
-  ],
   verification: CLAIM_VERIFICATIONS.featuredTestimonial,
 };
 
@@ -501,17 +473,13 @@ export const REVIEWS: Review[] = canPublishVerification(CLAIM_VERIFICATIONS.cust
   ? REVIEW_CANDIDATES
   : [];
 
-/** Quelle/Profil-Link für „alle Bewertungen ansehen" — Google-Unternehmensprofil. */
-export const REVIEWS_SOURCE_URL = GOOGLE_RATING?.url ?? null;
-
 /**
- * Bewertungen bleiben als sichtbarer, mit der Google-Quelle verlinkter Inhalt
- * erhalten. Auf der eigenen Organization/LocalBusiness-Website wird bewusst
- * kein self-serving Review-/AggregateRating-Markup ausgegeben.
+ * Quelle/Profil-Link für „alle Bewertungen ansehen" — Google-Unternehmensprofil.
+ * Bewertungen stehen sichtbar und mit dieser Quelle verlinkt auf der Seite. Auf der
+ * eigenen Organization/LocalBusiness-Website wird bewusst kein
+ * Review-/AggregateRating-Markup ausgegeben.
  */
-export function reviewSchema() {
-  return null;
-}
+export const REVIEWS_SOURCE_URL = GOOGLE_RATING?.url ?? null;
 
 export const WEBSITE_SCHEMA = {
   '@context': 'https://schema.org',

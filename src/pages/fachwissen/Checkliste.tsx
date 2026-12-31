@@ -1,17 +1,23 @@
-import { Printer, ClipboardCheck } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import ButtonLink, { Button } from '@/components/ui/Button';
+import { useEffect, useRef, useState } from 'react';
+import { Printer } from 'lucide-react';
 import SEO from '@/components/SEO';
 import PageHero from '@/components/PageHero';
-import CTABand from '@/components/CTABand';
-import ArticleMeta from '@/components/ArticleMeta';
+import ArticleBody from '@/components/ArticleBody';
 import ArticleFooter from '@/components/ArticleFooter';
+import CTABand from '@/components/CTABand';
+import { Button } from '@/components/ui/Button';
+import { controlClasses } from '@/components/ui/Form';
 import { buildArticleSchema, EDITORIAL_ARTICLES } from '@/data/editorial';
+import { formatDate } from '@/lib/dates';
+import { recallForm, rememberForm, SHARED_CONTACT } from '@/lib/form-memory';
+import { SITE } from '@/lib/site';
+import { cn } from '@/lib/utils';
+
+const SLUG = 'checkliste-reinigungsangebot' as const;
 
 /**
- * Druckbare Angebots-Checkliste — Lead-Asset für Objektverantwortliche und
- * Einkäufer. Bewusst als eigenständige, print-optimierte Seite (window.print
- * = "Als PDF speichern"), kein PDF-Generator nötig.
+ * Angebots-Checkliste für Objektverantwortliche und Einkäufer: am Bildschirm ausfüllen
+ * oder leer ausdrucken. Druck und PDF laufen über den Browser (window.print).
  */
 const GRUPPEN = [
   {
@@ -50,8 +56,8 @@ const GRUPPEN = [
     punkte: [
       'Feste Objektleitung mit Name und Erreichbarkeit zugesagt?',
       'Personaleinsatz, Einarbeitung und Vertretungsregelung nachvollziehbar beschrieben?',
-      'Geforderte Eignungs- und Versicherungsnachweise aktuell und für den Auftrag einschlägig?',
-      'Genannte Zertifikate: Aussteller, Laufzeit und Geltungsbereich verifiziert?',
+      'Geforderte Eignungs- und Versicherungsnachweise aktuell und für den Auftrag passend?',
+      'Genannte Zertifikate: Aussteller, Laufzeit und Geltungsbereich geprüft?',
       'Dokumentierte Qualitätskontrollen und definierter Reklamationsweg?',
       'Referenzen aus vergleichbaren Objekten oder Branchen?',
     ],
@@ -63,13 +69,112 @@ const GRUPPEN = [
       'Reaktionszeit bei Meldungen vertraglich festgehalten?',
       'Vertragslaufzeit, Verlängerung, Kündigungsfrist und vereinbarte Form eindeutig geregelt?',
       'Übergabeprozess vom bisherigen Dienstleister geklärt?',
-      'Ansprechpartner und Eskalationsweg auf beiden Seiten benannt?',
+      'Ansprechpartner und Weg bei Problemen auf beiden Seiten benannt?',
     ],
   },
 ];
 
+const ECKDATEN = [
+  { name: 'objekt', label: 'Objekt / Standort', type: 'text' },
+  { name: 'ansprechperson', label: 'Ansprechperson', type: 'text' },
+  { name: 'angebotsfrist', label: 'Angebotsfrist', type: 'date' },
+  { name: 'leistungsstart', label: 'Geplanter Leistungsstart', type: 'date' },
+] as const;
+
+const MATRIX_KOPF = ['Bieter', 'Preis / Abrechnung', 'Prüfstatus', 'Objektleitung / Service-Level', 'Offene Punkte'];
+
+const matrixCell =
+  'block pt-4 font-normal lg:table-cell lg:py-4 lg:pe-4 lg:align-top print:table-cell print:py-2 print:pe-3 print:align-top';
+
+type Values = Record<string, string | boolean>;
+
+interface EntryProps {
+  name: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  type?: 'text' | 'date';
+  /** Mehrzeilig, mit so vielen Zeilen. */
+  lines?: number;
+  labelClassName?: string;
+  className?: string;
+}
+
+/**
+ * Ausfüllfeld. Auf Papier steht statt des Feldes sein ganzer Text, denn ein Eingabefeld
+ * druckt nur, was gerade zu sehen ist. Leer bleibt eine Linie zum Beschriften.
+ */
+function Entry({ name, label, value, onChange, type = 'text', lines, labelClassName, className }: EntryProps) {
+  const id = `checkliste-${name}`;
+  const shared = { id, name, value, autoComplete: 'off' };
+  return (
+    <div className={className}>
+      <label htmlFor={id} className={cn('mb-1.5 block text-body-sm font-semibold text-navy', labelClassName)}>
+        {label}
+      </label>
+      {lines ? (
+        <textarea {...shared} rows={lines} onChange={(e) => onChange(e.target.value)} className={cn(controlClasses, 'resize-y py-2.5 print:hidden')} />
+      ) : (
+        <input {...shared} type={type} onChange={(e) => onChange(e.target.value)} className={cn(controlClasses, 'h-12 print:hidden')} />
+      )}
+      <p className={cn('hidden whitespace-pre-wrap border-b border-slate text-body-sm font-normal print:block', lines ? 'min-h-14' : 'min-h-7')}>
+        {type === 'date' && value ? formatDate(value) : value}
+      </p>
+    </div>
+  );
+}
+
+function Check({ name, label, checked, onChange }: { name: string; label: string; checked: boolean; onChange: (checked: boolean) => void }) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-start gap-3 py-2.5 text-base leading-relaxed text-ink print:min-h-0 print:py-1 print:text-body-sm">
+      <input name={name} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-5 w-5 flex-shrink-0 accent-accent" />
+      {label}
+    </label>
+  );
+}
+
+function PrintButton({ className }: { className?: string }) {
+  return (
+    <Button variant="outline" size="lg" onClick={() => window.print()} className={cn('w-full sm:w-auto', className)}>
+      <Printer size={18} aria-hidden="true" />
+      Drucken oder als PDF speichern
+    </Button>
+  );
+}
+
 export default function FachwissenCheckliste() {
-  const schema = buildArticleSchema(EDITORIAL_ARTICLES['checkliste-reinigungsangebot']);
+  // Bleibt erhalten, solange die Website offen ist (nur im Arbeitsspeicher, siehe form-memory.ts).
+  const [values, setValues] = useState<Values>(() => recallForm<Values>('checklist') as Values);
+  const unsaved = useRef(false);
+  const text = (name: string) => String(values[name] ?? '');
+  const set = (name: string, value: string | boolean) => {
+    unsaved.current = true;
+    setValues((current) => ({ ...current, [name]: value }));
+    // Dieselben Angaben stehen im Anfrageformular: nicht zweimal tippen lassen. Nur beim Tippen,
+    // sonst käme beim nächsten Öffnen der Checkliste der alte Stand zurück.
+    if (name === 'objekt') rememberForm('offer', { ...recallForm('offer'), location: value });
+    if (name === 'ansprechperson') rememberForm(SHARED_CONTACT, { ...recallForm(SHARED_CONTACT), person: value });
+  };
+
+  useEffect(() => {
+    rememberForm('checklist', values);
+  }, [values]);
+
+  // Neu laden oder schließen löscht die Einträge. Nach dem Drucken sind sie gesichert.
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (unsaved.current) event.preventDefault();
+    };
+    const saved = () => {
+      unsaved.current = false;
+    };
+    window.addEventListener('beforeunload', warn);
+    window.addEventListener('afterprint', saved);
+    return () => {
+      window.removeEventListener('beforeunload', warn);
+      window.removeEventListener('afterprint', saved);
+    };
+  }, []);
 
   return (
     <article>
@@ -78,223 +183,155 @@ export default function FachwissenCheckliste() {
         title="Checkliste: Reinigungsangebot vergleichen | AHAD"
         description="Kostenlose, druckbare Checkliste für Objektverantwortliche: Objektdaten bereitlegen, Angebote vergleichbar machen und Reinigungsanbieter prüfen."
         keywords="Checkliste Reinigungsangebot, Gebäudereinigung Angebot einholen, Reinigungsfirma vergleichen, Ausschreibung Reinigung Checkliste, AHAD Cleaning"
-        schema={schema}
+        schema={buildArticleSchema(EDITORIAL_ARTICLES[SLUG])}
       />
 
       <div className="print:hidden">
         <PageHero
           compact
-          titleSize="lg"
-          eyebrow="Fachwissen · Arbeitshilfe"
           title="Die Angebots-Checkliste für Objektverantwortliche"
-          lead="5 Schritte von den Objektdaten bis zur Vertragsregelung, dazu eine Bietermatrix für bis zu drei Angebote. Zum Ausdrucken oder als PDF."
+          lead="Fünf Schritte von den Objektdaten bis zur Vertragsregelung, dazu eine Bietermatrix für bis zu drei Angebote."
           crumbs={[{ label: 'Fachwissen', href: '/fachwissen' }, { label: 'Angebots-Checkliste' }]}
-        />
+        >
+          <PrintButton className="mt-6" />
+        </PageHero>
       </div>
 
-      <div className="mx-auto hidden max-w-3xl px-4 pt-4 print:block print:px-0">
+      <div className="hidden print:block">
         <p className="text-2xl font-bold text-navy">AHAD Cleaning · Angebots-Checkliste Gebäudereinigung</p>
-        <p className="mt-1 text-sm text-slate">ahad-cleaning.de · +49 7721 944 79 15 · info@ahad-cleaning.de</p>
+        <p className="mt-1 text-sm text-slate">
+          {SITE.url.replace(/^https?:\/\/(www\.)?/, '')} · {SITE.phone} · {SITE.email}
+        </p>
       </div>
 
-      <ArticleMeta slug="checkliste-reinigungsangebot" className="print:mt-8" />
+      <ArticleBody slug={SLUG}>
+        <h2 id="checkliste-eckdaten">Eckdaten Ihrer Anfrage</h2>
+        <div className="grid gap-x-6 gap-y-5 text-base sm:grid-cols-2 print:grid-cols-2">
+          {ECKDATEN.map((field) => (
+            <Entry key={field.name} {...field} value={text(field.name)} onChange={(value) => set(field.name, value)} />
+          ))}
+          <Entry
+            name="notizen"
+            label="Besondere Rahmenbedingungen / offene Fragen"
+            lines={3}
+            value={text('notizen')}
+            onChange={(value) => set('notizen', value)}
+            className="sm:col-span-2 print:col-span-2"
+          />
+        </div>
 
-      <section className="section-y-sm bg-white">
-        <div className="max-w-3xl mx-auto px-4">
-          {/* Druck-Aktion */}
-          <div className="print:hidden flex flex-col sm:flex-row items-center justify-between gap-4 bg-paper border border-line rounded-2xl p-5 mb-10">
-            <p className="text-sm text-slate font-medium">
-              <strong className="text-navy">Tipp:</strong> Über „Drucken“ können Sie die Checkliste auch direkt{' '}
-              <strong className="text-navy">als PDF speichern</strong>.
-            </p>
-            <Button variant="dark" onClick={() => window.print()} className="flex-shrink-0">
-              <Printer size={17} aria-hidden="true" />
-              Checkliste drucken
-            </Button>
-          </div>
-
-          <section aria-labelledby="checkliste-kopfdaten" className="mb-10 rounded-2xl border border-line bg-paper p-6 print:break-inside-avoid">
-            <h2 id="checkliste-kopfdaten" className="mb-5 font-headline text-xl font-bold text-navy">
-              Kopfdaten für die Anfrage
+        {GRUPPEN.map((gruppe) => (
+          <section key={gruppe.id} className="print:break-inside-avoid">
+            <h2 id={gruppe.id} className="display-md text-navy print:text-xl">
+              {gruppe.titel}
             </h2>
-            <div className="grid gap-5 sm:grid-cols-2">
-              {[
-                { id: 'objekt', label: 'Objekt / Standort', type: 'text' },
-                { id: 'ansprechperson', label: 'Ansprechperson', type: 'text' },
-                { id: 'angebotsfrist', label: 'Angebotsfrist', type: 'date' },
-                { id: 'leistungsstart', label: 'Geplanter Leistungsstart', type: 'date' },
-              ].map((field) => (
-                <label key={field.id} htmlFor={`checkliste-${field.id}`} className="block text-sm font-bold text-navy">
-                  {field.label}
-                  <input
-                    id={`checkliste-${field.id}`}
-                    name={field.id}
-                    autoComplete="off"
-                    type={field.type}
-                    className="mt-2 min-h-11 w-full rounded-lg border border-line bg-white px-3 py-2 font-normal text-ink outline-none transition-[border-color,box-shadow] focus:border-brand focus:ring-4 focus:ring-brand/15 print:min-h-8 print:rounded-none print:border-0 print:border-b print:border-slate/50 print:bg-transparent print:px-0"
-                  />
-                </label>
-              ))}
-            </div>
-            <label htmlFor="checkliste-notizen" className="mt-5 block text-sm font-bold text-navy">
-              Besondere Rahmenbedingungen / offene Fragen
-              <textarea
-                id="checkliste-notizen"
-                name="notizen"
-                autoComplete="off"
-                rows={3}
-                className="mt-2 w-full resize-y rounded-lg border border-line bg-white px-3 py-2 font-normal text-ink outline-none transition-[border-color,box-shadow] focus:border-brand focus:ring-4 focus:ring-brand/15 print:resize-none print:rounded-none print:border-0 print:border-b print:border-slate/50 print:bg-transparent print:px-0"
-              />
-            </label>
+            <ul className="mt-4 divide-y divide-line border-y border-line border-t-navy print:mt-2 print:divide-y-0 print:border-0">
+              {gruppe.punkte.map((punkt, index) => {
+                const name = `check-${gruppe.id}-${index}`;
+                return (
+                  <li key={punkt}>
+                    <Check name={name} label={punkt} checked={values[name] === true} onChange={(checked) => set(name, checked)} />
+                  </li>
+                );
+              })}
+            </ul>
           </section>
+        ))}
+      </ArticleBody>
 
-          <div className="space-y-8">
-            {GRUPPEN.map((g) => (
-              <div key={g.titel} className="border border-line rounded-2xl p-6 print:border-navy/30 print:break-inside-avoid">
-                <h2 id={g.id} className="scroll-mt-28 font-headline text-lg font-bold text-navy mb-4 flex items-center gap-2.5">
-                  <ClipboardCheck size={19} className="text-accent print:hidden" aria-hidden="true" />
-                  {g.titel}
-                </h2>
-                <ul className="space-y-3">
-                  {g.punkte.map((p, index) => {
-                    const inputId = `check-${g.id}-${index}`;
-                    return (
-                      <li key={p} className="text-body-sm leading-relaxed text-slate">
-                        <label htmlFor={inputId} className="flex cursor-pointer items-start gap-3 print:cursor-default">
-                          <input
-                            id={inputId}
-                            name={inputId}
-                            type="checkbox"
-                            className="mt-0.5 h-[1.125rem] w-[1.125rem] flex-shrink-0 cursor-pointer rounded border-2 border-navy/30 accent-accent print:cursor-default"
-                          />
-                          <span>{p}</span>
-                        </label>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          <section aria-labelledby="bietermatrix-titel" className="mt-12 print:break-inside-avoid">
-            <h2 id="bietermatrix-titel" className="mb-3 font-headline text-xl font-bold text-navy">
-              Bietermatrix
-            </h2>
-            <p className="mb-5 text-sm leading-relaxed text-slate">
-              Tragen Sie nur Angebote ein, die auf demselben Stand des Leistungsverzeichnisses beruhen. Abweichungen,
-              Optionen und Ausschlüsse gehören in die Spalte „Offene Punkte“.
-            </p>
-            <div
-              className="overflow-x-auto rounded-2xl border border-line print:overflow-visible print:shadow-none"
-              role="region"
-              aria-label="Bietermatrix zum Angebotsvergleich"
-              tabIndex={0}
-            >
-              <table className="min-w-[58rem] w-full border-collapse bg-white text-left text-sm print:min-w-0 print:text-[10px]">
-                <caption className="sr-only">Vergleichsmatrix für bis zu drei Reinigungsangebote</caption>
-                <thead>
-                  <tr className="bg-navy text-white print:bg-white print:text-navy">
-                    <th scope="col" className="px-3 py-3 font-bold">Bieter</th>
-                    <th scope="col" className="px-3 py-3 font-bold">Preis / Abrechnung</th>
-                    <th scope="col" className="px-3 py-3 font-bold">Prüfstatus</th>
-                    <th scope="col" className="px-3 py-3 font-bold">Objektleitung / Service-Level</th>
-                    <th scope="col" className="px-3 py-3 font-bold">Offene Punkte</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {['A', 'B', 'C'].map((bidder) => (
-                    <tr key={bidder}>
-                      <th scope="row" className="min-w-44 px-3 py-3 align-top font-semibold text-navy print:min-w-0">
-                        <label htmlFor={`bieter-${bidder}`} className="flex items-center gap-2">
-                          <span>{bidder}</span>
-                          <input
-                            id={`bieter-${bidder}`}
-                            name={`bieter-${bidder}`}
-                            autoComplete="off"
-                            type="text"
-                            aria-label={`Name von Bieter ${bidder}`}
-                            className="min-h-9 w-full rounded-md border border-line px-2 py-1 font-normal text-ink outline-none transition-[border-color,box-shadow] focus:border-brand focus:ring-4 focus:ring-brand/15 print:min-h-6 print:rounded-none print:border-0 print:border-b print:border-slate/50 print:px-0"
-                          />
-                        </label>
-                      </th>
-                      <td className="min-w-44 px-3 py-3 align-top print:min-w-0">
-                        <input
-                          name={`preis-${bidder}`}
-                          autoComplete="off"
-                          type="text"
-                          aria-label={`Preis und Abrechnungsmodell von Bieter ${bidder}`}
-                          className="min-h-9 w-full rounded-md border border-line px-2 py-1 text-ink outline-none transition-[border-color,box-shadow] focus:border-brand focus:ring-4 focus:ring-brand/15 print:min-h-6 print:rounded-none print:border-0 print:border-b print:border-slate/50 print:px-0"
-                        />
-                      </td>
-                      <td className="min-w-32 px-3 py-3 align-top print:min-w-0">
-                        <label className="flex items-center gap-2">
-                          <input name={`umfang-${bidder}`} type="checkbox" className="h-4 w-4 accent-accent" /> Umfang
-                        </label>
-                        <label className="mt-2 flex items-center gap-2">
-                          <input name={`nachweise-${bidder}`} type="checkbox" className="h-4 w-4 accent-accent" /> Nachweise
-                        </label>
-                      </td>
-                      <td className="min-w-48 px-3 py-3 align-top print:min-w-0">
-                        <textarea
-                          name={`service-${bidder}`}
-                          autoComplete="off"
-                          rows={2}
-                          aria-label={`Objektleitung und Service-Level von Bieter ${bidder}`}
-                          className="w-full resize-y rounded-md border border-line px-2 py-1 text-ink outline-none transition-[border-color,box-shadow] focus:border-brand focus:ring-4 focus:ring-brand/15 print:resize-none print:rounded-none print:border-0 print:border-b print:border-slate/50 print:px-0"
-                        />
-                      </td>
-                      <td className="min-w-48 px-3 py-3 align-top print:min-w-0">
-                        <textarea
-                          name={`offen-${bidder}`}
-                          autoComplete="off"
-                          rows={2}
-                          aria-label={`Offene Punkte bei Bieter ${bidder}`}
-                          className="w-full resize-y rounded-md border border-line px-2 py-1 text-ink outline-none transition-[border-color,box-shadow] focus:border-brand focus:ring-4 focus:ring-brand/15 print:resize-none print:rounded-none print:border-0 print:border-b print:border-slate/50 print:px-0"
-                        />
-                      </td>
-                    </tr>
+      {/* Fünf Spalten brauchen die ganze Seitenbreite. Darunter steht jeder Bieter als eigener Block. */}
+      <section className="border-t border-line bg-white pt-section-sm pb-section print:break-inside-avoid print:border-0 print:py-0">
+        <div className="container-page">
+          <h2 id="bietermatrix" className="display-md text-navy print:text-xl">
+            Bietermatrix
+          </h2>
+          <p className="mt-3 max-w-2xl text-lead leading-relaxed text-ink sm:text-lg print:text-body-sm">
+            Tragen Sie nur Angebote ein, die auf demselben Stand des Leistungsverzeichnisses beruhen. Abweichungen,
+            Optionen und Ausschlüsse gehören zu „Offene Punkte“.
+          </p>
+          <div role="region" aria-label="Bietermatrix zum Angebotsvergleich" tabIndex={0} className="mt-6 overflow-x-auto">
+            <table role="table" className="block w-full border-collapse text-left lg:table print:table">
+              <caption className="sr-only">Vergleichsmatrix für bis zu drei Reinigungsangebote</caption>
+              <thead role="rowgroup" className="hidden lg:table-header-group print:table-header-group">
+                <tr role="row" className="border-y border-navy text-body-sm">
+                  {MATRIX_KOPF.map((title) => (
+                    <th key={title} role="columnheader" scope="col" className="py-3 pe-4 font-semibold text-navy print:text-xs">
+                      {title}
+                    </th>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <div className="print:hidden mt-12 bg-navy rounded-3xl p-8 text-white">
-            <h2 className="font-headline text-xl font-bold mb-2">Von der Checkliste zur Anfrage</h2>
-            <p className="text-ondark/90 text-sm leading-relaxed mb-6">
-              Übertragen Sie die geprüften Objektdaten und Leistungsanforderungen in die Anfrage. Wie ein
-              Leistungsverzeichnis aufgebaut wird, zeigt unser{' '}
-              <Link to="/fachwissen/leistungsverzeichnis-gebaeudereinigung-erstellen" className="underline font-semibold hover:text-mint">
-                LV-Leitfaden
-              </Link>
-              ; Richtwerte zu Preisen finden Sie im{' '}
-              <Link to="/fachwissen/was-kostet-gebaeudereinigung-stundensatz-preise" className="underline font-semibold hover:text-mint">
-                Kosten-Artikel
-              </Link>
-              .
-            </p>
-            <ButtonLink to="/angebot" variant="mint" size="lg" arrow>
-              Kostenlose Besichtigung anfragen
-            </ButtonLink>
+                </tr>
+              </thead>
+              <tbody role="rowgroup" className="block border-t border-navy lg:table-row-group lg:border-t-0 print:table-row-group">
+                {['A', 'B', 'C'].map((bieter) => (
+                  <tr key={bieter} role="row" className="block border-b border-line py-6 lg:table-row lg:py-0 print:table-row print:py-0">
+                    <th role="rowheader" scope="row" className={cn(matrixCell, 'pt-0 lg:w-[21%] print:w-[22%]')}>
+                      <Entry
+                        name={`bieter-${bieter}`}
+                        label={`Bieter ${bieter}`}
+                        value={text(`bieter-${bieter}`)}
+                        onChange={(value) => set(`bieter-${bieter}`, value)}
+                        labelClassName="lg:sr-only"
+                      />
+                    </th>
+                    <td role="cell" className={cn(matrixCell, 'lg:w-[18%] print:w-[18%]')}>
+                      <Entry
+                        name={`preis-${bieter}`}
+                        label={MATRIX_KOPF[1]}
+                        value={text(`preis-${bieter}`)}
+                        onChange={(value) => set(`preis-${bieter}`, value)}
+                        labelClassName="lg:sr-only print:sr-only"
+                      />
+                    </td>
+                    <td role="cell" className={cn(matrixCell, 'lg:w-[13%]')}>
+                      <p className="text-body-sm font-semibold text-navy lg:sr-only print:sr-only">{MATRIX_KOPF[2]}</p>
+                      <div className="flex gap-x-8 lg:block print:block">
+                        {['Umfang', 'Nachweise'].map((label) => {
+                          const name = `${label.toLowerCase()}-${bieter}`;
+                          return <Check key={name} name={name} label={label} checked={values[name] === true} onChange={(checked) => set(name, checked)} />;
+                        })}
+                      </div>
+                    </td>
+                    <td role="cell" className={matrixCell}>
+                      <Entry
+                        name={`service-${bieter}`}
+                        label={MATRIX_KOPF[3]}
+                        lines={3}
+                        value={text(`service-${bieter}`)}
+                        onChange={(value) => set(`service-${bieter}`, value)}
+                        labelClassName="lg:sr-only print:sr-only"
+                      />
+                    </td>
+                    <td role="cell" className={cn(matrixCell, 'lg:pe-0')}>
+                      <Entry
+                        name={`offen-${bieter}`}
+                        label={MATRIX_KOPF[4]}
+                        lines={3}
+                        value={text(`offen-${bieter}`)}
+                        onChange={(value) => set(`offen-${bieter}`, value)}
+                        labelClassName="lg:sr-only print:sr-only"
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-
-          {/* Print-Fuß */}
-          <p className="hidden print:block mt-8 text-xs text-slate">
-            Kostenlose Objektbesichtigung: ahad-cleaning.de/angebot · AHAD Cleaning Company GmbH, Max-Planck-Straße 11,
-            78052 Villingen-Schwenningen
+          <PrintButton className="mt-8 print:hidden" />
+          <p className="mt-6 hidden text-xs text-slate print:block">
+            Kostenlose Besichtigung: ahad-cleaning.de/angebot · {SITE.legalName}, {SITE.address.street}, {SITE.address.zip}{' '}
+            {SITE.address.city}
           </p>
         </div>
       </section>
 
-      <ArticleFooter slug="checkliste-reinigungsangebot" />
-
       <div className="print:hidden">
-        <CTABand
-          title="Anforderungen am Objekt prüfen"
-          lead="Bei der Besichtigung klären wir mit Ihren Angaben die offenen Punkte und legen fest, welcher Leistungsumfang im Angebot enthalten ist."
-        />
+        <ArticleFooter slug={SLUG} />
       </div>
+
+      <CTABand
+        title="Anforderungen am Objekt prüfen"
+        lead="Bei der Besichtigung klären wir Ihre offenen Punkte. Objekt und Ansprechperson aus der Checkliste stehen dann schon im Formular."
+      />
     </article>
   );
 }

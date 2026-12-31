@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
 
-type Variant = 'primary' | 'mint' | 'dark' | 'white' | 'outline' | 'outline-light' | 'ghost';
+type Variant = 'primary' | 'mint' | 'white' | 'outline' | 'outline-light';
 type Size = 'md' | 'lg';
 
 interface ButtonLinkProps {
@@ -18,22 +18,19 @@ interface ButtonLinkProps {
 }
 
 // Rechteckige, flache Schaltflächen: Farbe wechselt beim Überfahren, sonst
-// bewegt sich nichts (kein Schatten, kein Anheben, kein Skalieren).
+// bewegt sich nichts (kein Schatten, kein Anheben, kein Skalieren). Alle tragen
+// einen Rahmen, notfalls durchsichtig: So sind Knöpfe nebeneinander gleich hoch.
 const base =
-  'group/btn inline-flex items-center justify-center gap-2.5 font-semibold rounded-md transition-colors duration-150 ' +
-  'focus:outline-none focus-visible:ring-4 text-center';
+  'group/btn inline-flex items-center justify-center gap-2.5 rounded-md border border-transparent font-semibold ' +
+  'text-center transition-colors duration-150';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-accent text-white hover:bg-accent-dark focus-visible:ring-accent/40',
+  primary: 'bg-accent text-white hover:bg-accent-dark',
   // Auf dunklem Grund (Navy, Foto): Mint statt dunklem Grün, damit dort nur ein Grünton steht.
-  mint: 'bg-mint text-navy hover:bg-white focus-visible:ring-mint/50',
-  dark: 'bg-navy text-white hover:bg-navy-800 focus-visible:ring-navy/30',
-  white: 'bg-white text-navy hover:bg-mint focus-visible:ring-white/40',
-  outline:
-    'border border-navy/30 text-navy hover:border-navy hover:bg-navy hover:text-white focus-visible:ring-brand/25',
-  'outline-light':
-    'border border-white/45 text-white hover:bg-white hover:text-navy focus-visible:ring-white/30',
-  ghost: 'text-accent hover:text-accent-dark underline-offset-4 decoration-2 hover:underline focus-visible:ring-brand/20',
+  mint: 'bg-mint text-navy hover:bg-white',
+  white: 'bg-white text-navy hover:bg-mint',
+  outline: 'border-navy/30 text-navy hover:border-navy hover:bg-navy hover:text-white',
+  'outline-light': 'border-white/45 text-white hover:bg-white hover:text-navy',
 };
 
 const sizes: Record<Size, string> = {
@@ -56,7 +53,11 @@ export function Button({ variant = 'primary', size = 'md', className, type = 'bu
   return (
     <button
       type={type}
-      className={cn(buttonClasses(variant, size), 'disabled:opacity-60 disabled:cursor-not-allowed', className)}
+      className={cn(
+        buttonClasses(variant, size),
+        'disabled:pointer-events-none disabled:opacity-60 aria-disabled:cursor-progress aria-disabled:opacity-60',
+        className,
+      )}
       {...props}
     />
   );

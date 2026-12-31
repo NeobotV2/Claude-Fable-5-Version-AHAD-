@@ -127,13 +127,3 @@ export function buildNewsSchema(item: NewsItem) {
     publisher: ORG_REF,
   };
 }
-
-/** Formatiert ein ISO-Datum als deutsches Langdatum. */
-export function formatNewsDate(iso: string) {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('de-DE', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
-}

@@ -1,696 +1,338 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  auth, 
-  db, 
-  collection, 
-  query, 
-  orderBy, 
-  limit,
-  onSnapshot, 
-  signInWithPopup, 
-  googleProvider,
-  signOut,
-  onAuthStateChanged,
-  FirebaseUser,
-  Timestamp,
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Download } from 'lucide-react';
+import {
+  auth,
+  collection,
+  db,
   doc,
-  setDoc,
+  googleProvider,
+  limit,
+  onAuthStateChanged,
+  onSnapshot,
+  orderBy,
+  query,
   serverTimestamp,
+  setDoc,
+  signInWithPopup,
+  signOut,
+  Timestamp,
   writeBatch,
+  type FirebaseUser,
 } from '@/firebase';
-import { 
-  LayoutDashboard, 
-  Users, 
-  FileText, 
-  LogOut, 
-  LogIn, 
-  AlertCircle,
-  Mail,
-  Phone,
-  MapPin,
-  Building,
-  Calendar,
-  Trash2,
-} from 'lucide-react';
+import Logo from '@/components/Logo';
 import SEO from '@/components/SEO';
+import { Button } from '@/components/ui/Button';
 import { buildSemicolonCsv } from '@/lib/csv';
+import { cn } from '@/lib/utils';
+import RecordItem, { type SaveState } from './admin/RecordItem';
+import { AREA, AREAS, CSV_COLUMNS, isClosed, recordElementId, toRecord, type AdminRecord, type Area } from './admin/records';
 
-interface JobApplication {
-  id: string;
-  name: string;
-  phone: string;
-  jobType: string;
-  department: string;
-  experience: string;
-  startDate: string;
-  mobility: string;
-  location: string;
-  /** Beworbenes Stellenprofil (Slug aus /karriere) – leer bei Initiativbewerbung. */
-  jobId: string;
-  /** Sprache, in der der Funnel ausgefüllt wurde (Datenfelder sind immer deutsch). */
-  language: string;
-  /** Einwilligung, per WhatsApp kontaktiert zu werden. */
-  whatsappOptIn?: boolean;
-  status: string;
-  /** false = E-Mail-Benachrichtigung fehlgeschlagen — Eintrag existiert nur hier. */
-  emailSent?: boolean;
-  createdAt: Timestamp | null;
-}
+/** Mehr gibt die Regel boundedAdminList in firestore.rules je Abfrage nicht frei. */
+const PAGE_LIMIT = 100;
 
-interface OfferLead {
-  id: string;
-  companyName: string;
-  contactPerson: string;
-  email: string;
-  phone: string;
-  location: string;
-  objectType: string;
-  services: string[];
-  areaSize: string;
-  frequency: string;
-  anforderungen: string[];
-  preferredTime: string;
-  /** Nur befüllte Detailfelder (Glas, Produktion, Bau, Winter, Besonderheiten, Start). */
-  serviceDetails: Record<string, string>;
-  status: string;
-  emailSent?: boolean;
-  createdAt: Timestamp | null;
-}
+type ListState = { status: 'loading' } | { status: 'offline' } | { status: 'error'; denied: boolean } | { status: 'ready'; items: AdminRecord[] };
+type Lists = Record<Area, ListState>;
+const LIST_ID = 'eingaenge';
+const LOADING: Lists = { offers: { status: 'loading' }, contacts: { status: 'loading' }, jobs: { status: 'loading' } };
 
-interface ContactLead {
-  id: string;
-  contactPerson: string;
-  company: string;
-  email: string;
-  phone: string;
-  serviceType: string;
-  message: string;
-  status: string;
-  emailSent?: boolean;
-  createdAt: Timestamp | null;
-}
+const errorCode = (error: unknown) => (error && typeof error === 'object' && 'code' in error ? String(error.code) : '');
 
-/** Badge für Einträge, deren E-Mail-Benachrichtigung fehlschlug (nur Firestore). */
-function EmailFailedBadge({ emailSent }: { emailSent?: boolean }) {
-  if (emailSent !== false) return null;
-  return (
-    <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-100 text-amber-700 text-xs font-bold rounded-full uppercase">
-      <AlertCircle size={12} aria-hidden="true" />
-      E-Mail fehlgeschlagen
-    </span>
-  );
-}
-
-/** CSV-Export (Semikolon + BOM → öffnet sauber in deutschem Excel). */
-const asString = (value: unknown): string => typeof value === 'string' ? value : '';
-const asBoolean = (value: unknown): boolean | undefined => typeof value === 'boolean' ? value : undefined;
-const asStringArray = (value: unknown): string[] => Array.isArray(value)
-  ? value.filter((item): item is string => typeof item === 'string').slice(0, 20)
-  : [];
-const asTimestamp = (value: unknown): Timestamp | null => value instanceof Timestamp ? value : null;
-const asStringRecord = (value: unknown): Record<string, string> => value && typeof value === 'object' && !Array.isArray(value)
-  ? Object.fromEntries(
-      Object.entries(value as Record<string, unknown>)
-        .filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].trim() !== '')
-        .slice(0, 10),
-    )
-  : {};
-
-const OFFER_DETAIL_LABELS: Record<string, string> = {
-  glassAccess: 'Glasflächen',
-  productionMode: 'Produktion/Schicht',
-  constructionPhase: 'Bauphase',
-  winterAreaType: 'Winterdienst',
-  specialRequirements: 'Besonderheiten',
-  desiredStart: 'Gewünschter Start',
-};
-
-const describeOfferDetails = (details: Record<string, string>): string =>
-  Object.entries(details).map(([key, value]) => `${OFFER_DETAIL_LABELS[key] ?? key}: ${value}`).join(' · ');
-
-function formatTimestamp(value: Timestamp | null): string {
-  if (!value) return 'Zeitpunkt unbekannt';
-  try {
-    const date = value.toDate();
-    return Number.isNaN(date.getTime()) ? 'Zeitpunkt unbekannt' : date.toLocaleString('de-DE');
-  } catch {
-    return 'Zeitpunkt unbekannt';
-  }
-}
-
-function normalizeJob(id: string, data: Record<string, unknown>): JobApplication {
-  return {
-    id,
-    name: asString(data.name), phone: asString(data.phone), jobType: asString(data.jobType),
-    department: asString(data.department), experience: asString(data.experience), startDate: asString(data.startDate),
-    mobility: asString(data.mobility), location: asString(data.location), jobId: asString(data.jobId),
-    language: asString(data.language), whatsappOptIn: asBoolean(data.whatsappOptIn), status: asString(data.status) || 'new',
-    emailSent: asBoolean(data.emailSent), createdAt: asTimestamp(data.createdAt),
-  };
-}
-
-function normalizeOffer(id: string, data: Record<string, unknown>): OfferLead {
-  return {
-    id,
-    companyName: asString(data.companyName), contactPerson: asString(data.contactPerson), email: asString(data.email),
-    phone: asString(data.phone), location: asString(data.location), objectType: asString(data.objectType),
-    services: asStringArray(data.services), areaSize: asString(data.areaSize), frequency: asString(data.frequency),
-    anforderungen: asStringArray(data.anforderungen), preferredTime: asString(data.preferredTime),
-    serviceDetails: asStringRecord(data.serviceDetails),
-    status: asString(data.status) || 'new', emailSent: asBoolean(data.emailSent), createdAt: asTimestamp(data.createdAt),
-  };
-}
-
-function normalizeContact(id: string, data: Record<string, unknown>): ContactLead {
-  return {
-    id,
-    contactPerson: asString(data.contactPerson), company: asString(data.company), email: asString(data.email),
-    phone: asString(data.phone), serviceType: asString(data.serviceType), message: asString(data.message),
-    status: asString(data.status) || 'new', emailSent: asBoolean(data.emailSent), createdAt: asTimestamp(data.createdAt),
-  };
-}
-
-function downloadCsv(filename: string, columns: readonly string[], rows: readonly (readonly unknown[])[]) {
-  if (rows.length === 0) return;
-  const csv = buildSemicolonCsv(columns, rows);
-  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
+/** CSV mit Semikolon und BOM: öffnet mit richtigen Umlauten in deutschem Excel. */
+function downloadCsv(area: Area, items: readonly AdminRecord[]) {
+  const csv = buildSemicolonCsv(CSV_COLUMNS[area], items.map((item) => item.csv));
+  const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${AREA[area].hash.slice(1)}-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
   URL.revokeObjectURL(url);
 }
 
 export default function Admin() {
   const [user, setUser] = useState<FirebaseUser | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [jobApplications, setJobApplications] = useState<JobApplication[]>([]);
-  const [offerLeads, setOfferLeads] = useState<OfferLead[]>([]);
-  const [contactLeads, setContactLeads] = useState<ContactLead[]>([]);
-  const [activeTab, setActiveTab] = useState<'jobs' | 'offers' | 'contacts'>('jobs');
-  const [dataError, setDataError] = useState<string | null>(null);
-  const [deletingKey, setDeletingKey] = useState<string | null>(null);
+  const [checkingAccount, setCheckingAccount] = useState(true);
 
-  useEffect(() => {
+  useEffect(
     // Zugriffsschutz liegt bewusst NICHT im Client: Welche Konten lesen dürfen,
     // entscheiden allein die Firestore-Sicherheitsregeln (siehe firestore.rules).
-    // Nicht autorisierte Logins sehen ein leeres Dashboard, keine Daten.
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      setUser(firebaseUser);
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
+    () =>
+      onAuthStateChanged(auth, (firebaseUser) => {
+        setUser(firebaseUser);
+        setCheckingAccount(false);
+      }),
+    [],
+  );
 
-  useEffect(() => {
-    if (!user) return;
-
-    const reportListenerError = (collectionName: string) => (error: unknown) => {
-      console.error(`Admin listener failed: ${collectionName}`, error);
-      setDataError('Die Datensätze konnten nicht geladen werden. Bitte Berechtigung und Verbindung prüfen.');
-    };
-
-    const unsubJobs = onSnapshot(
-      query(collection(db, 'job_applications'), orderBy('createdAt', 'desc'), limit(100)),
-      (snapshot) => {
-        setDataError(null);
-        setJobApplications(snapshot.docs.map((snapshotDoc) => normalizeJob(snapshotDoc.id, snapshotDoc.data())));
-      },
-      reportListenerError('job_applications'),
+  if (checkingAccount) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        {/* Auch der Ladezweig braucht SEO: Er ist es, der beim Vorrendern
+            ausgeliefert wird — ohne ihn bleibt der Seitentitel leer. */}
+        <SEO title="Admin | AHAD Cleaning" description="Geschützter Verwaltungsbereich von AHAD Cleaning." noindex />
+        <p role="status" className="text-slate">
+          Anmeldung wird geprüft …
+        </p>
+      </div>
     );
+  }
 
-    const unsubOffers = onSnapshot(
-      query(collection(db, 'offer_leads'), orderBy('createdAt', 'desc'), limit(100)),
-      (snapshot) => {
-        setDataError(null);
-        setOfferLeads(snapshot.docs.map((snapshotDoc) => normalizeOffer(snapshotDoc.id, snapshotDoc.data())));
-      },
-      reportListenerError('offer_leads'),
-    );
+  // Je Konto ein eigener Eingang: Nach dem Abmelden bleiben keine Daten im Speicher der Seite.
+  return user ? <Inbox key={user.uid} user={user} /> : <Login />;
+}
 
-    const unsubContacts = onSnapshot(
-      query(collection(db, 'leads'), orderBy('createdAt', 'desc'), limit(100)),
-      (snapshot) => {
-        setDataError(null);
-        setContactLeads(snapshot.docs.map((snapshotDoc) => normalizeContact(snapshotDoc.id, snapshotDoc.data())));
-      },
-      reportListenerError('leads'),
-    );
+function Login() {
+  const [state, setState] = useState<{ pending: boolean; error: string }>({ pending: false, error: '' });
 
-    return () => {
-      unsubJobs();
-      unsubOffers();
-      unsubContacts();
-    };
-  }, [user]);
-
-  const updateStatus = async (collectionName: string, id: string, newStatus: string) => {
-    const statusByCollection: Record<string, readonly string[]> = {
-      leads: ['new', 'contacted', 'closed'],
-      offer_leads: ['new', 'contacted', 'visited', 'offered', 'closed'],
-      job_applications: ['new', 'reviewed', 'contacted', 'rejected', 'hired'],
-    };
-    if (!statusByCollection[collectionName]?.includes(newStatus)) return;
-    const terminal = ['closed', 'rejected', 'hired'].includes(newStatus);
-    const retentionDays = terminal ? (collectionName === 'job_applications' ? 180 : 90) : 365;
+  const handleLogin = async () => {
+    if (state.pending) return;
+    setState({ pending: true, error: '' });
     try {
-      await setDoc(doc(db, collectionName, id), {
-        status: newStatus,
-        updatedAt: serverTimestamp(),
-        expiresAt: Timestamp.fromDate(new Date(Date.now() + retentionDays * 86_400_000)),
-      }, { merge: true });
-    } catch (err) {
-      console.error(`Error updating status in ${collectionName}:`, err);
-      setDataError('Der Status konnte nicht gespeichert werden.');
+      await signInWithPopup(auth, googleProvider);
+    } catch (error) {
+      console.error('Login error:', error);
+      const code = errorCode(error);
+      setState({
+        pending: false,
+        error:
+          code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request'
+            ? 'Anmeldung abgebrochen.'
+            : code === 'auth/popup-blocked'
+              ? 'Der Browser hat das Anmeldefenster blockiert. Bitte Pop-ups für diese Seite erlauben und erneut anmelden.'
+              : 'Anmeldung fehlgeschlagen. Bitte Verbindung prüfen und erneut versuchen.',
+      });
     }
   };
 
-  const deleteRecord = async (collectionName: string, id: string, label: string) => {
-    if (!user || !window.confirm(`„${label || 'Datensatz'}“ dauerhaft löschen? Dieser Vorgang wird protokolliert.`)) return;
-    const key = `${collectionName}/${id}`;
-    setDeletingKey(key);
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-paper p-4">
+      <SEO title="Admin Login | AHAD Cleaning" description="Admin Bereich für AHAD Cleaning." noindex />
+      <div className="w-full max-w-sm border border-line bg-white p-8">
+        <Logo size={34} />
+        <h1 className="mt-8 text-2xl font-bold text-navy">Anfragen und Bewerbungen</h1>
+        <p className="mt-2 mb-6 text-slate">Nur für freigeschaltete Google-Konten.</p>
+        <Button size="lg" onClick={handleLogin} aria-disabled={state.pending} className="w-full">
+          {state.pending ? 'Anmeldung läuft …' : 'Mit Google anmelden'}
+        </Button>
+        {state.error && (
+          <p role="alert" className="mt-4 text-body-sm font-medium text-danger">
+            {state.error}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Inbox({ user }: { user: FirebaseUser }) {
+  const { hash } = useLocation();
+  const area = AREAS.find((key) => AREA[key].hash === hash) ?? 'offers';
+  const [lists, setLists] = useState<Lists>(LOADING);
+  const [saves, setSaves] = useState<Record<string, SaveState | undefined>>({});
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    setLists(LOADING);
+    const set = (key: Area, state: ListState) => setLists((current) => ({ ...current, [key]: state }));
+    const unsubscribe = AREAS.map((key) =>
+      onSnapshot(
+        query(collection(db, AREA[key].collection), orderBy('createdAt', 'desc'), limit(PAGE_LIMIT)),
+        // Sonst meldet Firestore bei einem leeren Bereich nie, dass die Verbindung wieder steht.
+        { includeMetadataChanges: true },
+        (snapshot) =>
+          set(
+            key,
+            // Ohne Verbindung meldet Firestore nach einigen Sekunden eine leere Liste aus dem
+            // Zwischenspeicher. Das heißt nicht „keine Anfragen“; sobald die Verbindung steht,
+            // folgt die richtige Liste von selbst.
+            snapshot.empty && snapshot.metadata.fromCache
+              ? { status: 'offline' }
+              : { status: 'ready', items: snapshot.docs.map((entry) => toRecord(key, entry.id, entry.data())) },
+          ),
+        (error) => {
+          console.error(`Admin listener failed: ${AREA[key].collection}`, error);
+          // Danach liefert Firestore nichts mehr: Neu laden heißt neu anmelden (reloadKey).
+          set(key, { status: 'error', denied: errorCode(error) === 'permission-denied' });
+        },
+      ),
+    );
+    return () => unsubscribe.forEach((stop) => stop());
+  }, [reloadKey]);
+
+  const markSave = (key: string, state: SaveState | undefined) => setSaves((current) => ({ ...current, [key]: state }));
+  /** Laufende Nummer der letzten Änderung je Datensatz: Nur ihr Ergebnis zählt. */
+  const latestSave = useRef<Record<string, number>>({});
+
+  const updateStatus = async (record: AdminRecord, status: string) => {
+    if (!AREA[area].statuses.some(([value]) => value === status)) return;
+    const key = `${AREA[area].collection}/${record.id}`;
+    const retentionDays = isClosed(status) ? (area === 'jobs' ? 180 : 90) : 365;
+    const save = (latestSave.current[key] ?? 0) + 1;
+    latestSave.current[key] = save;
+    const finish = (state: SaveState | undefined) => latestSave.current[key] === save && markSave(key, state);
+    markSave(key, 'saving');
+    try {
+      await setDoc(
+        doc(db, AREA[area].collection, record.id),
+        {
+          status,
+          updatedAt: serverTimestamp(),
+          expiresAt: Timestamp.fromDate(new Date(Date.now() + retentionDays * 86_400_000)),
+        },
+        { merge: true },
+      );
+      finish('saved');
+      // Bestätigung nur kurz: Stünde sie dauerhaft da, sagte sie bald nichts mehr.
+      window.setTimeout(() => finish(undefined), 5000);
+    } catch (error) {
+      console.error(`Error updating status in ${AREA[area].collection}:`, error);
+      finish('failed');
+    }
+  };
+
+  const deleteRecord = async (record: AdminRecord) => {
+    if (!window.confirm(`„${record.title || 'Datensatz'}“ dauerhaft löschen? Dieser Vorgang wird protokolliert.`)) return;
+    const collectionName = AREA[area].collection;
+    const key = `${collectionName}/${record.id}`;
+    const items = lists[area].status === 'ready' ? lists[area].items : [];
+    const index = items.findIndex((item) => item.id === record.id);
+    const neighbour = items[index + 1] ?? items[index - 1];
+    markSave(key, 'deleting');
     try {
       const batch = writeBatch(db);
-      batch.delete(doc(db, collectionName, id));
+      batch.delete(doc(db, collectionName, record.id));
       batch.set(doc(collection(db, 'admin_audit_logs')), {
         action: 'delete',
         collection: collectionName,
-        recordId: id,
+        recordId: record.id,
         actorUid: user.uid,
         actorEmail: user.email ?? '',
         createdAt: serverTimestamp(),
       });
       await batch.commit();
+      markSave(key, undefined);
+      // Mit dem Eintrag ist auch der Knopf weg. Ohne neues Ziel finge die Tastatur wieder oben auf der Seite an.
+      const active = document.activeElement;
+      if (!active || active === document.body || document.getElementById(recordElementId(record.id))?.contains(active)) {
+        document.getElementById(neighbour ? recordElementId(neighbour.id) : LIST_ID)?.focus({ preventScroll: true });
+      }
     } catch (error) {
       console.error('Admin deletion failed', error);
-      setDataError('Der Datensatz konnte nicht gelöscht werden.');
-    } finally {
-      setDeletingKey(null);
+      markSave(key, 'deleteFailed');
     }
   };
 
-  const handleLogin = async () => {
-    try {
-      await signInWithPopup(auth, googleProvider);
-    } catch (error) {
-      console.error('Login error:', error);
-    }
-  };
+  const handleLogout = () => signOut(auth).catch((error) => console.error('Logout error:', error));
 
-  const handleLogout = async () => {
-    try {
-      await signOut(auth);
-    } catch (error) {
-      console.error('Logout error:', error);
-    }
-  };
+  const list = lists[area];
+  const name = AREA[area].name;
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        {/* Auch der Ladezweig braucht SEO: Er ist es, der beim Vorrendern
-            ausgeliefert wird — ohne ihn bleibt der Seitentitel leer. */}
-        <SEO title="Admin | AHAD Cleaning" description="Geschützter Verwaltungsbereich von AHAD Cleaning." noindex />
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0D6B38]" role="status" aria-label="Wird geladen"></div>
+  let content: ReactNode;
+  if (list.status === 'loading') {
+    content = (
+      <p role="status" className="py-10 text-slate">
+        {name} werden geladen …
+      </p>
+    );
+  } else if (list.status === 'offline') {
+    content = (
+      <p role="status" className="py-10 text-slate">
+        Keine Internetverbindung. Die {name} erscheinen, sobald die Verbindung steht.
+      </p>
+    );
+  } else if (list.status === 'error') {
+    content = (
+      <div role="alert" className="py-10">
+        <p className="font-semibold text-danger">
+          {list.denied ? `Dieses Konto (${user.email}) hat keinen Zugriff auf die Anfragen.` : `Die ${name} konnten nicht geladen werden.`}
+        </p>
+        <Button variant="outline" className="mt-4" onClick={list.denied ? handleLogout : () => setReloadKey((key) => key + 1)}>
+          {list.denied ? 'Mit anderem Konto anmelden' : 'Erneut laden'}
+        </Button>
       </div>
     );
-  }
-
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <SEO title="Admin Login | AHAD Cleaning" description="Admin Bereich für AHAD Cleaning." noindex />
-        <div
-          className="bg-white p-8 rounded-3xl shadow-xl max-w-md w-full text-center"
-        >
-          <div className="w-20 h-20 bg-blue-50 text-[#0B2341] rounded-full flex items-center justify-center mx-auto mb-6">
-            <LayoutDashboard size={40} aria-hidden="true" />
-          </div>
-          <h1 className="text-2xl font-black text-[#0B2341] mb-4">Admin Dashboard</h1>
-          <p className="text-[#424751] mb-8">
-            Bitte melden Sie sich mit Ihrem autorisierten Google-Konto an, um auf die Anfragen zuzugreifen.
-          </p>
-          <button 
-            onClick={handleLogin}
-            className="flex items-center justify-center gap-3 w-full bg-white border-2 border-gray-200 text-gray-700 py-4 rounded-xl font-bold hover:bg-gray-50 transition-colors"
-          >
-            <LogIn size={20} aria-hidden="true" /> Mit Google anmelden
-          </button>
-        </div>
-      </div>
+  } else if (list.items.length === 0) {
+    content = <p className="py-10 text-slate">Noch keine {name} eingegangen.</p>;
+  } else {
+    content = (
+      <>
+        {list.items.map((record) => (
+          <RecordItem
+            key={record.id}
+            area={area}
+            record={record}
+            save={saves[`${AREA[area].collection}/${record.id}`]}
+            onStatus={(status) => updateStatus(record, status)}
+            onDelete={() => deleteRecord(record)}
+          />
+        ))}
+        {list.items.length === PAGE_LIMIT && (
+          <p className="border-t border-line py-6 text-body-sm text-slate">Ältere als die {PAGE_LIMIT} neuesten Einträge werden nicht angezeigt.</p>
+        )}
+      </>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#f7f9fb] pt-32 pb-20 lg:pt-40 lg:pb-32 px-4">
+    <div className="min-h-screen bg-white">
       <SEO title="Admin Dashboard | AHAD Cleaning" description="Verwaltung von Bewerbungen und Angeboten." noindex />
-      
-      <div className="max-w-7xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-12">
-          <div>
-            <h1 className="text-3xl font-black text-[#0B2341] mb-2">Dashboard</h1>
-            <p className="text-[#424751]">Willkommen zurück, {user.displayName}</p>
-          </div>
-          <div className="flex flex-wrap gap-4">
-            <button
-              onClick={() => {
-                const stamp = new Date().toISOString().slice(0, 10);
-                if (activeTab === 'jobs') downloadCsv(
-                  `bewerbungen-${stamp}.csv`,
-                  ['ID', 'Name', 'Telefon', 'Stelle', 'Bereich', 'Stellenprofil', 'Erfahrung', 'Start', 'Mobilität', 'Standort', 'Sprache', 'WhatsApp erlaubt', 'Status', 'E-Mail gesendet', 'Erstellt'],
-                  jobApplications.map((item) => [item.id, item.name, item.phone, item.jobType, item.department, item.jobId, item.experience, item.startDate, item.mobility, item.location, item.language, item.whatsappOptIn === true ? 'Ja' : 'Nein', item.status, item.emailSent === true ? 'Ja' : 'Nein', formatTimestamp(item.createdAt)]),
-                );
-                if (activeTab === 'offers') downloadCsv(
-                  `angebotsanfragen-${stamp}.csv`,
-                  ['ID', 'Firma', 'Kontakt', 'E-Mail', 'Telefon', 'Standort', 'Objekt', 'Leistungen', 'Fläche', 'Intervall', 'Anforderungen', 'Details', 'Zeitfenster Besichtigung', 'Status', 'E-Mail gesendet', 'Erstellt'],
-                  offerLeads.map((item) => [item.id, item.companyName, item.contactPerson, item.email, item.phone, item.location, item.objectType, item.services, item.areaSize, item.frequency, item.anforderungen, describeOfferDetails(item.serviceDetails), item.preferredTime, item.status, item.emailSent === true ? 'Ja' : 'Nein', formatTimestamp(item.createdAt)]),
-                );
-                if (activeTab === 'contacts') downloadCsv(
-                  `kontaktanfragen-${stamp}.csv`,
-                  ['ID', 'Kontakt', 'Firma', 'E-Mail', 'Telefon', 'Leistung', 'Nachricht', 'Status', 'E-Mail gesendet', 'Erstellt'],
-                  contactLeads.map((item) => [item.id, item.contactPerson, item.company, item.email, item.phone, item.serviceType, item.message, item.status, item.emailSent === true ? 'Ja' : 'Nein', formatTimestamp(item.createdAt)]),
-                );
-              }}
-              className="flex items-center gap-2 bg-white text-[#0D6B38] px-6 py-3 rounded-xl font-bold hover:bg-green-50 transition-colors shadow-sm border border-green-100"
-            >
-              <FileText size={20} aria-hidden="true" /> CSV exportieren
+
+      <header className="border-b border-line">
+        <div className="container-page flex min-h-16 flex-wrap items-center justify-between gap-x-6">
+          <Logo size={32} />
+          <p className="flex min-w-0 items-center gap-x-4 text-body-sm text-slate">
+            <span className="hidden truncate sm:block">Angemeldet als {user.email}</span>
+            <button type="button" onClick={handleLogout} className="inline-link min-h-11">
+              Abmelden
             </button>
-            <button 
-              onClick={handleLogout}
-              className="flex items-center gap-2 bg-white text-red-600 px-6 py-3 rounded-xl font-bold hover:bg-red-50 transition-colors shadow-sm border border-red-100"
-            >
-              <LogOut size={20} aria-hidden="true" /> Abmelden
-            </button>
-          </div>
+          </p>
+        </div>
+      </header>
+
+      <div className="container-page pt-6 pb-section">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <h1 className="text-2xl font-bold text-navy">Anfragen und Bewerbungen</h1>
+          {/* Immer da, sonst springen Bereiche und Liste, sobald die Einträge eintreffen. */}
+          <Button
+            variant="outline"
+            disabled={list.status !== 'ready' || list.items.length === 0}
+            onClick={() => list.status === 'ready' && downloadCsv(area, list.items)}
+          >
+            <Download size={17} aria-hidden="true" />
+            {name} als CSV
+          </Button>
         </div>
 
-        {dataError && (
-          <div role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
-            {dataError}
-          </div>
-        )}
-        <p className="mb-6 text-xs font-medium text-gray-500">
-          Aus Performance- und Datenschutzgründen werden je Bereich höchstens die 100 neuesten Datensätze angezeigt.
-        </p>
+        <nav aria-label="Bereiche" className="mt-5 overflow-x-auto">
+          <ul className="flex min-w-max gap-x-5 border-b border-line min-[360px]:gap-x-7 sm:gap-x-9">
+            {AREAS.map((key) => {
+              const state = lists[key];
+              const fresh = state.status === 'ready' ? state.items.filter((item) => item.status === 'new').length : 0;
+              return (
+                <li key={key}>
+                  <Link
+                    to={AREA[key].hash}
+                    replace
+                    aria-current={key === area ? 'page' : undefined}
+                    className={cn(
+                      '-mb-px block border-b-2 pt-2 pb-2.5 font-semibold transition-colors',
+                      key === area ? 'border-accent text-navy' : 'border-transparent text-slate hover:text-navy',
+                    )}
+                  >
+                    {AREA[key].tab}
+                    <span className={cn('block text-caption', fresh > 0 ? 'text-accent' : 'font-normal text-slate')}>
+                      {state.status === 'ready' ? `${fresh} neu` : state.status === 'loading' ? 'lädt …' : 'nicht geladen'}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
 
-        {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-          <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-6">
-            <div className="w-16 h-16 bg-green-50 text-[#0D6B38] rounded-2xl flex items-center justify-center">
-              <Users size={32} aria-hidden="true" />
-            </div>
-            <div>
-              <div className="text-3xl font-black text-[#0B2341]">{jobApplications.length}</div>
-              <div className="text-sm font-bold text-[#424751] uppercase tracking-wider">Bewerbungen</div>
-            </div>
-          </div>
-          <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-6">
-            <div className="w-16 h-16 bg-blue-50 text-[#0B2341] rounded-2xl flex items-center justify-center">
-              <FileText size={32} aria-hidden="true" />
-            </div>
-            <div>
-              <div className="text-3xl font-black text-[#0B2341]">{offerLeads.length}</div>
-              <div className="text-sm font-bold text-[#424751] uppercase tracking-wider">Angebote</div>
-            </div>
-          </div>
-          <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 flex items-center gap-6">
-            <div className="w-16 h-16 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center">
-              <Mail size={32} aria-hidden="true" />
-            </div>
-            <div>
-              <div className="text-3xl font-black text-[#0B2341]">{contactLeads.length}</div>
-              <div className="text-sm font-bold text-[#424751] uppercase tracking-wider">Kontakte</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Tabs */}
-        <div className="flex flex-wrap gap-4 mb-8">
-          <button 
-            onClick={() => setActiveTab('jobs')}
-            className={`px-8 py-4 rounded-xl font-bold transition-colors ${
-              activeTab === 'jobs' 
-                ? 'bg-[#0D6B38] text-white shadow-lg' 
-                : 'bg-white text-[#424751] hover:bg-gray-50'
-            }`}
-          >
-            Bewerbungen
-          </button>
-          <button 
-            onClick={() => setActiveTab('offers')}
-            className={`px-8 py-4 rounded-xl font-bold transition-colors ${
-              activeTab === 'offers' 
-                ? 'bg-[#0B2341] text-white shadow-lg' 
-                : 'bg-white text-[#424751] hover:bg-gray-50'
-            }`}
-          >
-            Angebotsanfragen
-          </button>
-          <button 
-            onClick={() => setActiveTab('contacts')}
-            className={`px-8 py-4 rounded-xl font-bold transition-colors ${
-              activeTab === 'contacts' 
-                ? 'bg-purple-600 text-white shadow-lg' 
-                : 'bg-white text-[#424751] hover:bg-gray-50'
-            }`}
-          >
-            Kontaktanfragen
-          </button>
-        </div>
-
-        {/* Content */}
-        <div className="space-y-6">
-          {activeTab === 'jobs' && (
-            jobApplications.length === 0 ? (
-              <div className="bg-white p-12 rounded-3xl text-center border border-gray-100">
-                <p className="text-gray-500 font-medium">Noch keine Bewerbungen eingegangen.</p>
-              </div>
-            ) : (
-              jobApplications.map((app) => (
-                <div 
-                  key={app.id}
-                  className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
-                >
-                  <div className="flex flex-col md:flex-row justify-between gap-6">
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-3">
-                        <h3 className="text-xl font-black text-[#0B2341]">{app.name}</h3>
-                        <span className="px-3 py-1 bg-green-100 text-[#0D6B38] text-xs font-bold rounded-full uppercase">
-                          {app.jobType}
-                        </span>
-                        <EmailFailedBadge emailSent={app.emailSent} />
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-3">
-                        <div className="flex items-center gap-2 text-[#424751]">
-                          <Phone size={18} className="text-gray-400" aria-hidden="true" />
-                          <span className="font-medium">{app.phone}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-[#424751]">
-                          <Building size={18} className="text-gray-400" aria-hidden="true" />
-                          <span className="font-medium">{app.department}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-[#424751]">
-                          <MapPin size={18} className="text-gray-400" aria-hidden="true" />
-                          <span className="font-medium">{app.location}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-[#424751]">
-                          <Calendar size={18} className="text-gray-400" aria-hidden="true" />
-                          <span className="font-medium">Start: {app.startDate}</span>
-                        </div>
-                      </div>
-                      <p className="text-sm text-[#424751]">
-                        {app.jobId ? `Stellenprofil: ${app.jobId}` : 'Initiativbewerbung'}
-                        {app.language && ` · Sprache: ${app.language.toUpperCase()}`}
-                        {` · WhatsApp: ${app.whatsappOptIn === true ? 'erlaubt' : 'nicht erlaubt'}`}
-                      </p>
-                    </div>
-                    <div className="flex flex-col justify-between items-end gap-4">
-                      <div className="text-xs text-gray-400 font-medium">
-                        {formatTimestamp(app.createdAt)}
-                      </div>
-                      <select
-                        value={app.status}
-                        aria-label={`Status von ${app.name}`}
-                        onChange={(e) => updateStatus('job_applications', app.id, e.target.value)}
-                        className={`px-4 py-2 rounded-lg font-bold text-sm border-2 outline-none focus-visible:ring-4 focus-visible:ring-[#0D6B38]/30 transition-colors ${
-                          app.status === 'new' ? 'border-green-200 bg-green-50 text-[#0D6B38]' :
-                          app.status === 'rejected' ? 'border-red-200 bg-red-50 text-red-600' :
-                          'border-blue-200 bg-blue-50 text-[#0B2341]'
-                        }`}
-                      >
-                        <option value="new">Neu</option>
-                        <option value="reviewed">Geprüft</option>
-                        <option value="contacted">Kontaktiert</option>
-                        <option value="rejected">Abgelehnt</option>
-                        <option value="hired">Eingestellt</option>
-                      </select>
-                      <button
-                        type="button"
-                        onClick={() => deleteRecord('job_applications', app.id, app.name)}
-                        disabled={deletingKey === `job_applications/${app.id}`}
-                        className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-50"
-                      >
-                        <Trash2 size={16} aria-hidden="true" /> {deletingKey === `job_applications/${app.id}` ? 'Löscht…' : 'Löschen'}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))
-            )
-          )}
-
-          {activeTab === 'offers' && (
-            offerLeads.length === 0 ? (
-              <div className="bg-white p-12 rounded-3xl text-center border border-gray-100">
-                <p className="text-gray-500 font-medium">Noch keine Angebotsanfragen eingegangen.</p>
-              </div>
-            ) : (
-              offerLeads.map((lead) => (
-                <div 
-                  key={lead.id}
-                  className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
-                >
-                  <div className="flex flex-col md:flex-row justify-between gap-6">
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-3">
-                        <h3 className="text-xl font-black text-[#0B2341]">{lead.companyName || lead.contactPerson}</h3>
-                        <span className="px-3 py-1 bg-blue-100 text-[#0B2341] text-xs font-bold rounded-full uppercase">
-                          {lead.objectType}
-                        </span>
-                        <EmailFailedBadge emailSent={lead.emailSent} />
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-3">
-                        <div className="flex items-center gap-2 text-[#424751]">
-                          <Users size={18} className="text-gray-400" aria-hidden="true" />
-                          <span className="font-medium">{lead.contactPerson}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-[#424751]">
-                          <Mail size={18} className="text-gray-400" aria-hidden="true" />
-                          <span className="font-medium">{lead.email}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-[#424751]">
-                          <Phone size={18} className="text-gray-400" aria-hidden="true" />
-                          <span className="font-medium">{lead.phone}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-[#424751]">
-                          <MapPin size={18} className="text-gray-400" aria-hidden="true" />
-                          <span className="font-medium">{lead.location}</span>
-                        </div>
-                      </div>
-                      <div className="bg-gray-50 p-4 rounded-xl text-sm text-gray-600 space-y-1">
-                        <p><strong>Leistungen:</strong> {lead.services.join(', ') || '–'}</p>
-                        <p><strong>Fläche / Turnus:</strong> {[lead.areaSize, lead.frequency].filter(Boolean).join(' · ') || '–'}</p>
-                        {lead.anforderungen.length > 0 && <p><strong>Anforderungen:</strong> {lead.anforderungen.join(', ')}</p>}
-                        {Object.keys(lead.serviceDetails).length > 0 && <p>{describeOfferDetails(lead.serviceDetails)}</p>}
-                        {lead.preferredTime && <p><strong>Zeitfenster Besichtigung:</strong> {lead.preferredTime}</p>}
-                      </div>
-                    </div>
-                    <div className="flex flex-col justify-between items-end gap-4">
-                      <div className="text-xs text-gray-400 font-medium">
-                        {formatTimestamp(lead.createdAt)}
-                      </div>
-                      <select
-                        value={lead.status}
-                        aria-label={`Status von ${lead.companyName || lead.contactPerson}`}
-                        onChange={(e) => updateStatus('offer_leads', lead.id, e.target.value)}
-                        className={`px-4 py-2 rounded-lg font-bold text-sm border-2 outline-none focus-visible:ring-4 focus-visible:ring-[#0D6B38]/30 transition-colors ${
-                          lead.status === 'new' ? 'border-blue-200 bg-blue-50 text-[#0B2341]' :
-                          lead.status === 'closed' ? 'border-gray-200 bg-gray-50 text-gray-600' :
-                          'border-green-200 bg-green-50 text-[#0D6B38]'
-                        }`}
-                      >
-                        <option value="new">Neu</option>
-                        <option value="contacted">Kontaktiert</option>
-                        <option value="visited">Besichtigt</option>
-                        <option value="offered">Angebot erstellt</option>
-                        <option value="closed">Abgeschlossen</option>
-                      </select>
-                      <button
-                        type="button"
-                        onClick={() => deleteRecord('offer_leads', lead.id, lead.companyName || lead.contactPerson)}
-                        disabled={deletingKey === `offer_leads/${lead.id}`}
-                        className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-50"
-                      >
-                        <Trash2 size={16} aria-hidden="true" /> {deletingKey === `offer_leads/${lead.id}` ? 'Löscht…' : 'Löschen'}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))
-            )
-          )}
-
-          {activeTab === 'contacts' && (
-            contactLeads.length === 0 ? (
-              <div className="bg-white p-12 rounded-3xl text-center border border-gray-100">
-                <p className="text-gray-500 font-medium">Noch keine Kontaktanfragen eingegangen.</p>
-              </div>
-            ) : (
-              contactLeads.map((lead) => (
-                <div 
-                  key={lead.id}
-                  className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
-                >
-                  <div className="flex flex-col md:flex-row justify-between gap-6">
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-3">
-                        <h3 className="text-xl font-black text-[#0B2341]">{lead.contactPerson}</h3>
-                        <span className="px-3 py-1 bg-purple-100 text-purple-600 text-xs font-bold rounded-full uppercase">
-                          {lead.serviceType}
-                        </span>
-                        <EmailFailedBadge emailSent={lead.emailSent} />
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-3">
-                        <div className="flex items-center gap-2 text-[#424751]">
-                          <Building size={18} className="text-gray-400" aria-hidden="true" />
-                          <span className="font-medium">{lead.company || 'Privat'}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-[#424751]">
-                          <Mail size={18} className="text-gray-400" aria-hidden="true" />
-                          <span className="font-medium">{lead.email}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-[#424751]">
-                          <Phone size={18} className="text-gray-400" aria-hidden="true" />
-                          <span className="font-medium">{lead.phone || 'Keine Angabe'}</span>
-                        </div>
-                      </div>
-                      <div className="bg-gray-50 p-4 rounded-xl text-sm text-gray-600 italic">
-                        "{lead.message}"
-                      </div>
-                    </div>
-                    <div className="flex flex-col justify-between items-end gap-4">
-                      <div className="text-xs text-gray-400 font-medium">
-                        {formatTimestamp(lead.createdAt)}
-                      </div>
-                      <select
-                        value={lead.status}
-                        aria-label={`Status von ${lead.contactPerson}`}
-                        onChange={(e) => updateStatus('leads', lead.id, e.target.value)}
-                        className={`px-4 py-2 rounded-lg font-bold text-sm border-2 outline-none focus-visible:ring-4 focus-visible:ring-[#0D6B38]/30 transition-colors ${
-                          lead.status === 'new' ? 'border-purple-200 bg-purple-50 text-purple-600' :
-                          lead.status === 'closed' ? 'border-gray-200 bg-gray-50 text-gray-600' :
-                          'border-green-200 bg-green-50 text-[#0D6B38]'
-                        }`}
-                      >
-                        <option value="new">Neu</option>
-                        <option value="contacted">Kontaktiert</option>
-                        <option value="closed">Abgeschlossen</option>
-                      </select>
-                      <button
-                        type="button"
-                        onClick={() => deleteRecord('leads', lead.id, lead.contactPerson)}
-                        disabled={deletingKey === `leads/${lead.id}`}
-                        className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-50"
-                      >
-                        <Trash2 size={16} aria-hidden="true" /> {deletingKey === `leads/${lead.id}` ? 'Löscht…' : 'Löschen'}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))
-            )
-          )}
+        {/* Die erste Trennlinie wäre doppelt mit der Linie unter den Bereichen. */}
+        <div id={LIST_ID} tabIndex={-1} className="[&>article:first-child]:border-t-0">
+          {content}
         </div>
       </div>
     </div>

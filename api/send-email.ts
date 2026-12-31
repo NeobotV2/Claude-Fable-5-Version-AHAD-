@@ -173,7 +173,7 @@ function emailFor(lead: ValidLead, requestId: string, notice = ''): { subject: s
         row('Produktions-/Schichtbetrieb', details.productionMode) +
         row('Bauphase / Übergabetermin', details.constructionPhase) +
         row('Winterdienst: Flächen / Bereitschaft', details.winterAreaType) +
-        row('Hygiene-/Dokumentationsanforderungen', details.specialRequirements) +
+        row('Besonderheiten', details.specialRequirements) +
         row('Gewünschter Start', details.desiredStart) +
         row('Zeitfenster für die Besichtigung', data.preferredTime) +
         attributionRows(data.attribution),
@@ -188,8 +188,8 @@ function emailFor(lead: ValidLead, requestId: string, notice = ''): { subject: s
     html: wrap('Neue Bewerbung', '#005332',
       row('Name', data.name) + row('Telefon', data.phone) + row('Stelle', data.jobType) +
       row('Bereich', data.department) + row('Stellenprofil', data.jobId) + row('Erfahrung', data.experience) +
-      row('Startdatum', data.startDate) + row('Mobilität', data.mobility) + row('Standort', data.location) +
-      row('Sprache', data.language) + row('WhatsApp erlaubt', data.whatsappOptIn ? 'Ja' : 'Nein') +
+      row('Startdatum', data.startDate) + row('Mobilität', data.mobility === 'Nur in' ? 'Nur in der Nähe des Wohnorts' : data.mobility) +
+      row('Wohnort', data.location) + row('Sprache', data.language) + row('WhatsApp erlaubt', data.whatsappOptIn ? 'Ja' : 'Nein') +
       row('Formular-URL', data.sourcePath) + attributionRows(data.attribution),
       'AHAD-Karriere-Funnel', requestId, notice),
   };

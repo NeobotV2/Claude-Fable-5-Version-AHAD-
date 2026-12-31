@@ -1,4 +1,5 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { Button } from '@/components/ui/Button';
 import { SITE } from '@/lib/site';
 
 interface Props {
@@ -7,7 +8,6 @@ interface Props {
 
 interface State {
   hasError: boolean;
-  error: Error | null;
   recovering: boolean;
 }
 
@@ -40,17 +40,13 @@ function canReloadOnce(): boolean {
 class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
-    this.state = {
-      hasError: false,
-      error: null,
-      recovering: false,
-    };
+    this.state = { hasError: false, recovering: false };
   }
 
   public static getDerivedStateFromError(error: Error): State {
     // Chunk-Ladefehler heilen wir still durch einmaliges Neuladen, statt dem
-    // Nutzer die rote Fehlerseite zu zeigen.
-    return { hasError: true, error, recovering: isChunkLoadError(error) && canReloadOnce() };
+    // Nutzer die Fehlerseite zu zeigen.
+    return { hasError: true, recovering: isChunkLoadError(error) && canReloadOnce() };
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
@@ -71,35 +67,29 @@ class ErrorBoundary extends Component<Props, State> {
       // Neutraler Übergang, während mit frischen Dateien neu geladen wird.
       if (this.state.recovering) {
         return (
-          <div className="min-h-screen flex items-center justify-center bg-paper p-4">
-            <div className="flex items-center gap-3 text-slate font-medium">
-              <span className="w-5 h-5 rounded-full border-2 border-navy/30 border-t-navy animate-spin" />
-              Aktualisierung läuft …
-            </div>
+          <div className="flex min-h-[80vh] items-center justify-center bg-paper p-4 pt-20">
+            <p role="status" className="text-slate">
+              Die Seite wird aktualisiert …
+            </p>
           </div>
         );
       }
 
+      // Die technische Meldung steht in der Konsole (componentDidCatch), nicht auf der Seite.
       return (
-        <div className="min-h-screen flex items-center justify-center bg-paper p-4">
-          <div className="max-w-md w-full bg-white p-8 rounded-2xl shadow-xl border border-red-100">
-            <h1 className="text-2xl font-black text-danger mb-4">Etwas ist schiefgelaufen</h1>
-            <p className="text-slate mb-6 font-medium">
-              Die Seite konnte nicht geladen werden. Bitte laden Sie sie neu. Wenn der Fehler bleibt, rufen Sie uns an:{' '}
-              <a href={SITE.phoneHref} className="font-bold text-navy underline underline-offset-4 whitespace-nowrap">
+        <div className="flex min-h-[80vh] items-center justify-center bg-paper p-4 pt-20">
+          <div className="w-full max-w-md border border-line bg-white p-8">
+            <h1 className="text-2xl font-bold text-navy">Die Seite konnte nicht geladen werden</h1>
+            <p className="mt-3 mb-6 leading-relaxed text-slate">
+              Bitte laden Sie die Seite neu. Wenn der Fehler bleibt, rufen Sie uns an:{' '}
+              <a href={SITE.phoneHref} className="inline-link whitespace-nowrap">
                 {SITE.phone}
               </a>{' '}
-              ({SITE.hours}).
+              <span className="whitespace-nowrap">({SITE.hours}).</span>
             </p>
-            <div className="bg-danger-surface p-4 rounded-lg mb-6 overflow-auto max-h-40">
-              <code className="text-xs text-danger">{this.state.error?.message}</code>
-            </div>
-            <button
-              onClick={() => window.location.reload()}
-              className="w-full bg-navy text-white py-3 rounded-xl font-bold hover:bg-brand-light transition-colors"
-            >
+            <Button size="lg" className="w-full" onClick={() => window.location.reload()}>
               Seite neu laden
-            </button>
+            </Button>
           </div>
         </div>
       );

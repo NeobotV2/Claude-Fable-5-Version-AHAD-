@@ -2,19 +2,21 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import SEO from '@/components/SEO';
 import PageHero from '@/components/PageHero';
+import FaqSection from '@/components/FaqSection';
 import SectionHeading from '@/components/ui/SectionHeading';
-import ButtonLink from '@/components/ui/Button';
 import SmartImage from '@/components/ui/SmartImage';
-import FactRow from '@/components/ui/FactRow';
+import FactList, { type Fact } from '@/components/ui/FactList';
 import RuleColumns from '@/components/ui/RuleColumns';
 import ClientLogos from '@/components/ClientLogos';
 import CTABand from '@/components/CTABand';
 import SalesContact from '@/components/SalesContact';
 import { IMG } from '@/lib/images';
 import { PRESS_REPORTS, PRESS_SCHEMA } from '@/data/news';
-import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
+import { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
 import {
   BRANCH_OFFICES,
+  canPublishVerification,
+  CLAIM_VERIFICATIONS,
   CLIENT_REFERENCES,
   EMPLOYEE_COUNT,
   ISO_CERTIFICATES,
@@ -22,8 +24,9 @@ import {
   ORGANIZATION_SCHEMA,
   SALES_CONTACT,
   SITE,
-  STATS,
 } from '@/lib/site';
+
+const isoCertified = ISO_CERTIFICATES.length === 2;
 
 const values = [
   {
@@ -40,42 +43,45 @@ const values = [
   },
   {
     title: 'Verantwortung',
-    text: 'Umweltmanagement nach ISO 14001, faire Arbeitsbedingungen und regionale Verwurzelung in Süddeutschland.',
+    // Ohne gültige Zertifikate entfällt der Hinweis auf die Norm von selbst.
+    text: `${isoCertified ? 'Umweltmanagement nach ISO\u00a014001 und faire' : 'Faire'} Arbeitsbedingungen.`,
   },
 ];
 
-const milestones = [
-  { year: '2015', text: 'Start als regionaler Reinigungsdienst im Schwarzwald-Baar-Kreis.' },
-  { year: 'Wachstum', text: 'Ausbau des Einsatzgebiets für gewerbliche Kunden in Süddeutschland.' },
-  { year: 'System', text: 'Entwicklung des AHAD-Systems mit den Schritten Analyse, Handling, Audit und Dokumentation als festem Ablauf.' },
+const milestones: Fact[] = [
+  { label: String(SITE.foundingYear), text: 'Start als regionaler Reinigungsdienst im Schwarzwald-Baar-Kreis.' },
   {
-    year: 'September 2026',
+    label: 'September 2026',
     text: 'Übernahme des Geschäftsbetriebs von Güntzel Objekt-Service aus Villingen-Schwenningen. Alle rund 25 Mitarbeitenden wurden übernommen, der Name Güntzel bleibt.',
   },
-  { year: 'Heute', text: `Rund ${EMPLOYEE_COUNT} Mitarbeiterinnen und Mitarbeiter in der Region Schwarzwald-Baar-Heuberg, zertifiziert nach ISO 9001 und ISO 14001.` },
 ];
 
-const isoCertified = ISO_CERTIFICATES.length === 2;
 const officeAddress = (office: { street: string; zip: string; city: string }) => `${office.street}, ${office.zip} ${office.city}`;
 
 /** Feste Unternehmensangaben an einer Stelle: dieselben Werte wie Impressum und strukturierte Daten. */
-const companyFacts: { label: string; value: string }[] = [
-  { label: 'Firma', value: SITE.legalName },
-  { label: 'Sitz', value: `${SITE.address.street}, ${SITE.address.zip} ${SITE.address.city}` },
-  { label: 'Niederlassungen', value: `Stuttgart: ${officeAddress(BRANCH_OFFICES.stuttgart)} · Konstanz: ${officeAddress(BRANCH_OFFICES.konstanz)}` },
-  { label: SITE.management.role, value: SITE.management.name },
-  { label: 'Gegründet', value: String(SITE.foundingYear) },
-  { label: 'Mitarbeitende', value: `rund ${EMPLOYEE_COUNT}` },
+const companyFacts: Fact[] = [
+  { label: 'Firma', text: SITE.legalName },
+  { label: 'Zentrale', text: officeAddress(SITE.address) },
+  { label: 'Niederlassung Stuttgart', text: officeAddress(BRANCH_OFFICES.stuttgart) },
+  { label: 'Niederlassung Konstanz', text: officeAddress(BRANCH_OFFICES.konstanz) },
+  { label: SITE.management.role, text: SITE.management.name },
+  { label: 'Gegründet', text: String(SITE.foundingYear) },
+  { label: 'Mitarbeitende', text: `rund ${EMPLOYEE_COUNT}` },
   ...(isoCertified
     ? [
+        ...ISO_CERTIFICATES.map((c) => ({ label: c.norm, text: `${c.topic}, Zertifikat Nr.\u00a0${c.number}` })),
         {
-          label: 'Zertifizierungen',
-          value: `${ISO_CERTIFICATES.map((c) => `${c.norm} (${c.topic}), Zertifikat Nr.\u00a0${c.number}`).join(' · ')}. Ausgestellt von der ${ISO_CERTIFICATE_DETAILS.issuer}, gültig bis ${ISO_CERTIFICATE_DETAILS.validUntilText}. Geltungsbereich: ${ISO_CERTIFICATE_DETAILS.scope}.`,
+          label: 'Zertifizierungsstelle',
+          text: `${ISO_CERTIFICATE_DETAILS.issuer}. Gültig bis ${ISO_CERTIFICATE_DETAILS.validUntilText}. Geltungsbereich: ${ISO_CERTIFICATE_DETAILS.scope}.`,
         },
       ]
     : []),
-  { label: 'Handelsregister', value: `${SITE.register.court}, ${SITE.register.number}` },
-  { label: 'USt-IdNr.', value: SITE.vatId },
+  // Für viele Einkäufer ein Pflichtpunkt; stand vorher nur in einer eingeklappten Antwort der Startseite.
+  ...(canPublishVerification(CLAIM_VERIFICATIONS.insurance)
+    ? [{ label: 'Versicherung', text: 'Betriebshaftpflichtversicherung' }]
+    : []),
+  { label: 'Handelsregister', text: `${SITE.register.court}, ${SITE.register.number}` },
+  { label: 'USt-IdNr.', text: SITE.vatId },
 ];
 
 /** Antworten auf Fragen, die Einkäufer und Suchdienste zur Firma stellen. Nur Angaben, die oben belegt sind. */
@@ -124,59 +130,33 @@ export default function Unternehmen() {
       />
 
       <PageHero
-        eyebrow="Über uns"
         title="Inhabergeführte Gebäudereinigung aus Villingen-Schwenningen"
-        lead="Wir halten Wort. AHAD Cleaning organisiert die Reinigung Ihrer Gebäude so, dass Sie sich nicht selbst darum kümmern müssen."
+        lead="AHAD Cleaning organisiert die Reinigung Ihrer Gebäude so, dass Sie sich nicht selbst darum kümmern müssen."
         image={IMG.team}
         imageWide
         crumbs={[{ label: 'Unternehmen' }]}
         cta={{ label: 'Kostenlose Besichtigung anfragen', to: '/angebot' }}
-        secondaryCta={{ label: 'Karriere bei AHAD', to: '/karriere' }}
+        secondaryCta={{ label: SITE.phone, href: SITE.phoneHref }}
       />
 
-      {/* Zahlen */}
-      {STATS.length > 0 && (
-        <section className="bg-navy text-white" aria-label="AHAD in Zahlen">
-          <FactRow
-            dark
-            className="container-page"
-            items={STATS.map((stat) => ({ value: `${stat.value}${stat.suffix}`, label: stat.label }))}
-          />
-        </section>
-      )}
-
-      {/* Geschichte: Zeitleiste als Tabelle neben dem Foto */}
       <section className="section-y bg-white">
-        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-12">
+        <div className="container-page grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <SectionHeading
-              eyebrow="Unsere Geschichte"
-              title="Vom regionalen Dienstleister zum System-Anbieter."
-              lead="Wir haben als kleiner Reinigungsbetrieb angefangen und sind vor allem durch Empfehlungen unserer Kunden gewachsen."
+              title="Unsere Geschichte"
+              lead="Wir sind vor allem durch Empfehlungen unserer Kunden gewachsen."
             />
-            <dl className="mt-10 border-t border-navy">
-              {milestones.map((milestone) => (
-                <div key={milestone.year} className="grid sm:grid-cols-[9rem_1fr] gap-x-8 gap-y-1 py-4 border-b border-line">
-                  <dt className="font-accent font-semibold text-accent">{milestone.year}</dt>
-                  <dd className="text-slate leading-relaxed">{milestone.text}</dd>
-                </div>
-              ))}
-            </dl>
-            <Link to="/aktuelles/guentzel-objekt-service-fortfuehrung" className="text-link mt-7">
-              Zur Meldung über die Fortführung von Güntzel Objekt-Service
+            <FactList items={milestones} className="mt-6" />
+            <Link to="/aktuelles/guentzel-objekt-service-fortfuehrung" className="text-link mt-6">
+              Meldung zu Güntzel Objekt-Service
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            <p className="mt-3 text-body-sm text-slate leading-relaxed">
+            <p className="mt-3 text-body-sm leading-relaxed text-slate">
               Berichte dazu:{' '}
               {PRESS_REPORTS.map((report, i) => (
                 <span key={report.reference}>
                   {i > 0 && ', '}
-                  <a
-                    href={report.reference}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-accent underline underline-offset-4 hover:text-accent-dark"
-                  >
+                  <a href={report.reference} target="_blank" rel="noopener noreferrer" className="inline-link">
                     {report.publisher}
                     <span className="sr-only"> (öffnet neuen Tab)</span>
                   </a>
@@ -184,95 +164,51 @@ export default function Unternehmen() {
               ))}
             </p>
           </div>
-
-          <figure className="lg:col-span-5">
-            <SmartImage
-              src={IMG.teamMeeting}
-              alt="Das AHAD Team bei der Einsatzplanung"
-              sizes="(min-width:1024px) 42vw, 100vw"
-              className="aspect-[4/5] lg:aspect-[4/4.5]"
-            />
-            <figcaption className="mt-4 border-l-2 border-accent pl-4 text-body-sm font-medium text-navy leading-relaxed">
-              Verwurzelt in Villingen-Schwenningen, im Einsatz in ganz Süddeutschland.
-            </figcaption>
-          </figure>
+          <SmartImage
+            src={IMG.teamMeeting}
+            alt="Besprechungsraum in der Zentrale in Villingen-Schwenningen"
+            sizes="(min-width:1024px) 42vw, 100vw"
+            className="aspect-[3/2] lg:col-span-5"
+          />
         </div>
       </section>
 
-      {/* Werte */}
-      <section className="section-y bg-paper border-t border-line">
+      <section className="section-y border-t border-line bg-paper">
         <div className="container-page">
-          <SectionHeading
-            eyebrow="Wofür wir stehen"
-            title="Vier Werte, an denen Sie uns messen können."
-            className="mb-12 max-w-3xl"
-          />
+          <SectionHeading title="Wofür wir stehen" className="mb-8" />
           <RuleColumns cols={4} items={values} />
         </div>
       </section>
 
       {/* Unternehmensdaten: eine Stelle mit festen Angaben, die sich wörtlich zitieren lässt */}
-      <section className="section-y bg-white border-t border-line" aria-labelledby="unternehmensdaten">
-        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-8">
+      <section className="section-y border-t border-line bg-white">
+        <div className="container-page grid grid-cols-1 gap-x-14 gap-y-8 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <p className="eyebrow text-brand mb-3">Auf einen Blick</p>
-            <h2 id="unternehmensdaten" className="display-md text-navy">
-              Die AHAD Cleaning Company GmbH
-            </h2>
-            <SalesContact className="mt-8" />
+            <SectionHeading title="Die AHAD Cleaning Company GmbH" />
+            <SalesContact withQuote withLinks className="mt-6" />
           </div>
-          <dl className="lg:col-span-8 border-t border-navy">
-            {companyFacts.map((fact) => (
-              <div key={fact.label} className="grid sm:grid-cols-[12rem_1fr] gap-x-8 gap-y-1 py-3.5 border-b border-line">
-                <dt className="font-semibold text-navy">{fact.label}</dt>
-                <dd className="text-slate leading-relaxed">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <FactList items={companyFacts} className="lg:col-span-8" />
         </div>
       </section>
 
-      {/* Häufige Fragen zur Firma */}
-      <section className="section-y bg-paper border-t border-line">
-        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10">
-          <div className="lg:col-span-4">
-            <SectionHeading eyebrow="Häufige Fragen" title="Fragen zu AHAD Cleaning" />
-          </div>
-          <div className="lg:col-span-8">
-            <Accordion items={faqs} />
-          </div>
-        </div>
-      </section>
+      <FaqSection items={faqs} />
 
-      {/* Auftraggeber */}
       {CLIENT_REFERENCES.length > 0 && (
-        <section className="section-y-sm bg-white border-t border-line">
-          <div className="container-page mb-8 flex items-baseline justify-between gap-4">
-            <p className="eyebrow text-slate">Unternehmen, die uns vertrauen</p>
-            <Link to="/referenzen" className="text-link text-body-sm flex-shrink-0">
-              Alle Referenzen <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </div>
-          <ClientLogos />
+        <section className="section-y-sm border-t border-line bg-white" aria-label="Auftraggeber">
+          <ClientLogos allLink />
         </section>
       )}
 
-      {/* Karriere-Hinweis */}
-      <section className="section-y-sm bg-navy text-white">
-        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-8 items-center">
-          <div className="lg:col-span-7">
-            <p className="eyebrow text-mint mb-3">Karriere</p>
-            <h2 className="display-md text-white mb-4">Wir suchen Kolleginnen und Kollegen, die sorgfältig arbeiten.</h2>
-            <p className="text-lg text-ondark">Wir stellen Reinigungskräfte, Vorarbeiter:innen und Objektleitungen ein.</p>
-          </div>
-          <div className="lg:col-span-5 flex flex-wrap lg:justify-end gap-x-4 gap-y-3">
-            <ButtonLink to="/karriere" variant="white" arrow>
-              Jobs bei AHAD ansehen
-            </ButtonLink>
-            <ButtonLink to="/karriere/bewerbung" variant="outline-light">
-              In vier Schritten bewerben
-            </ButtonLink>
-          </div>
+      <section className="border-t border-line bg-white">
+        <div className="container-page flex flex-col justify-between gap-x-8 gap-y-3 py-8 sm:flex-row sm:items-center">
+          <p className="leading-relaxed text-slate">
+            <span className="font-semibold text-navy">Arbeiten bei AHAD:</span> Wir stellen Reinigungskräfte,
+            Vorarbeitende und Objektleitungen ein.
+          </p>
+          <Link to="/karriere" className="text-link flex-shrink-0">
+            Jobs bei AHAD ansehen
+            <ArrowRight size={17} aria-hidden="true" />
+          </Link>
         </div>
       </section>
 

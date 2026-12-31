@@ -1,18 +1,21 @@
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import SEO from '@/components/SEO';
 import PageHero from '@/components/PageHero';
+import FactList from '@/components/ui/FactList';
 import SectionHeading from '@/components/ui/SectionHeading';
-import ButtonLink from '@/components/ui/Button';
 import LinkList from '@/components/ui/LinkList';
 import RuleColumns from '@/components/ui/RuleColumns';
-import Accordion, { faqSchemaFrom } from '@/components/ui/Accordion';
+import { faqSchemaFrom } from '@/components/ui/Accordion';
+import FaqSection from '@/components/FaqSection';
 import CustomerProof from '@/components/CustomerProof';
 import CTABand from '@/components/CTABand';
 import { BRANCHEN, type BrancheData } from '@/data/branchen';
 import { BRANCHEN_ABLAUF } from '@/data/branchen-ablauf';
+import { getService } from '@/data/services';
 import { SITE, ORG_REF, AREA_SERVED } from '@/lib/site';
 
-/** Gemeinsames Layout für alle Branchen-Seiten: Problem → Lösung → Leistungen. */
+/** Gemeinsames Layout für alle Branchen-Seiten: Problem → Lösung → Ablauf → Leistungen. */
 export default function IndustryPage({ branche }: { branche: BrancheData }) {
   const others = BRANCHEN.filter((b) => b.slug !== branche.slug);
   const ablauf = BRANCHEN_ABLAUF[branche.slug];
@@ -45,25 +48,19 @@ export default function IndustryPage({ branche }: { branche: BrancheData }) {
       />
 
       <PageHero
-        eyebrow={branche.claim}
         title={branche.heroTitle}
         lead={branche.heroLead}
         image={branche.image}
-        imageAlt={branche.name}
         crumbs={[{ label: 'Branchen', href: '/branchen' }, { label: branche.name }]}
         cta={{ label: 'Kostenlose Besichtigung anfragen', to: offerUrl }}
         secondaryCta={{ label: SITE.phone, href: SITE.phoneHref }}
       />
 
-      {/* Ausgangslage: drei Probleme als nummerierte Spalten */}
+      {/* Ausgangslage: drei Probleme als Spalten */}
       <section className="section-y bg-white">
         <div className="container-page">
-          <SectionHeading
-            eyebrow="Ausgangslage"
-            title="Drei Probleme, die in dieser Branche häufig auftreten."
-            className="mb-12 max-w-3xl"
-          />
-          <RuleColumns ordered items={branche.pains.map(({ title, text }) => ({ title, text }))} />
+          <SectionHeading title="Häufige Probleme" className="mb-8" />
+          <RuleColumns items={branche.pains.map(({ title, text }) => ({ title, text }))} />
         </div>
       </section>
 
@@ -71,19 +68,11 @@ export default function IndustryPage({ branche }: { branche: BrancheData }) {
       <section className="section-y bg-navy text-white">
         <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10">
           <div className="lg:col-span-5">
-            <p className="eyebrow text-mint mb-3">Unser Vorgehen</p>
-            <h2 className="display-lg text-white">So lösen wir das für {branche.name}</h2>
-            <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
-              <ButtonLink to={offerUrl} variant="white" arrow>
-                Kostenlose Besichtigung anfragen
-              </ButtonLink>
-              <Link
-                to="/ahad-system"
-                className="py-2.5 font-semibold text-white underline decoration-mint decoration-2 underline-offset-4 hover:text-mint"
-              >
-                Mehr zum AHAD System
-              </Link>
-            </div>
+            <h2 className="display-md text-white">So lösen wir das</h2>
+            <Link to="/ahad-system" className="text-link-light mt-5">
+              So arbeiten wir: das AHAD System
+              <ArrowRight size={17} aria-hidden="true" />
+            </Link>
           </div>
           <ul className="lg:col-span-7 border-t border-white/30">
             {branche.solutions.map((solution) => (
@@ -97,14 +86,13 @@ export default function IndustryPage({ branche }: { branche: BrancheData }) {
 
       {/* Ablauf und Rhythmus */}
       <section className="section-y bg-paper border-b border-line">
-        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-14">
+        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-12">
           <div className="lg:col-span-5">
-            <p className="eyebrow text-accent mb-3">Ablauf</p>
-            <h2 className="display-md text-navy mb-8">So starten wir</h2>
+            <h2 className="display-md text-navy mb-6">So starten wir</h2>
             <ol className="border-t border-navy">
               {ablauf.steps.map((step, i) => (
                 <li key={step.title} className="grid grid-cols-[2rem_1fr] py-4 border-b border-line">
-                  <span className="font-accent font-semibold text-accent" aria-hidden="true">
+                  <span className="font-semibold text-accent" aria-hidden="true">
                     {i + 1}
                   </span>
                   <span>
@@ -116,29 +104,24 @@ export default function IndustryPage({ branche }: { branche: BrancheData }) {
             </ol>
           </div>
           <div className="lg:col-span-7">
-            <p className="eyebrow text-accent mb-3">Rhythmus</p>
-            <h2 className="display-md text-navy mb-8">Was wie oft gereinigt wird</h2>
-            <dl className="border-t border-navy">
-              {ablauf.rhythm.map((row) => (
-                <div key={row.area} className="grid sm:grid-cols-[13rem_1fr] gap-x-8 gap-y-1 py-4 border-b border-line">
-                  <dt className="font-semibold text-navy">
-                    {row.to ? (
-                      <Link to={row.to} className="inline-block py-1 -my-1 text-accent underline underline-offset-4 hover:text-accent-dark">
-                        {row.area}
-                      </Link>
-                    ) : (
-                      row.area
-                    )}
-                  </dt>
-                  <dd className="text-slate leading-relaxed">{row.text}</dd>
-                </div>
-              ))}
-            </dl>
+            <h2 className="display-md text-navy mb-6">Was wie oft gereinigt wird</h2>
+            <FactList
+              items={ablauf.rhythm.map((row) => ({
+                label: row.to ? (
+                  <Link to={row.to} className="inline-link -my-2.5 inline-block py-2.5">
+                    {row.area}
+                  </Link>
+                ) : (
+                  row.area
+                ),
+                text: row.text,
+              }))}
+            />
             <p className="mt-5 text-body-sm text-slate leading-relaxed">
-              Verbindlich ist der Plan für Ihr Objekt. Wie er entsteht, lesen Sie im Beitrag{' '}
+              Verbindlich ist der Plan für Ihr Objekt. Wie er entsteht, lesen Sie im Leitfaden{' '}
               <Link
                 to="/fachwissen/unterhaltsreinigung-unternehmen-reinigungsintervalle"
-                className="font-semibold text-accent underline underline-offset-4 hover:text-accent-dark"
+                className="inline-link"
               >
                 Reinigungsintervalle objektbezogen festlegen
               </Link>
@@ -151,49 +134,34 @@ export default function IndustryPage({ branche }: { branche: BrancheData }) {
       {/* Passende Leistungen */}
       <section className="section-y bg-white">
         <div className="container-page">
-          <SectionHeading
-            eyebrow="Passende Leistungen"
-            title={`Typische Leistungspakete für ${branche.name}`}
-            className="mb-10"
-          />
           <LinkList
-            large
+            heading="Passende Leistungen"
+            headingAs="h2"
             cols={3}
-            items={branche.services.map((service) => ({ to: service.path, title: service.name }))}
+            items={branche.services.map(getService).map((service) => ({ to: service.path, title: service.name, sub: service.short }))}
           />
         </div>
       </section>
 
       <CustomerProof />
 
-      {/* FAQ */}
-      <section className="section-y bg-paper border-t border-line">
-        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10">
-          <div className="lg:col-span-4">
-            <SectionHeading eyebrow="Häufige Fragen" title="Was Entscheider uns fragen" />
-          </div>
-          <div className="lg:col-span-8">
-            <Accordion items={branche.faqs} />
-          </div>
-        </div>
-      </section>
+      <FaqSection items={branche.faqs} />
 
       {/* Weitere Branchen */}
-      <section className="py-10 bg-white border-t border-line">
-        <p className="container-page flex flex-wrap items-baseline gap-x-6 gap-y-2 text-body-sm">
-          <span className="font-semibold text-navy">Weitere Branchen:</span>
-          {others.map((other) => (
-            <Link key={other.slug} to={other.path} className="py-2.5 -my-2.5 text-accent font-medium hover:underline underline-offset-4">
-              {other.name}
-            </Link>
-          ))}
-        </p>
+      <section className="section-y-sm border-t border-line bg-white">
+        <div className="container-page">
+          <LinkList
+            heading="Weitere Branchen"
+            headingAs="h2"
+            cols={2}
+            items={others.map((other) => ({ to: other.path, title: other.name, sub: other.claim }))}
+          />
+        </div>
       </section>
 
       <CTABand
         ctaTo={offerUrl}
         title={`Reinigung für ${branche.name} anfragen`}
-        lead="Beschreiben Sie uns Objekt, Leistungen und Umfang. Den Termin für die Besichtigung stimmen wir persönlich mit Ihnen ab."
       />
     </div>
   );

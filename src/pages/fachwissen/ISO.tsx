@@ -1,16 +1,17 @@
-import { CircleAlert, SearchCheck, ShieldCheck } from 'lucide-react';
 import SEO from '@/components/SEO';
 import PageHero from '@/components/PageHero';
-import Accordion from '@/components/ui/Accordion';
-import CTABand from '@/components/CTABand';
-import ArticleMeta from '@/components/ArticleMeta';
+import ArticleBody from '@/components/ArticleBody';
 import ArticleFooter from '@/components/ArticleFooter';
+import FaqSection from '@/components/FaqSection';
+import CTABand from '@/components/CTABand';
+import DataTable from '@/components/ui/DataTable';
+import { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
 import { buildArticleSchema, EDITORIAL_ARTICLES } from '@/data/editorial';
 import { IMG } from '@/lib/images';
 
 const SLUG = 'iso-9001-iso-14001-gebaeudereinigung-unternehmen' as const;
 
-const faqItems = [
+const faqs: FAQItem[] = [
   {
     question: 'Was belegt ein ISO-9001-Zertifikat bei einer Reinigungsfirma?',
     answer:
@@ -44,17 +45,6 @@ const faqItems = [
 ];
 
 export default function FachwissenISO() {
-  const articleSchema = buildArticleSchema(EDITORIAL_ARTICLES[SLUG]);
-  const faqSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqItems.map((item) => ({
-      '@type': 'Question',
-      name: item.question,
-      acceptedAnswer: { '@type': 'Answer', text: item.answer },
-    })),
-  };
-
   return (
     <article>
       <SEO
@@ -62,252 +52,169 @@ export default function FachwissenISO() {
         title="ISO 9001 & ISO 14001 bei Reinigungsfirmen prüfen | AHAD"
         description="Was ISO-9001- und ISO-14001-Zertifikate belegen, wo ihre Grenzen liegen und wie Einkauf und FM Zertifikat, Geltungsbereich und Objektnachweise prüfen."
         keywords="ISO 9001 Gebäudereinigung, ISO 14001 Reinigung, Zertifikat prüfen, Qualitätsmanagement Reinigung, Umweltmanagement Gebäudereinigung"
-        schema={[articleSchema, faqSchema]}
+        schema={[buildArticleSchema(EDITORIAL_ARTICLES[SLUG]), faqSchemaFrom(faqs)]}
       />
 
       <PageHero
         compact
-        titleSize="lg"
-        eyebrow="Fachwissen · Qualität & Compliance"
         title="ISO 9001 und ISO 14001: Was Zertifikate belegen"
         lead="Ein Zertifikat bewertet ein Managementsystem im angegebenen Geltungsbereich. Für die Auswahl eines Reinigungsdienstleisters müssen Auftraggeber zusätzlich prüfen, wie die Anforderungen im konkreten Objekt umgesetzt und nachgewiesen werden."
         image={IMG.treppenhaus}
-        imageAlt="Reinigung eines Treppengeländers"
         crumbs={[{ label: 'Fachwissen', href: '/fachwissen' }, { label: 'ISO-Zertifikate prüfen' }]}
       />
 
-      <ArticleMeta slug={SLUG} />
+      <ArticleBody slug={SLUG}>
+        <h2 id="iso-9001-einordnen">ISO 9001 richtig einordnen</h2>
+        <p>
+          Die ISO 9001 beschreibt Anforderungen an ein Qualitätsmanagementsystem. Mit Stand vom 13. Juli 2026 ist{' '}
+          <strong>ISO 9001:2015</strong> die veröffentlichte Ausgabe. Ein Zertifikat dokumentiert, welche Organisation,
+          Standorte und Tätigkeiten eine Zertifizierungsstelle innerhalb des ausgewiesenen Geltungsbereichs bewertet
+          hat.
+        </p>
+        <p>
+          Für Auftraggeber ist das ein nützlicher Systemnachweis. Ob die vereinbarte Leistung in einem konkreten Büro,
+          einer Produktion oder einem sensiblen Bereich erreicht wird, zeigen erst objektbezogene Vorgaben und
+          Nachweise: Leistungsverzeichnis, Kontrollplan, Prüfergebnisse, Abweichungen und Korrekturmaßnahmen.
+        </p>
 
-      <section className="bg-white section-y">
-        <div className="mx-auto max-w-4xl px-4 sm:px-8">
-          <div className="prose prose-lg max-w-none leading-relaxed text-slate">
-            <h2 id="iso-9001-einordnen" className="scroll-mt-28 font-headline text-2xl font-bold text-navy sm:text-3xl">
-              ISO 9001 richtig einordnen
-            </h2>
-            <p>
-              Die ISO 9001 beschreibt Anforderungen an ein Qualitätsmanagementsystem. Zum redaktionellen Prüfstand
-              vom 13. Juli 2026 ist <strong>ISO 9001:2015</strong> die veröffentlichte Ausgabe. Ein Zertifikat
-              dokumentiert, welche Organisation, Standorte und Tätigkeiten eine Zertifizierungsstelle innerhalb des
-              ausgewiesenen Geltungsbereichs bewertet hat.
-            </p>
-            <p>
-              Für Auftraggeber ist das ein nützlicher Systemnachweis. Ob die vereinbarte Leistung in einem konkreten Büro, einer Produktion oder einem
-              sensiblen Bereich erreicht wird, zeigen erst objektbezogene Vorgaben und Nachweise: Leistungsverzeichnis,
-              Kontrollplan, Prüfergebnisse, Abweichungen und Korrekturmaßnahmen.
-            </p>
+        <h3>Zwei Fragen an jedes Zertifikat</h3>
+        <ul>
+          <li>Deckt der Geltungsbereich unsere Leistung ab?</li>
+          <li>Mit welchen Kontrollen im Objekt wird das System in unserem Auftrag wirksam?</li>
+        </ul>
 
-            <div className="not-prose my-10 rounded-2xl border border-line bg-paper p-6 sm:p-8">
-              <div className="flex items-start gap-4">
-                <ShieldCheck className="mt-0.5 h-7 w-7 shrink-0 text-brand" aria-hidden="true" />
-                <div>
-                  <h3 className="font-headline text-xl font-bold text-navy">Zwei Fragen an jedes Zertifikat</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate sm:text-base">
-                    Deckt der Geltungsbereich unsere Leistung ab? Mit welchen Kontrollen im Objekt wird das System in
-                    unserem Auftrag wirksam?
-                  </p>
-                </div>
-              </div>
-            </div>
+        <h2 id="normen-vergleichen">ISO 9001 und ISO 14001 vergleichen</h2>
+        <p>
+          ISO 9001 und ISO 14001 sind Managementsystemnormen mit unterschiedlichen Schwerpunkten. Die im April 2026
+          veröffentlichte <strong>ISO 14001:2026</strong> betrifft Umweltmanagement. Auch sie schreibt nicht automatisch
+          ein bestimmtes Reinigungsmittel, Dosiersystem oder Verbrauchsergebnis vor. Maßgeblich sind die im System
+          bewerteten Umweltaspekte, Ziele, Maßnahmen und messbaren Ergebnisse.
+        </p>
+        <DataTable
+          caption="ISO 9001 und ISO 14001 aus Sicht eines Auftraggebers"
+          head={['Prüfpunkt', 'ISO 9001:2015', 'ISO 14001:2026']}
+          rows={[
+            ['Gegenstand', 'Qualitätsmanagementsystem', 'Umweltmanagementsystem'],
+            [
+              'Zertifikat unterstützt',
+              'Einordnung definierter Prozesse und Verantwortlichkeiten im Geltungsbereich',
+              'Einordnung des Umgangs mit relevanten Umweltaspekten im Geltungsbereich',
+            ],
+            [
+              'Belegt nicht automatisch',
+              'Mangelfreie Reinigung, feste Reaktionszeit oder Qualität jedes Objekts',
+              'Bestimmte Mittel, konkrete Einsparungen, Emissionswerte oder vollständige Rechtskonformität',
+            ],
+            [
+              'Zusätzlich objektbezogen prüfen',
+              'Qualitätsziel, Prüfmethode, Reklamations- und Korrekturprozess',
+              'Produkte, Dosierung, Verbräuche, Entsorgung und vereinbarte Umweltkennzahlen',
+            ],
+          ]}
+        />
 
-            <h2 id="normen-vergleichen" className="scroll-mt-28 font-headline text-2xl font-bold text-navy sm:text-3xl">
-              ISO 9001 und ISO 14001 vergleichen
-            </h2>
-            <p>
-              ISO 9001 und ISO 14001 sind Managementsystemnormen mit unterschiedlichen Schwerpunkten. Die seit April
-              2026 veröffentlichte <strong>ISO 14001:2026</strong> betrifft Umweltmanagement. Auch sie schreibt nicht
-              automatisch ein bestimmtes Reinigungsmittel, Dosiersystem oder Verbrauchsergebnis vor. Maßgeblich sind
-              die im System bewerteten Umweltaspekte, Ziele, Maßnahmen und messbaren Ergebnisse.
-            </p>
+        <h2 id="beschaffung">Zertifikate in der Beschaffung nutzen</h2>
+        <p>
+          Bei der Anbieterbewertung sollten System- und Objektnachweise getrennt betrachtet werden. Erst beide zusammen
+          zeigen, ob der Dienstleister die ausgeschriebene Leistung steuern und die vereinbarte Qualität im Objekt
+          nachweisen kann.
+        </p>
+        <DataTable
+          // Weiche Trennstellen (\u00ad) im Text greifen nur, solange die Spalten schmal sind.
+          className="xl:[&_td]:hyphens-none"
+          caption="Aussagekraft verschiedener Nachweise"
+          head={['Nachweis', 'Unterstützt die Bewertung von', 'Belegt nicht']}
+          rows={[
+            [
+              'ISO-9001-Zertifikat',
+              'Geprüftem Qualitätsmanagement\u00adsystem im genannten Geltungsbereich',
+              'Qualität jedes einzelnen Reinigungsergebnisses',
+            ],
+            [
+              'ISO-14001-Zertifikat',
+              'Geprüftem Umweltmanagement\u00adsystem im genannten Geltungsbereich',
+              'Bestimmtes Produkt oder messbare Reduktion im Auftrag',
+            ],
+            [
+              'Leistungsverzeichnis und Qualitätsvereinbarung',
+              'Vereinbarten Tätigkeiten, Ergebnissen, Kontrollen und Zuständigkeiten',
+              'Dass die Vorgaben bereits wirksam ausgeführt werden',
+            ],
+            [
+              'Objekt- und Abweichungsprotokolle',
+              'Tatsächlichen Kontrollen, Feststellungen und Korrekturen im Objekt',
+              'Unternehmensweite Reife des Managementsystems',
+            ],
+            [
+              'Verbrauchs- und Umweltdaten',
+              'Messwerten innerhalb einer definierten Systemgrenze',
+              'Dass eine Veränderung allein durch die Zertifizierung verursacht wurde',
+            ],
+          ]}
+        />
 
-            <div
-              className="not-prose my-10 overflow-x-auto rounded-2xl border border-line bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              role="region"
-              aria-label="Vergleich von ISO 9001 und ISO 14001"
-              tabIndex={0}
-            >
-              <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-                <caption className="sr-only">
-                  Vergleich von ISO 9001 und ISO 14001 aus Sicht eines Auftraggebers
-                </caption>
-                <thead className="bg-navy text-white">
-                  <tr>
-                    <th scope="col" className="px-5 py-4 font-bold">Prüfpunkt</th>
-                    <th scope="col" className="px-5 py-4 font-bold">ISO 9001:2015</th>
-                    <th scope="col" className="px-5 py-4 font-bold">ISO 14001:2026</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line text-slate">
-                  <tr>
-                    <th scope="row" className="px-5 py-4 font-bold text-navy">Gegenstand</th>
-                    <td className="px-5 py-4">Qualitätsmanagementsystem</td>
-                    <td className="px-5 py-4">Umweltmanagementsystem</td>
-                  </tr>
-                  <tr className="bg-paper">
-                    <th scope="row" className="px-5 py-4 font-bold text-navy">Zertifikat unterstützt</th>
-                    <td className="px-5 py-4">Einordnung definierter Prozesse und Verantwortlichkeiten im Geltungsbereich</td>
-                    <td className="px-5 py-4">Einordnung des Umgangs mit relevanten Umweltaspekten im Geltungsbereich</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" className="px-5 py-4 font-bold text-navy">Belegt nicht automatisch</th>
-                    <td className="px-5 py-4">Mangelfreie Reinigung, feste Reaktionszeit oder Qualität jedes Objekts</td>
-                    <td className="px-5 py-4">Bestimmte Mittel, konkrete Einsparungen, Emissionswerte oder vollständige Rechtskonformität</td>
-                  </tr>
-                  <tr className="bg-paper">
-                    <th scope="row" className="px-5 py-4 font-bold text-navy">Zusätzlich objektbezogen prüfen</th>
-                    <td className="px-5 py-4">Qualitätsziel, Prüfmethode, Reklamations- und Korrekturprozess</td>
-                    <td className="px-5 py-4">Produkte, Dosierung, Verbräuche, Entsorgung und vereinbarte Umweltkennzahlen</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+        <h3>Hinweis für öffentliche Vergaben</h3>
+        <p>
+          <a
+            href="https://www.gesetze-im-internet.de/vgv_2016/__49.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-link"
+          >
+            § 49 der Vergabeverordnung (VgV)
+            <span className="sr-only"> (öffnet neuen Tab)</span>
+          </a>{' '}
+          regelt den Nachweis von Qualitäts- und Umweltmanagementnormen, wenn ein öffentlicher Auftraggeber
+          entsprechende Bescheinigungen verlangt. Dabei können unter den gesetzlichen Voraussetzungen gleichwertige
+          Bescheinigungen oder andere gleichwertige Unterlagen anzuerkennen sein. Ob ein Nachweis Eignung oder Wertung
+          betrifft, bestimmen die Vergabeunterlagen; ein Zertifikat erzeugt keine automatische Zuschlagswirkung. Diese
+          Einordnung ersetzt keine vergaberechtliche Prüfung.
+        </p>
 
-            <h2 id="beschaffung" className="scroll-mt-28 font-headline text-2xl font-bold text-navy sm:text-3xl">
-              Zertifikate in der Beschaffung nutzen
-            </h2>
-            <p>
-              Bei der Anbieterbewertung sollten System- und Objektnachweise getrennt betrachtet werden. Erst beide
-              zusammen zeigen, ob der Dienstleister die ausgeschriebene Leistung steuern und die vereinbarte Qualität
-              im Objekt nachweisen kann.
-            </p>
+        <h2 id="zertifikat-pruefen">Zertifikat und Objektumsetzung in sieben Schritten prüfen</h2>
+        <p>
+          Die Prüfung beginnt beim Dokument und endet bei der Umsetzung im Objekt. Offene Punkte sollten vor der
+          Beauftragung geklärt und vertraglich festgehalten werden.
+        </p>
+        <ol>
+          <li>
+            <strong>Organisation abgleichen:</strong> Firmenname, Rechtsform und die für den Auftrag relevanten
+            Standorte mit dem Angebot vergleichen.
+          </li>
+          <li>
+            <strong>Norm und Ausgabe lesen:</strong> Angegebene Normausgabe prüfen; bei Abweichungen Gültigkeit oder
+            Übergangsregeln direkt klären.
+          </li>
+          <li>
+            <strong>Gültigkeit prüfen:</strong> Zertifikatsnummer, Ausstellungs- und Ablaufdatum sowie aktuellen
+            Zertifikatsstatus kontrollieren.
+          </li>
+          <li>
+            <strong>Geltungsbereich lesen:</strong> Prüfen, ob der Geltungsbereich die relevante Reinigungsleistung und
+            Organisationseinheit umfasst.
+          </li>
+          <li>
+            <strong>Stelle und Akkreditierung prüfen:</strong> Zertifizierungsstelle und deren Akkreditierung
+            nachvollziehen. Ein Logo auf dem Dokument genügt nicht.
+          </li>
+          <li>
+            <strong>Objektumsetzung belegen:</strong> Leistungsverzeichnis, Kontrollplan, Zuständigkeiten, Abweichungs-
+            und Korrekturprozess für das konkrete Objekt anfordern.
+          </li>
+          <li>
+            <strong>Lücken vertraglich schließen:</strong> Fehlende Nachweise, Berichte, Kennzahlen und Prüftermine
+            eindeutig vereinbaren.
+          </li>
+        </ol>
+      </ArticleBody>
 
-            <div
-              className="not-prose my-10 overflow-x-auto rounded-2xl border border-line bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              role="region"
-              aria-label="Aussagekraft verschiedener Nachweise"
-              tabIndex={0}
-            >
-              <table className="w-full min-w-[820px] border-collapse text-left text-sm">
-                <caption className="sr-only">
-                  Aussagekraft verschiedener Nachweise bei der Auswahl eines Reinigungsdienstleisters
-                </caption>
-                <thead className="bg-navy text-white">
-                  <tr>
-                    <th scope="col" className="px-5 py-4 font-bold">Nachweis</th>
-                    <th scope="col" className="px-5 py-4 font-bold">Unterstützt die Bewertung von</th>
-                    <th scope="col" className="px-5 py-4 font-bold">Belegt nicht</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line text-slate">
-                  <tr>
-                    <th scope="row" className="px-5 py-4 font-bold text-navy">ISO-9001-Zertifikat</th>
-                    <td className="px-5 py-4">Geprüftem Qualitätsmanagementsystem im genannten Geltungsbereich</td>
-                    <td className="px-5 py-4">Qualität jedes einzelnen Reinigungsergebnisses</td>
-                  </tr>
-                  <tr className="bg-paper">
-                    <th scope="row" className="px-5 py-4 font-bold text-navy">ISO-14001-Zertifikat</th>
-                    <td className="px-5 py-4">Geprüftem Umweltmanagementsystem im genannten Geltungsbereich</td>
-                    <td className="px-5 py-4">Bestimmtem Produkt oder messbarer Reduktion im Auftrag</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" className="px-5 py-4 font-bold text-navy">LV und Qualitätsvereinbarung</th>
-                    <td className="px-5 py-4">Vereinbarten Tätigkeiten, Ergebnissen, Kontrollen und Zuständigkeiten</td>
-                    <td className="px-5 py-4">Dass die Vorgaben bereits wirksam ausgeführt werden</td>
-                  </tr>
-                  <tr className="bg-paper">
-                    <th scope="row" className="px-5 py-4 font-bold text-navy">Objekt- und Abweichungsprotokolle</th>
-                    <td className="px-5 py-4">Tatsächlichen Kontrollen, Feststellungen und Korrekturen im Objekt</td>
-                    <td className="px-5 py-4">Unternehmensweiter Reife des Managementsystems</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" className="px-5 py-4 font-bold text-navy">Verbrauchs- und Umweltdaten</th>
-                    <td className="px-5 py-4">Messwerten innerhalb einer definierten Systemgrenze</td>
-                    <td className="px-5 py-4">Dass eine Veränderung allein durch die Zertifizierung verursacht wurde</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div className="not-prose my-10 rounded-2xl border border-line bg-paper p-6 sm:p-8">
-              <div className="flex items-start gap-4">
-                <CircleAlert className="mt-0.5 h-7 w-7 shrink-0 text-brand" aria-hidden="true" />
-                <div>
-                  <h3 className="font-headline text-xl font-bold text-navy">Hinweis für öffentliche Vergaben</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate sm:text-base">
-                    § 49 VgV regelt den Nachweis von Qualitäts- und Umweltmanagementnormen, wenn ein öffentlicher
-                    Auftraggeber entsprechende Bescheinigungen verlangt. Dabei können unter den gesetzlichen
-                    Voraussetzungen gleichwertige Bescheinigungen oder andere gleichwertige Unterlagen anzuerkennen
-                    sein. Ob ein Nachweis Eignung oder Wertung betrifft, bestimmen die Vergabeunterlagen; ein
-                    Zertifikat erzeugt keine automatische Zuschlagswirkung. Diese Einordnung ersetzt keine
-                    vergaberechtliche Prüfung.{' '}
-                    <a
-                      href="https://www.gesetze-im-internet.de/vgv_2016/__49.html"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-bold text-brand underline decoration-brand/30 underline-offset-4 hover:decoration-brand"
-                    >
-                      § 49 VgV öffnen
-                    </a>
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <h2 id="zertifikat-pruefen" className="scroll-mt-28 font-headline text-2xl font-bold text-navy sm:text-3xl">
-              Zertifikat und Objektumsetzung in sieben Schritten prüfen
-            </h2>
-            <p>
-              Die Prüfung beginnt beim Dokument und endet bei der Umsetzung im Objekt. Offene Punkte sollten vor der
-              Beauftragung geklärt und vertraglich festgehalten werden.
-            </p>
-
-            <ol className="not-prose my-10 grid gap-4 sm:grid-cols-2">
-              {[
-                ['Organisation abgleichen', 'Firmenname, Rechtsform und die für den Auftrag relevanten Standorte mit dem Angebot vergleichen.'],
-                ['Norm und Ausgabe lesen', 'Angegebene Normausgabe prüfen; bei Abweichungen Gültigkeit oder Übergangsregeln direkt klären.'],
-                ['Gültigkeit prüfen', 'Zertifikatsnummer, Ausstellungs- und Ablaufdatum sowie aktuellen Zertifikatsstatus kontrollieren.'],
-                ['Geltungsbereich lesen', 'Prüfen, ob der Geltungsbereich die relevante Reinigungsleistung und Organisationseinheit umfasst.'],
-                ['Stelle und Akkreditierung prüfen', 'Zertifizierungsstelle und deren Akkreditierung nachvollziehen. Ein Logo auf dem Dokument genügt nicht.'],
-                ['Objektumsetzung belegen', 'LV, Kontrollplan, Zuständigkeiten, Abweichungs- und Korrekturprozess für das konkrete Objekt anfordern.'],
-                ['Lücken vertraglich schließen', 'Fehlende Nachweise, Berichte, Kennzahlen und Prüftermine eindeutig vereinbaren.'],
-              ].map(([title, text], index) => (
-                <li key={title} className="rounded-2xl border border-line bg-paper p-5">
-                  <div className="flex items-start gap-3">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand text-sm font-bold text-white">
-                      {index + 1}
-                    </span>
-                    <div>
-                      <h3 className="font-headline font-bold text-navy">{title}</h3>
-                      <p className="mt-1.5 text-sm leading-relaxed text-slate">{text}</p>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ol>
-
-            <div className="not-prose rounded-2xl bg-navy p-6 text-white sm:p-8">
-              <div className="flex items-start gap-4">
-                <SearchCheck className="mt-0.5 h-8 w-8 shrink-0 text-mint" aria-hidden="true" />
-                <div>
-                  <h3 className="font-headline text-xl font-bold">Fazit für die Auswahl</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ondark sm:text-base">
-                    Ein gültiges Zertifikat mit passendem Geltungsbereich ist ein sinnvoller Systemnachweis. Die
-                    Vergabeentscheidung sollte zusätzlich auf der konkreten Leistungsbeschreibung, dem Kontrollkonzept
-                    und den Nachweisen aus dem Objekt beruhen.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="iso-faq-heading" className="bg-paper section-y">
-        <div className="mx-auto max-w-4xl px-4 sm:px-8">
-          <div className="mb-10 text-center">
-            <span className="eyebrow justify-center text-brand">Häufige Fragen</span>
-            <h2 id="iso-faq-heading" className="mt-4 font-headline text-2xl font-bold text-navy sm:text-3xl lg:text-4xl">
-              ISO-Zertifikate in der Gebäudereinigung
-            </h2>
-          </div>
-          <Accordion items={faqItems} />
-        </div>
-      </section>
+      <FaqSection id="faq" items={faqs} />
 
       <ArticleFooter slug={SLUG} />
 
       <CTABand
         title="Zertifikate und Objektnachweise abgleichen"
-        lead="Wir klären mit Ihnen, welche Qualitäts- und Umweltnachweise für Ihr Objekt relevant sind und wie sie in Leistungsverzeichnis, Kontrolle und Dokumentation übersetzt werden."
+        lead="Wir klären mit Ihnen, welche Qualitäts- und Umweltnachweise für Ihr Objekt relevant sind."
       />
     </article>
   );

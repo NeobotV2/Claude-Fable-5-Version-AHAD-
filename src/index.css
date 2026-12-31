@@ -30,12 +30,11 @@
   descent-override: 26.55%;
   line-gap-override: 0%;
 }
-@plugin "@tailwindcss/typography";
 
 @theme {
-  /* Typografie: Montserrat ausschließlich für Logo & große Statements
-     (display-Klassen), Inter für Fließtext und UI, Space Grotesk nur
-     als digitaler Akzent (Eyebrows, Zahlen, technische Labels). */
+  /* Typografie: Montserrat ausschließlich für Logo und Überschriften
+     (display-Klassen), Inter für alles andere, Space Grotesk nur für große
+     Kennzahlen (Designbook) — nicht für Telefonnummern oder Schrittziffern. */
   --font-sans: "Inter", "Inter Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-headline: "Inter", "Inter Fallback", sans-serif;
   --font-accent: "Space Grotesk", "Space Grotesk Fallback", sans-serif;
@@ -48,10 +47,6 @@
      Helle/dunkle Abstufungen sind funktionale Tints der Markenfarben. */
   --color-navy: #0B2341;        /* AHAD Navy — trägt */
   --color-navy-900: #02122A;    /* tiefste Fläche (Footer) */
-  --color-navy-800: #11305A;    /* Hover-Tint auf Navy */
-  --color-navy-700: #18406F;    /* hellerer Navy-Tint */
-  --color-brand: #0B2341;       /* Interaktionsfarbe auf hellem Grund = Navy */
-  --color-brand-light: #1C4576; /* Link-/Hover-Tint des Navy */
   --color-accent: #0D6B38;      /* AHAD Grün — CTA / Akzent */
   --color-accent-dark: #0A552C; /* abgedunkeltes AHAD Grün (Hover) */
   --color-mint: #9CDDB7;        /* heller Tint des AHAD Grün. Regel: NUR auf dunklen Flächen — dort darf Mint EIN Schlüsselwort/Akzent hervorheben (Designbook-Ausnahme). Auf Weiß nie als Textfarbe. */
@@ -65,7 +60,6 @@
   /* Zustandsfarben für Formulare und Hinweise */
   --color-danger: #9F1D1D;
   --color-danger-surface: #FEF2F2;
-  --color-danger-line: #FECACA;
   --color-notice: #92400E;
   --color-notice-surface: #FFFBEB;
   --color-notice-line: #FDE68A;
@@ -74,43 +68,37 @@
   /* ── Schriftgrößen: nach Aufgabe benannt, nicht nach Pixeln ─────────
      Ergänzen die Tailwind-Stufen (sm 14 · base 16 · lg 18 · xl 20). */
   --text-caption: 0.8125rem;    /* 13 px — Meta-Angaben, Brotkrumen, Bildunterschriften */
-  --text-nav: 0.90625rem;       /* 14,5 px — Navigation und Kopfzeile */
-  --text-body-sm: 0.9375rem;    /* 15 px — Nebentexte, Listen, Formularfelder */
+  --text-body-sm: 0.9375rem;    /* 15 px — Nebentexte, Listen, Beschriftungen in Formularen */
   --text-lead: 1.0625rem;       /* 17 px — Einleitungen auf dem Handy */
   --text-figure: 2.75rem;       /* große Kennzahlen */
 
   /* ── Abstände: Abschnitte und Seitenrand ──────────────────────────── */
-  --spacing-section: 4rem;      /* Abschnitt oben/unten, Handy */
-  --spacing-section-lg: 7rem;   /* Abschnitt oben/unten, ab 1024 px */
-  --spacing-section-sm: 3rem;   /* kleiner Abschnitt, Handy */
-  --spacing-section-sm-lg: 4rem;/* kleiner Abschnitt, ab 1024 px */
+  --spacing-section: 3.5rem;    /* Abschnitt oben/unten, Handy */
+  --spacing-section-lg: 5rem;   /* Abschnitt oben/unten, ab 1024 px */
+  --spacing-section-sm: 2.5rem; /* kleiner Abschnitt, Handy */
+  --spacing-section-sm-lg: 3.5rem;/* kleiner Abschnitt, ab 1024 px */
   --spacing-gutter: 1rem;       /* Seitenrand, Handy */
   --spacing-gutter-sm: 2rem;    /* Seitenrand, ab 640 px */
   --container-page: 80rem;      /* maximale Inhaltsbreite */
 
   /* ── Ecken: sachlich, fast eckig. Alle rounded-lg…3xl im Code laufen
      über diese Tokens und sind damit seitenweit einheitlich. ───────── */
-  --radius-xs: 2px;
   --radius-sm: 2px;
   --radius-md: 3px;
   --radius-lg: 3px;
   --radius-xl: 3px;
-  --radius-2xl: 4px;
-  --radius-3xl: 4px;
-  --radius-4xl: 4px;
 
   /* ── Schatten ──────────────────────────────────────────────────── */
   /* Flaches Design: Flächen liegen plan. Nur schwebende Ebenen (Menüs,
      Dialoge) bekommen einen dezenten Schatten zur Abgrenzung. */
-  --shadow-soft: 0 0 #0000;
   --shadow-lifted: 0 1px 2px rgb(11 35 65 / 0.06), 0 14px 32px -18px rgb(11 35 65 / 0.28);
-  --shadow-glow: 0 0 #0000;
 
   /* ── Animationen ───────────────────────────────────────────────── */
   /* Kurze Einblendungen für schwebende Ebenen (Menü, feste Leiste). */
   --animate-fade-in: fade-in 0.15s ease-out both;
   --animate-slide-in-right: slide-in-right 0.2s ease-out both;
   --animate-slide-up: slide-up 0.25s ease-out both;
+  --animate-page-progress: page-progress 6s cubic-bezier(0.1, 0.7, 0.3, 1) both;
 
   @keyframes fade-in {
     from { opacity: 0; }
@@ -124,11 +112,27 @@
     from { transform: translateX(0); }
     to { transform: translateX(-100%); }
   }
+  @keyframes page-progress {
+    from { transform: scaleX(0.05); }
+    to { transform: scaleX(0.9); }
+  }
   @keyframes slide-up {
     from { transform: translateY(100%); }
     to { transform: none; }
   }
 }
+
+/* „tabular:“ greift, sobald die Textspalte breit genug für eine Tabelle ist, und auf
+   Papier. Vier Spalten brauchen mehr Platz als drei. Maßgeblich ist die Spalte, nicht der
+   Bildschirm: Neben dem Inhaltsverzeichnis bleiben bei 1024 px nur 620 px. Siehe DataTable. */
+@custom-variant tabular {
+  @container three-cols (width >= 36rem) { @slot; }
+  @container four-cols (width >= 44rem) { @slot; }
+  @media print { @slot; }
+}
+
+/* Handy im Querformat: zu wenig Höhe für feste Kopf- und Fußbereiche in Dialogen. */
+@custom-variant low (@media (height < 32rem));
 
 /* ── Layout: eine Seitenbreite, zwei Abschnittsabstände ─────────────── */
 @utility container-page {
@@ -137,7 +141,8 @@
   margin-inline: auto;
   padding-inline: var(--spacing-gutter);
   @media (width >= 40rem) {
-    padding-inline: var(--spacing-gutter-sm);
+    /* Handy im Querformat: Die Kameraaussparung verdeckt keinen Text. */
+    padding-inline: max(var(--spacing-gutter-sm), env(safe-area-inset-left), env(safe-area-inset-right));
   }
 }
 @utility section-y {
@@ -164,24 +169,19 @@
     scroll-padding-top: 5rem;
   }
   /* Auf dem Handy liegt unten die feste Anfrage-Leiste. */
-  @media (max-width: 1023px) {
+  @media (max-width: 639px) {
     html { scroll-padding-bottom: 6rem; }
   }
   body {
     @apply bg-paper text-ink font-sans;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+    /* Kein einzelnes Wort in der letzten Zeile; wird vererbt, Überschriften gleichen aus. */
+    text-wrap: pretty;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-headline tracking-tight;
     text-wrap: balance;
-  }
-  p {
-    text-wrap: pretty;
-  }
-  /* Zahlen in Tabellen gleich breit, damit Beträge und Werte untereinander stehen. */
-  td {
-    font-variant-numeric: tabular-nums;
   }
   /* Fließtext: Ausgeschriebene Internetadressen und sehr lange Wörter dürfen
      umbrechen, statt die Seite auf schmalen Handys breiter als den Bildschirm
@@ -190,7 +190,7 @@
     overflow-wrap: break-word;
   }
   ::selection {
-    @apply bg-brand text-white;
+    @apply bg-navy text-white;
   }
 
   /* Dezente Marken-Scrollbar */
@@ -201,10 +201,28 @@
     border-radius: 8px;
     border: 2px solid var(--color-paper);
   }
-  ::-webkit-scrollbar-thumb:hover { background: var(--color-brand-light); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-field); }
 
+  /* Sichtbarer Fokus auf jeder Fläche: Navy auf hellem, Weiß auf dunklem Grund.
+     Maßgeblich ist die Fläche, auf der ein Element steht, nicht seine eigene
+     Farbe: Schaltflächen und Links sind deshalb ausgenommen. */
+  :where(.bg-navy, .bg-navy-900, .bg-accent):not(a, button),
+  .hero--photo .hero-copy {
+    --focus-ring: #fff;
+  }
+  :where(.bg-white, .bg-paper):not(a, button) {
+    --focus-ring: var(--color-navy);
+  }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-brand ring-2 ring-brand/20;
+    outline: 2px solid var(--focus-ring, var(--color-navy));
+    outline-offset: 2px;
+  }
+
+  /* Alles, was sich anklicken lässt, zeigt die Hand. */
+  button:not(:disabled),
+  [role='button'],
+  summary {
+    cursor: pointer;
   }
 
   /* Barrierefreiheit: keine Animationen bei Bewegungsempfindlichkeit */
@@ -225,91 +243,44 @@
     @apply not-sr-only fixed top-4 left-4 z-[100] bg-navy text-white px-5 py-3 rounded-xl font-bold shadow-lg;
   }
 
-  /* ── Editorial-Typografie ─────────────────────────────────────── */
-  /* Statements in Montserrat Black (wie die Wortmarke) — nur hier,
-     nicht im Fließtext. Leicht verdichtet und bewusst ausschließlich an
-     echten Wortgrenzen umbrechen. `break-word` darf hier nicht eingesetzt
-     werden: Zusammen mit `text-wrap: balance` würde der Browser selbst
-     passende deutsche Komposita mitten im Wort teilen. */
-  .display-xl {
-    @apply font-logo font-black tracking-[-0.025em] leading-[1.1];
-    overflow-wrap: normal;
-    word-break: normal;
-    hyphens: none;
-    /* leading 1.1 schützt Unterlängen wie das „g" in mehrzeiligen Titeln. */
-    font-size: clamp(1.35rem, 6.5vw, 3.5rem);
-  }
-  /* Startseiten-H1: einspaltig bis lg, ab lg in der linken Hälfte des
-     zweispaltigen Heros. „Gebäudereinigung," muss als ein Wort in die Spalte
-     passen (≈ 11,2 px Breite je px Schriftgröße). */
-  .hero-title { font-size: clamp(1.35rem, 7.75vw, 3.5rem); }
-  @media (min-width: 1024px) {
-    .hero-title { font-size: min(3.5vw, 3rem); }
-  }
-  /* H1 der Unterseiten: Textspalte neben dem Foto (ab lg rund 58 % der
-     Seitenbreite). Untergrenze und Steigung wie display-xl, damit lange
-     Wörter („Küchenabluftreinigung") auch bei 360 px in eine Zeile passen. */
-  .page-title { font-size: clamp(1.35rem, 6.5vw, 2.75rem); }
-  @media (min-width: 1024px) {
-    .page-title { font-size: min(3.4vw, 2.75rem); }
-  }
-  .display-lg {
+  /* ── Überschriften ────────────────────────────────────────────── */
+  /* Drei Größen, jede für eine Aufgabe: display-xl Startseite, display-lg
+     Seitentitel (H1), display-md Abschnitte (H2). Darunter gilt Inter.
+     Umbruch nur an echten Wortgrenzen: `break-word` würde zusammen mit
+     `text-wrap: balance` deutsche Komposita mitten im Wort teilen. */
+  .display-xl,
+  .display-lg,
+  .display-md,
+  .text-page:not(.text-page--plain) > h2 {
     @apply font-logo font-extrabold tracking-[-0.02em] leading-[1.12];
     overflow-wrap: normal;
     word-break: normal;
     hyphens: none;
-    font-size: clamp(1.3rem, 6.5vw, 1.6rem);
   }
-  .display-md {
-    @apply font-logo font-extrabold tracking-[-0.015em] leading-[1.12];
-    overflow-wrap: normal;
-    word-break: normal;
-    hyphens: none;
-    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
-  }
-  /* Rubrikzeile über Überschriften: normale Schreibweise, keine Sperrung,
-     kein Zierstrich. Auf Hell in AHAD Grün, auf Dunkel in Mint. */
-  .eyebrow {
-    @apply font-sans inline-flex items-center gap-2 text-sm font-semibold normal-case tracking-normal;
-  }
-  .eyebrow .h-px { display: none; }
-  .eyebrow.text-brand { color: var(--color-accent); }
-
-  /* Überschriften stehen in EINER Farbe. Hervorgehobene Einzelwörter
-     (früher Mint/Hellblau) erben die Farbe der Überschrift. */
-  h1 .text-mint:not(.eyebrow),
-  h1 .text-brand-light:not(.eyebrow),
-  h2 .text-mint:not(.eyebrow),
-  h2 .text-brand-light:not(.eyebrow),
-  h2 .text-accent:not(.eyebrow) {
-    color: inherit;
-  }
-
-  /* Ein hervorgehobenes Wort in der Startseiten-Überschrift: Grün auf Weiß,
-     Mint auf dem dunklen Foto (siehe .hero--photo). */
-  .hero-accent { color: var(--color-accent); }
-
-  @media (min-width: 390px) {
-    .display-lg {
-      font-size: clamp(1.6rem, 3.4vw, 2.5rem);
-    }
-  }
-  /* Sektionstitel in der schmalen linken Spalte (4 von 12, ab 1024 px), wenn
-     der Titel einen frei wählbaren Namen enthält (z. B. den Leistungsnamen).
-     Die Größe folgt der Spaltenbreite, damit auch das längste Wort
-     („Küchenabluftreinigung“) in die Spalte passt und nicht in die
-     Nachbarspalte ragt. Darunter gilt die normale Größe. */
+  /* Bewerbungsformular: Montserrat ist nur mit westeuropäischen Buchstaben geladen. In diesen
+     Sprachen fielen einzelne Buchstaben sichtbar in eine andere Schrift; bei Inter passt sie. */
+  .display-md:is(:lang(pl), :lang(ro), :lang(tr)) { @apply font-sans; }
+  /* Startseite: einspaltig bis lg, ab lg in der linken Hälfte. „Gebäudereinigung,"
+     muss als ein Wort in die Spalte passen (≈ 11,2 px Breite je px Schriftgröße). */
+  .display-xl { @apply font-black; font-size: clamp(1.35rem, 7.75vw, 3.5rem); }
+  /* Seitentitel: Textspalte neben dem Foto (ab lg rund 58 % der Breite).
+     Untergrenze und Steigung so, dass lange Wörter („Küchenabluftreinigung")
+     auch bei 320 px in eine Zeile passen. */
+  .display-lg { @apply font-black; font-size: clamp(1.35rem, 6.5vw, 2.75rem); }
+  .display-md,
+  .text-page:not(.text-page--plain) > h2 { font-size: clamp(1.35rem, 5.6vw, 1.625rem); }
   @media (min-width: 1024px) {
-    /* Ab hier stehen Sektionstitel oft in einer 4-von-12-Spalte: eine Spur
-       kleiner, damit „Anforderungen.“ bei 1024 px nicht 3 px übersteht. */
-    .display-lg {
-      font-size: clamp(1.6rem, 3.3vw, 2.5rem);
-    }
-    .display-lg.display-col {
-      font-size: min(2.25vw, 1.8rem);
-    }
+    .display-xl { font-size: min(3.5vw, 3rem); }
+    .display-lg { font-size: min(3.4vw, 2.75rem); }
+    .display-md,
+    .text-page:not(.text-page--plain) > h2 { font-size: 2rem; }
   }
 
+  /* Zeile über einem Seitentitel, nur wo sie etwas Neues sagt: der Ort auf der
+     Startseite, die Art des Standorts, das Datum einer Meldung. */
+  .eyebrow {
+    @apply font-sans block text-sm font-semibold normal-case tracking-normal leading-snug;
+  }
 }
 
 /* Form-Hinweise bleiben auch bei Tailwind-Placeholder-Utilities AA-lesbar. */
@@ -329,6 +300,13 @@ textarea::placeholder {
   main, body {
     background: #fff !important;
   }
+  /* Auf Papier lässt sich nicht scrollen: breite Tabellen ganz zeigen. */
+  [role='region'] { overflow: visible !important; }
+  table { min-width: 0 !important; }
+  .container-page { padding-inline: 0 !important; }
+  /* Keine Überschrift allein am Seitenende, keine Zeile über zwei Blätter. */
+  h1, h2, h3, caption, dt { break-after: avoid; }
+  tr, li, figure { break-inside: avoid; }
 }
 
 /* ── Startseiten-Kopf: Foto über die ganze Breite ─────────────────────────
@@ -346,23 +324,41 @@ textarea::placeholder {
 }
 .hero--photo .hero-media figcaption { left: auto; right: 0; z-index: 1; }
 .hero--photo .hero-copy { position: relative; z-index: 1; }
-.hero--photo .hero-copy h1,
-.hero--photo .hero-copy .text-link,
-.hero--photo .hero-copy li a span { color: #fff; }
-.hero--photo .hero-copy h1 .eyebrow { color: var(--color-mint); }
-.hero--photo .hero-copy h1 .hero-accent { color: var(--color-mint); }
-.hero--photo .hero-copy p,
-.hero--photo .hero-copy ul,
-.hero--photo .hero-copy li a { color: var(--color-ondark); }
-.hero--photo .hero-copy ul { border-color: rgb(255 255 255 / 0.25); }
-@media (max-width: 1023px) {
-  /* Platz für die Bildunterschrift unten rechts. */
-  .hero--photo .hero-copy > div { padding-bottom: 4rem; }
-}
 @media (min-width: 1024px) {
   .hero--photo .hero-media::after {
     background: linear-gradient(90deg, rgb(11 35 65 / 0.96) 0%, rgb(11 35 65 / 0.9) 34%, rgb(11 35 65 / 0.45) 58%, rgb(11 35 65 / 0) 78%);
   }
+}
+
+/* ── Lesetext: Leitfäden, Meldungen, Rechtstexte ──────────────────────────
+   Die Seiten schreiben schlichtes HTML (h2, h3, p, ul, ol); Größen, Abstände und
+   Zeilenlänge kommen von hier. Es gelten nur direkte Kinder: Tabellen, Hinweise und
+   Datenzeilen dazwischen haben ihre eigenen Regeln und die volle Spaltenbreite. */
+@layer components {
+  .text-page { @apply text-lead leading-relaxed text-ink sm:text-lg; }
+  .text-page > :is(h2, h3, p, ul, ol) { max-width: 44rem; }
+  .text-page > * + * { margin-top: 1.125rem; }
+  .text-page > :first-child { margin-top: 0 !important; }
+  .text-page > * + h2 { margin-top: 3.5rem; }
+  .text-page > h2 { @apply text-navy; }
+  .text-page > h3 { @apply text-xl font-bold leading-snug text-navy; }
+  .text-page > * + h3 { margin-top: 2.25rem; }
+  .text-page > h3 + * { margin-top: 0.625rem; }
+  .text-page > :is(div, dl, aside, section) { margin-block: 2rem; }
+  .text-page > :is(h2, h3) + :is(div, dl, aside) { margin-top: 1.25rem; }
+  .text-page > :is(ul, ol) { padding-inline-start: 1.375rem; }
+  .text-page > ul { list-style: disc; }
+  .text-page > ol { list-style: decimal; }
+  .text-page > :is(ul, ol) > li + li { margin-top: 0.5rem; }
+  .text-page > :is(ul, ol) > li::marker { color: var(--color-accent); font-weight: 600; }
+  .text-page > :is(p, ul, ol) strong { @apply font-semibold text-navy; }
+  /* Rechtstexte: viele kurze Abschnitte, deshalb kleinere Überschriften. */
+  .text-page--plain { @apply text-base; }
+  .text-page--plain > h2 { @apply font-sans text-xl font-bold leading-snug tracking-tight; }
+  .text-page--plain > * + h2 { margin-top: 2.25rem; }
+  .text-page--plain > h2 + * { margin-top: 0.5rem; }
+  .text-page--plain > h3 { @apply text-base; }
+  .text-page--plain > * + h3 { margin-top: 1.5rem; }
 }
 
 /* ── Logo-Laufband (Startseite) ─────────────────────────────────────── */
@@ -375,6 +371,14 @@ textarea::placeholder {
   }
   .text-link-light {
     @apply inline-flex items-center gap-2 py-2.5 -my-2.5 font-semibold text-white underline-offset-4 decoration-2 transition-colors hover:text-mint hover:underline;
+  }
+  /* Bei langen Linktexten bleibt der Pfeil gleich groß. */
+  .text-link svg,
+  .text-link-light svg { flex-shrink: 0; }
+  /* Link im Fließtext und in Datenzeilen: immer unterstrichen, damit er nicht nur
+     an der Farbe zu erkennen ist. */
+  .inline-link {
+    @apply font-semibold text-accent underline underline-offset-4 transition-colors hover:text-accent-dark;
   }
 
   .marquee-track {
@@ -401,7 +405,6 @@ textarea::placeholder {
     /* Stillstand: Logos umbrechen statt seitlich zu laufen. */
     .marquee-track { mask-image: none; }
     .marquee-row { animation: none; flex-shrink: 1; flex-wrap: wrap; justify-content: center; row-gap: 1.5rem; }
-    .marquee-row[aria-hidden='true'],
-    .marquee-control { display: none; }
+    .marquee-row[aria-hidden='true'] { display: none; }
   }
 }

@@ -1,343 +1,256 @@
-import { BookOpen, Clock, Calendar, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SEO from '@/components/SEO';
-import Accordion from '@/components/ui/Accordion';
-import CTABand from '@/components/CTABand';
-import ArticleMeta from '@/components/ArticleMeta';
-import ArticleFooter from '@/components/ArticleFooter';
 import PageHero from '@/components/PageHero';
-import { IMG } from '@/lib/images';
+import ArticleBody from '@/components/ArticleBody';
+import ArticleFooter from '@/components/ArticleFooter';
+import FaqSection from '@/components/FaqSection';
+import CTABand from '@/components/CTABand';
+import DataTable from '@/components/ui/DataTable';
+import FactList from '@/components/ui/FactList';
+import { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
 import { buildArticleSchema, EDITORIAL_ARTICLES } from '@/data/editorial';
+import { IMG } from '@/lib/images';
+
+const SLUG = 'unterhaltsreinigung-unternehmen-reinigungsintervalle' as const;
+
+const faqs: FAQItem[] = [
+  {
+    question: 'Wie oft sollte ein Büro gereinigt werden?',
+    answer:
+      'Eine allgemeingültige Häufigkeit gibt es nicht. Der Plan sollte Nutzung, Verschmutzung, Bodenbelag, betriebliche Hygienevorgaben und das vereinbarte Qualitätsziel je Raumgruppe berücksichtigen. Feste Aufgaben können mit dokumentierten Bedarfsprüfungen für geeignete, weniger sensible Flächen kombiniert werden.',
+  },
+  {
+    question: 'Was bedeutet bedarfsorientierte Reinigung?',
+    answer:
+      'Bedarfsorientierte Reinigung ergänzt einen definierten Basisplan. Geeignete Leistungen werden anhand vereinbarter Kriterien wie Belegung, Sichtkontrolle oder dokumentierter Verschmutzung ausgelöst. Hygiene- oder vertraglich festgelegte Aufgaben bleiben davon unberührt; Abweichungen sollten nachvollziehbar dokumentiert werden.',
+  },
+  {
+    question: 'Welche Faktoren beeinflussen das Reinigungsintervall?',
+    answer:
+      'Wichtige Faktoren sind die Anzahl der Mitarbeiter, die Besucherfrequenz, die Art der Bodenbeläge (Teppich vs. Hartboden), die Jahreszeit (im Winter wird mehr Schmutz hereingetragen) und der Repräsentationsanspruch des Unternehmens.',
+  },
+  {
+    question: 'Wie oft sollten Sanitäranlagen im Unternehmen gereinigt werden?',
+    answer:
+      'Für Sanitäranlagen sollte der Betreiber ein objektbezogenes Reinigungs- und Kontrollintervall aus Nutzung, Öffnungs- oder Schichtzeiten, Verschmutzung und betrieblichen Hygienevorgaben ableiten. Zwischenreinigungen können bei hoher Nutzung sinnvoll sein. Ob eine routinemäßige Desinfektion erforderlich ist, richtet sich nach Hygieneplan, Gefährdung und konkretem Anlass.',
+  },
+  {
+    question: 'Wie wirkt sich der Tariflohn auf die Reinigungskosten aus?',
+    answer:
+      'Der jeweils geltende Mindestlohn, gesetzlich oder für die Branche, ist ein wichtiger Kalkulationsbestandteil, aber nicht der einzige. Zum Angebot gehören unter anderem Lohnneben- und Ausfallkosten, Objektleitung, Material, Maschinen, Anfahrt und Wagnis. Veränderte Intervalle wirken zunächst auf die geplanten Arbeitsstunden; ihre Wirkung auf den Gesamtpreis muss für den konkreten Leistungsumfang berechnet werden.',
+  },
+  {
+    question: 'Was ist der Unterschied zwischen starrer und dynamischer (bedarfsorientierter) Reinigung?',
+    answer:
+      'Bei einer festen Logik werden Tätigkeit und Turnus vorab vereinbart. Eine adaptive Logik löst geeignete Leistungen anhand definierter Bedarfskriterien aus. Welche Raumgruppen fest oder adaptiv gesteuert werden können, ergibt sich aus Nutzung, Hygieneplan, Qualitätsziel und Vertrag. Das Konzept benennt außerdem Kontrolle, Dokumentation und Eskalation bei Abweichungen.',
+  },
+];
 
 export default function FachwissenIntervalle() {
-  const articleSchema = buildArticleSchema(
-    EDITORIAL_ARTICLES['unterhaltsreinigung-unternehmen-reinigungsintervalle'],
-  );
-
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "Wie oft sollte ein Büro gereinigt werden?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Eine allgemeingültige Häufigkeit gibt es nicht. Der Plan sollte Nutzung, Verschmutzung, Bodenbelag, betriebliche Hygienevorgaben und das vereinbarte Qualitätsziel je Raumgruppe berücksichtigen. Feste Aufgaben können mit dokumentierten Bedarfsprüfungen für geeignete, weniger sensible Flächen kombiniert werden."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Was bedeutet bedarfsorientierte Reinigung?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Bedarfsorientierte Reinigung ergänzt einen definierten Basisplan. Geeignete Leistungen werden anhand vereinbarter Kriterien wie Belegung, Sichtkontrolle oder dokumentierter Verschmutzung ausgelöst. Hygiene- oder vertraglich festgelegte Aufgaben bleiben davon unberührt; Abweichungen sollten nachvollziehbar dokumentiert werden."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Welche Faktoren beeinflussen das Reinigungsintervall?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Wichtige Faktoren sind die Anzahl der Mitarbeiter, die Besucherfrequenz, die Art der Bodenbeläge (Teppich vs. Hartboden), die Jahreszeit (im Winter wird mehr Schmutz hereingetragen) und der Repräsentationsanspruch des Unternehmens."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Wie oft sollten Sanitäranlagen im Unternehmen gereinigt werden?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Für Sanitäranlagen sollte der Betreiber ein objektbezogenes Reinigungs- und Kontrollintervall aus Nutzung, Öffnungs- oder Schichtzeiten, Verschmutzung und betrieblichen Hygienevorgaben ableiten. Zwischenreinigungen können bei hoher Nutzung sinnvoll sein. Ob eine routinemäßige Desinfektion erforderlich ist, richtet sich nach Hygieneplan, Gefährdung und konkretem Anlass."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Wie wirkt sich der Tariflohn auf die Reinigungskosten aus?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Der jeweils geltende Mindestlohn, gesetzlich oder für die Branche, ist ein wichtiger Kalkulationsbestandteil, aber nicht der einzige. Zum Angebot gehören unter anderem Lohnneben- und Ausfallkosten, Objektleitung, Material, Maschinen, Anfahrt und Wagnis. Veränderte Intervalle wirken zunächst auf die geplanten Arbeitsstunden; ihre Wirkung auf den Gesamtpreis muss für den konkreten Leistungsumfang berechnet werden."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Was ist der Unterschied zwischen starrer und dynamischer (bedarfsorientierter) Reinigung?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Bei einer festen Logik werden Tätigkeit und Turnus vorab vereinbart. Eine adaptive Logik löst geeignete Leistungen anhand definierter Bedarfskriterien aus. Welche Raumgruppen fest oder adaptiv gesteuert werden können, ergibt sich aus Nutzung, Hygieneplan, Qualitätsziel und Vertrag. Das Konzept benennt außerdem Kontrolle, Dokumentation und Eskalation bei Abweichungen."
-        }
-      }
-    ]
-  };
-
   return (
     <article>
       <SEO
         ogType="article"
-        title="Reinigungsintervalle im Büro: Wie oft putzen? | AHAD" 
+        title="Reinigungsintervalle im Büro: Wie oft putzen? | AHAD"
         description="Reinigungsintervalle im Büro festlegen: feste Basisleistungen, Bedarfskriterien je Raumgruppe, Kontrolle und Wirkung des Turnus auf die Arbeitsstunden."
         keywords="Reinigungsintervalle, Unterhaltsreinigung Intervalle, Büroreinigung Taktung, wie oft Büro reinigen, Reinigungsplan Büro, AHAD Cleaning"
-        schema={[articleSchema, faqSchema]}
+        schema={[buildArticleSchema(EDITORIAL_ARTICLES[SLUG]), faqSchemaFrom(faqs)]}
       />
-      
+
       <PageHero
         compact
-        titleSize="lg"
-        eyebrow="Fachwissen · Unterhaltsreinigung"
         title="Reinigungsintervalle in Unternehmen festlegen"
-        lead="Wie feste Basisleistungen, objektbezogene Bedarfskriterien und dokumentierte Kontrollen zu einem belastbaren Reinigungsplan werden."
+        lead="Eine allgemeingültige Häufigkeit gibt es nicht. Ein Reinigungsplan legt je Raumgruppe fest, was einen festen Turnus braucht, was nach Bedarf gereinigt wird und wie das Ergebnis kontrolliert wird."
         image={IMG.unterhaltDetail}
-        imageAlt=""
-        crumbs={[
-          { label: 'Fachwissen', href: '/fachwissen' },
-          { label: 'Reinigungsintervalle' },
-        ]}
+        crumbs={[{ label: 'Fachwissen', href: '/fachwissen' }, { label: 'Reinigungsintervalle' }]}
       />
 
-      <section className="border-b border-line bg-white section-y-sm">
-        <div className="mx-auto max-w-7xl px-4 sm:px-8">
-          <h2 className="mb-8 text-center text-2xl font-bold text-navy">Drei Bausteine der Intervallplanung</h2>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            <div className="rounded-2xl border border-line bg-paper p-6">
-              <Clock className="mb-4 h-8 w-8 text-brand" aria-hidden="true" />
-              <h3 className="mb-2 text-lg font-bold text-navy">Fixe Basis</h3>
-              <p className="text-sm text-slate">
-                Tätigkeiten mit festem Turnus dort definieren, wo Hygieneplan, Nutzung, Vertrag oder Qualitätsziel
-                eine verlässliche Ausführung verlangen.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-line bg-paper p-6">
-              <Calendar className="mb-4 h-8 w-8 text-accent" aria-hidden="true" />
-              <h3 className="mb-2 text-lg font-bold text-navy">Adaptive Ergänzung</h3>
-              <p className="text-sm text-slate">
-                Geeignete Leistungen anhand vereinbarter Kriterien wie Belegung, Sichtkontrolle oder saisonalem
-                Schmutzeintrag auslösen.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-line bg-paper p-6">
-              <BookOpen className="mb-4 h-8 w-8 text-brand" aria-hidden="true" />
-              <h3 className="mb-2 text-lg font-bold text-navy">Kontrolle &amp; Anpassung</h3>
-              <p className="text-sm text-slate">
-                Ergebnis, Auslösung und Abweichungen dokumentieren und den Plan bei veränderter Nutzung oder Qualität
-                nachvollziehbar anpassen.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+      <ArticleBody slug={SLUG}>
+        <h2 id="intervalllogik">Fixe und adaptive Leistungen kombinieren</h2>
+        <p>
+          In der{' '}
+          <Link to="/leistungen/unterhaltsreinigung" className="inline-link">
+            Unterhaltsreinigung
+          </Link>{' '}
+          verbindet der Reinigungsplan definierte Basisleistungen mit objektbezogenen Bedarfskriterien. Feste Turnusse
+          schaffen Verlässlichkeit; adaptive Leistungen können für geeignete Flächen auf tatsächliche Nutzung oder
+          Verschmutzung reagieren. Welche Logik passt, wird je Raumgruppe und Tätigkeit festgelegt, einschließlich
+          Kontrolle und Vorgehen bei Abweichungen.
+        </p>
 
-      <ArticleMeta slug="unterhaltsreinigung-unternehmen-reinigungsintervalle" />
+        <h3>Vier Entscheidungen pro Raumgruppe</h3>
+        <FactList
+          items={[
+            {
+              label: 'Leistungsziel',
+              text: 'Welcher Zustand beziehungsweise welche konkrete Tätigkeit ist vereinbart?',
+            },
+            {
+              label: 'Auslöser',
+              text: 'Gilt ein fester Turnus oder ein dokumentiertes Bedarfskriterium?',
+            },
+            {
+              label: 'Kontrolle',
+              text: 'Wer prüft Bedarf und Ergebnis, in welchem Rhythmus und mit welchem Nachweis?',
+            },
+            {
+              label: 'Eskalation',
+              text: 'Wann wird zusätzlich gereinigt oder der Grundturnus angepasst?',
+            },
+          ]}
+        />
 
-      {/* Content Section */}
-      <section className="bg-white section-y">
-        <div className="mx-auto max-w-3xl px-4 sm:px-8">
-          <div className="prose prose-lg max-w-none leading-relaxed text-slate">
-            <h2 id="intervalllogik" className="scroll-mt-28 text-2xl font-bold text-navy sm:text-3xl">Fixe und adaptive Leistungen kombinieren</h2>
-            <p className="mb-8">
-              In der <Link to="/leistungen/unterhaltsreinigung" className="font-bold text-brand hover:underline">Unterhaltsreinigung</Link>{' '}
-              verbindet der Reinigungsplan definierte Basisleistungen mit objektbezogenen Bedarfskriterien. Feste
-              Turnusse schaffen Verlässlichkeit; adaptive Leistungen können für geeignete Flächen auf tatsächliche
-              Nutzung oder Verschmutzung reagieren. Welche Logik passt, wird je Raumgruppe und Tätigkeit festgelegt,
-              einschließlich Kontrolle und Vorgehen bei Abweichungen.
-            </p>
+        <h2 id="orientierungswerte">Planungsansätze nach Bereich</h2>
+        <p>
+          Für typische Raumgruppen lässt sich prüfen, ob eine feste oder eine adaptive Steuerung in Frage kommt.
+          Maßgeblich bleiben Objekt, Hygieneplan, Nutzung und vereinbartes Qualitätsziel.
+        </p>
+        <DataTable
+          caption="Planungslogik und Prüfpunkte je Raumgruppe"
+          head={['Bereich', 'Mögliche Planungslogik', 'Objektbezogen zu prüfen']}
+          rows={[
+            [
+              'Sanitäranlagen',
+              'Definierter Grundturnus plus Kontroll- oder Zwischenreinigung nach Bedarf',
+              'Nutzung, Öffnungs- oder Schichtzeiten, Hygieneplan und Ausstattung; Desinfektion nur bei entsprechender Vorgabe oder Anlass',
+            ],
+            [
+              'Büro und Arbeitsplätze',
+              'Fester Basisplan oder adaptive Auslösung für eindeutig definierte Tätigkeiten',
+              'Belegung, Desk-Sharing, Bodenbelag, Papierkörbe, freie beziehungsweise belegte Oberflächen',
+            ],
+            [
+              'Verkehrsflächen und Eingänge',
+              'Basisplan mit saisonalen oder ereignisbezogenen Zusatzleistungen',
+              'Laufverkehr, Wetter, Sauberlaufzone, Sicherheitsrisiken durch Nässe und repräsentative Anforderungen',
+            ],
+            [
+              'Küche und Teeküche',
+              'Definierte Basisleistungen; Zusatzreinigung nach Nutzung oder Ereignis',
+              'Nutzungsart, Lebensmittelkontakt, Müllkonzept, Betreiberpflichten und Zuständigkeitsgrenzen',
+            ],
+            [
+              'Glasflächen innen',
+              'Grundturnus plus bedarfsabhängige Griffspurenentfernung',
+              'Kontaktintensität, Sichtbarkeit, Repräsentationsziel und Zugänglichkeit',
+            ],
+            [
+              'Grund- und Intensivreinigung',
+              'Separater, zustands- oder kalenderbezogener Leistungsbaustein',
+              'Belag, Herstellerangaben, Zustand, Nutzung und vereinbartes Pflegeziel',
+            ],
+          ]}
+        />
+        <p>
+          Verbindlich ist das objektbezogene{' '}
+          <Link to="/fachwissen/leistungsverzeichnis-gebaeudereinigung-erstellen" className="inline-link">
+            Leistungsverzeichnis
+          </Link>{' '}
+          mit festgelegter Leistungs-, Kontroll- und Anpassungslogik.
+        </p>
 
-            <div className="mb-12 rounded-3xl border border-line bg-paper p-6 sm:p-8">
-              <h3 className="mb-6 flex items-center gap-3 text-2xl font-bold text-navy">
-                <Calendar className="h-8 w-8 text-brand" aria-hidden="true" />
-                Vier Entscheidungen pro Raumgruppe
-              </h3>
-              <ul className="space-y-4 list-none pl-0">
-                <li className="flex flex-col gap-2 border-b border-line pb-4 sm:flex-row sm:gap-4">
-                  <span className="min-w-[140px] font-bold text-navy">Leistungsziel:</span>
-                  <span>Welcher Zustand beziehungsweise welche konkrete Tätigkeit ist vereinbart?</span>
-                </li>
-                <li className="flex flex-col gap-2 border-b border-line pb-4 sm:flex-row sm:gap-4">
-                  <span className="min-w-[140px] font-bold text-navy">Auslöser:</span>
-                  <span>Gilt ein fester Turnus oder ein dokumentiertes Bedarfskriterium?</span>
-                </li>
-                <li className="flex flex-col gap-2 border-b border-line pb-4 sm:flex-row sm:gap-4">
-                  <span className="min-w-[140px] font-bold text-navy">Kontrolle:</span>
-                  <span>Wer prüft Bedarf und Ergebnis, in welchem Rhythmus und mit welchem Nachweis?</span>
-                </li>
-                <li className="flex flex-col gap-2 sm:flex-row sm:gap-4">
-                  <span className="min-w-[140px] font-bold text-navy">Eskalation:</span>
-                  <span>Wann wird zusätzlich gereinigt oder der Grundturnus angepasst?</span>
-                </li>
-              </ul>
-            </div>
+        <h2>Faktoren für die Intervallplanung</h2>
+        <p>
+          Ein Plan sollte nicht aus einer unveränderten Standardvorlage übernommen werden. Für die{' '}
+          <Link to="/branchen/buero-verwaltung" className="inline-link">
+            Büroreinigung
+          </Link>{' '}
+          sind unter anderem folgende Faktoren relevant:
+        </p>
+        <ul>
+          <li>
+            <strong>Besucherfrequenz und Zahl der Mitarbeitenden</strong> auf der Fläche
+          </li>
+          <li>
+            <strong>Bodenbelagsart:</strong> Teppichboden benötigt andere Intervalle als Hartboden.
+          </li>
+          <li>
+            <strong>Nutzungsart der Räume:</strong> Ein Konferenzraum verschmutzt anders als ein Einzelbüro.
+          </li>
+          <li>
+            <strong>Jahreszeitliche Einflüsse:</strong> Im Winter wird mehr Schmutz und Nässe hereingetragen.
+          </li>
+          <li>
+            <strong>Repräsentationsanspruch des Unternehmens:</strong> Kundenbereiche erfordern eine höhere Taktung.
+          </li>
+        </ul>
 
-            <h2 id="orientierungswerte" className="scroll-mt-28 text-2xl font-bold text-navy sm:text-3xl">Planungsansätze nach Bereich</h2>
-            <p className="mb-6">
-              Allgemeingültige Kalenderfristen gibt es nicht. Für typische Raumgruppen sind die folgenden Fragen zu
-              klären; außerdem lässt sich dort prüfen, ob eine feste oder eine adaptive Steuerung in Frage kommt. Maßgeblich bleiben Objekt, Hygieneplan, Nutzung und vereinbartes Qualitätsziel.
-            </p>
-            <div
-              className="mb-12 overflow-x-auto rounded-2xl border border-line"
-              role="region"
-              aria-label="Planungsansätze für Reinigungsintervalle nach Bereich"
-              tabIndex={0}
-            >
-              <table className="min-w-[48rem] w-full border-collapse bg-white text-left text-sm">
-                <caption className="sr-only">Objektbezogene Planungsansätze für verschiedene Raumgruppen</caption>
-                <thead>
-                  <tr className="bg-navy text-white">
-                    <th scope="col" className="px-4 py-3 font-bold text-white">Bereich</th>
-                    <th scope="col" className="px-4 py-3 font-bold text-white">Mögliche Planungslogik</th>
-                    <th scope="col" className="px-4 py-3 font-bold text-white">Objektbezogen zu prüfen</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  <tr>
-                    <th scope="row" className="px-4 py-3 font-semibold text-navy align-top">Sanitäranlagen</th>
-                    <td className="px-4 py-3 align-top">Definierter Grundturnus plus Kontroll- oder Zwischenreinigung nach Bedarf</td>
-                    <td className="px-4 py-3 align-top">Nutzung, Öffnungs-/Schichtzeiten, Hygieneplan und Ausstattung; Desinfektion nur bei entsprechender Vorgabe oder Anlass</td>
-                  </tr>
-                  <tr className="bg-paper">
-                    <th scope="row" className="px-4 py-3 font-semibold text-navy align-top">Büro &amp; Arbeitsplätze</th>
-                    <td className="px-4 py-3 align-top">Fester Basisplan oder adaptive Auslösung für eindeutig definierte Tätigkeiten</td>
-                    <td className="px-4 py-3 align-top">Belegung, Desk-Sharing, Bodenbelag, Papierkörbe, freie beziehungsweise belegte Oberflächen</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" className="px-4 py-3 font-semibold text-navy align-top">Verkehrsflächen &amp; Eingänge</th>
-                    <td className="px-4 py-3 align-top">Basisplan mit saisonalen oder ereignisbezogenen Zusatzleistungen</td>
-                    <td className="px-4 py-3 align-top">Laufverkehr, Wetter, Sauberlaufzone, Sicherheitsrisiken durch Nässe und repräsentative Anforderungen</td>
-                  </tr>
-                  <tr className="bg-paper">
-                    <th scope="row" className="px-4 py-3 font-semibold text-navy align-top">Küche / Teeküche</th>
-                    <td className="px-4 py-3 align-top">Definierte Basisleistungen; Zusatzreinigung nach Nutzung oder Ereignis</td>
-                    <td className="px-4 py-3 align-top">Nutzungsart, Lebensmittelkontakt, Müllkonzept, Betreiberpflichten und Zuständigkeitsgrenzen</td>
-                  </tr>
-                  <tr>
-                    <th scope="row" className="px-4 py-3 font-semibold text-navy align-top">Glasflächen innen</th>
-                    <td className="px-4 py-3 align-top">Grundturnus plus bedarfsabhängige Griffspurenentfernung</td>
-                    <td className="px-4 py-3 align-top">Kontaktintensität, Sichtbarkeit, Repräsentationsziel und Zugänglichkeit</td>
-                  </tr>
-                  <tr className="bg-paper">
-                    <th scope="row" className="px-4 py-3 font-semibold text-navy align-top">Grund- und Intensivreinigung</th>
-                    <td className="px-4 py-3 align-top">Separater, zustands- oder kalenderbezogener Leistungsbaustein</td>
-                    <td className="px-4 py-3 align-top">Belag, Herstellerangaben, Zustand, Nutzung und vereinbartes Pflegeziel</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p className="mb-12 text-sm text-slate">
-              Verbindlich ist das objektbezogene{' '}
-              <Link to="/fachwissen/leistungsverzeichnis-gebaeudereinigung-erstellen" className="font-bold text-brand hover:underline">
-                Leistungsverzeichnis
-              </Link>{' '}
-              mit festgelegter Leistungs-, Kontroll- und Anpassungslogik.
-            </p>
+        <h2 id="kostenwirkung">Wie Turnusse den Stundenbedarf verändern</h2>
+        <p>
+          Der Turnus beeinflusst unmittelbar die geplanten Ausführungsstunden einer Tätigkeit. Daraus folgt jedoch kein
+          pauschaler Prozentsatz für den Gesamtpreis: Feste Basisleistungen, Lohnneben- und Ausfallkosten,
+          Objektleitung, Material, Maschinen und weitere Auftragsbedingungen bleiben separat zu kalkulieren.
+        </p>
 
-            <h2 className="text-2xl font-bold text-navy sm:text-3xl">Faktoren für die Intervallplanung</h2>
-            <p className="mb-6">
-              Ein Plan sollte nicht aus einer unveränderten Standardvorlage übernommen werden. Für die{' '}
-              <Link to="/branchen/buero-verwaltung" className="font-bold text-brand hover:underline">Büroreinigung</Link>{' '}
-              sind unter anderem folgende Faktoren relevant:
-            </p>
-            <ul className="space-y-4 mb-12 list-none pl-0">
-              {[
-                'Besucherfrequenz und Zahl der Mitarbeitenden auf der Fläche',
-                'Bodenbelagsart (Teppichboden benötigt andere Intervalle als Hartboden)',
-                'Nutzungsart der Räume (Ein Konferenzraum verschmutzt anders als ein Einzelbüro)',
-                'Jahreszeitliche Einflüsse (Im Winter wird mehr Schmutz und Nässe hereingetragen)',
-                'Repräsentationsanspruch des Unternehmens (Kundenbereiche erfordern höhere Taktung)'
-              ].map((item, i) => (
-                <li key={i} className="flex items-start gap-3">
-                  <CheckCircle2 className="mt-0.5 h-6 w-6 flex-shrink-0 text-accent" aria-hidden="true" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+        <h3>Hypothetisches Beispiel: abgegrenzte Büroflächenleistung</h3>
+        <p>
+          Angenommen, eine definierte Tätigkeit benötigt pro Auslösung 1,5 Stunden. Bei festem Turnus wird sie fünfmal pro
+          Woche ausgelöst, bei einer zulässigen adaptiven Steuerung dreimal, jeweils dokumentiert.
+        </p>
+        <DataTable
+          short
+          caption="Stundenbedarf dieser Tätigkeit pro Woche"
+          head={['Steuerung', 'Rechnung', 'Ergebnis']}
+          rows={[
+            ['Fünf feste Auslösungen', '5 × 1,5 Std.', '7,5 Std.'],
+            ['Drei dokumentierte Auslösungen', '3 × 1,5 Std.', '4,5 Std.'],
+            [
+              'Differenz nur für diese Tätigkeit',
+              '7,5 − 4,5 Std.',
+              <strong className="font-semibold text-navy">3,0 Std.</strong>,
+            ],
+          ]}
+        />
+        <p>
+          Ob drei Auslösungen fachlich und vertraglich genügen, ist vorab festzulegen und anschließend zu kontrollieren.
+        </p>
 
-            <h2 id="kostenwirkung" className="scroll-mt-28 text-2xl font-bold text-navy sm:text-3xl">Wie Turnusse den Stundenbedarf verändern</h2>
-            <p className="mb-6">
-              Der Turnus beeinflusst unmittelbar die geplanten Ausführungsstunden einer Tätigkeit. Daraus folgt jedoch
-              kein pauschaler Prozentsatz für den Gesamtpreis: feste Basisleistungen, Lohnneben- und Ausfallkosten,
-              Objektleitung, Material, Maschinen und weitere Auftragsbedingungen bleiben separat zu kalkulieren. Das
-              folgende Beispiel zeigt deshalb nur die Stundenlogik einer abgegrenzten Büroflächenleistung.
-            </p>
-            <div className="mb-12 rounded-3xl border border-line bg-paper p-6 sm:p-8">
-              <h3 className="mb-4 text-xl font-bold text-navy">Hypothetisches Beispiel: abgegrenzte Büroflächenleistung</h3>
-              <p className="mb-4 text-sm">
-                Angenommen, eine definierte Tätigkeit benötigt pro Auslösung 1,5 Stunden. Wird sie fünfmal pro Woche
-                fest ausgelöst, ergeben sich 7,5 Stunden. Bei einer zulässigen adaptiven Steuerung mit drei
-                dokumentierten Auslösungen wären es 4,5 Stunden. Ob drei Auslösungen fachlich und vertraglich genügen,
-                ist vorab festzulegen und anschließend zu kontrollieren.
-              </p>
-              <ul className="space-y-2 text-sm list-none pl-0">
-                <li className="flex flex-col justify-between gap-1 border-b border-line pb-2 sm:flex-row">
-                  <span><strong>Fünf Auslösungen</strong>: 5 × 1,5 Std.</span>
-                  <span className="font-bold text-navy">7,5 Std./Woche</span>
-                </li>
-                <li className="flex flex-col justify-between gap-1 border-b border-line pb-2 sm:flex-row">
-                  <span><strong>Drei dokumentierte Auslösungen</strong>: 3 × 1,5 Std.</span>
-                  <span className="font-bold text-navy">4,5 Std./Woche</span>
-                </li>
-                <li className="flex flex-col justify-between gap-1 pt-1 sm:flex-row">
-                  <span><strong>Differenz nur für diese Tätigkeit</strong></span>
-                  <span className="font-bold text-accent">3,0 Std./Woche</span>
-                </li>
-              </ul>
-              <p className="mt-4 text-xs text-slate">
-                Das Beispiel enthält weder einen Stundenpreis noch eine Aussage zur prozentualen Veränderung des
-                Gesamtangebots. Andere Raumgruppen und fest vereinbarte Leistungen bleiben unberührt.
-              </p>
-            </div>
+        <h2 id="reinigungsplan">Reinigungsplan erstellen</h2>
+        <ul>
+          <li>
+            <strong>Intervall je Bereich definieren:</strong> Was wird täglich, wöchentlich, monatlich oder
+            quartalsweise gereinigt?
+          </li>
+          <li>
+            <strong>Hygiene- und Nutzungsanforderungen festlegen:</strong> Grundturnus, Kontrollen und mögliche
+            Zwischenreinigungen je Bereich definieren.
+          </li>
+          <li>
+            <strong>Grundreinigung und Sonderleistungen planen:</strong> Glasreinigung, Teppich-Intensivreinigung und
+            Bauschlussreinigung separat ausweisen.
+          </li>
+          <li>
+            <strong>Reinigungszeiten abstimmen:</strong> Tagdienst, Randzeiten oder außerhalb der Betriebszeiten
+            festlegen.
+          </li>
+        </ul>
+        <p>
+          Flächen, Bodenbeläge, Nutzung, Qualitätskontrolle und Nachweise gehören ebenfalls dazu. Wie Sie alles so
+          beschreiben, dass Angebote vergleichbar werden, steht im Leitfaden{' '}
+          <Link to="/fachwissen/leistungsverzeichnis-gebaeudereinigung-erstellen" className="inline-link">
+            Leistungsverzeichnis erstellen
+          </Link>
+          .
+        </p>
 
-            <h2 id="reinigungsplan" className="scroll-mt-28 text-2xl font-bold text-navy sm:text-3xl">Checkliste: Reinigungsplan und Leistungsverzeichnis erstellen</h2>
-            <p className="mb-6">
-              Das Leistungsverzeichnis (LV) ist die Grundlage für vergleichbare Angebote und eine nachvollziehbare Qualitätskontrolle. Bevor Sie ein Reinigungskonzept ausschreiben oder beauftragen, sollten diese Punkte erfasst sein:
-            </p>
-            <ul className="space-y-4 mb-12 list-none pl-0">
-              {[
-                'Flächenaufmaß erstellen: Quadratmeter je Raum-/Nutzungsart (Büro, Sanitär, Verkehrsfläche, Küche) dokumentieren.',
-                'Bodenbeläge erfassen: Hartboden, Teppich, Elastikbelag, Naturstein, Glas, jeweils mit eigenen Pflegeintervallen.',
-                'Nutzungsprofil festlegen: Mitarbeiterzahl, Besucherfrequenz, Öffnungs-/Schichtzeiten, Homeoffice-Quote.',
-                'Intervall je Bereich definieren: Was wird täglich, wöchentlich, monatlich oder quartalsweise gereinigt?',
-                'Hygiene- und Nutzungsanforderungen festlegen: Grundturnus, Kontrollen und mögliche Zwischenreinigungen je Bereich definieren.',
-                'Grundreinigung und Sonderleistungen planen: Glasreinigung, Teppich-Intensiv, Bauschluss separat ausweisen.',
-                'Reinigungszeiten abstimmen: Tagdienst, Randzeiten oder außerhalb der Betriebszeiten festlegen.',
-                'Qualitätssicherung definieren: Sichtkontrollen, Begehungsprotokolle, Ansprechpartner und Eskalationsweg.',
-                'Dokumentationsfähigkeit sicherstellen: Nachweise zu Tariflohn, Sozialversicherung und Mindestlohn einfordern.'
-              ].map((item, i) => (
-                <li key={`lv-${i}`} className="flex items-start gap-3">
-                  <CheckCircle2 className="mt-0.5 h-6 w-6 flex-shrink-0 text-accent" aria-hidden="true" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+        <h2>Saison und Nutzung als Anpassungssignale</h2>
+        <p>
+          Nässe, Laub oder Streumittel können den Schmutzeintrag in Eingangs- und Verkehrsflächen zeitweise erhöhen;
+          Belegungswechsel, Veranstaltungen oder Schichtpläne verändern die Nutzung. Ein anpassbares Konzept definiert
+          solche Signale, die zuständige Entscheidung und die Dauer einer engeren oder reduzierten Taktung. So bleibt
+          jede Änderung prüfbar.
+        </p>
+      </ArticleBody>
 
-            <h2 className="text-2xl font-bold text-navy sm:text-3xl">Saison und Nutzung als Anpassungssignale</h2>
-            <p className="mb-8">
-              Nässe, Laub oder Streumittel können den Schmutzeintrag in Eingangs- und Verkehrsflächen zeitweise erhöhen;
-              Belegungswechsel, Veranstaltungen oder Schichtpläne verändern die Nutzung. Ein anpassbares Konzept
-              definiert solche Signale, die zuständige Entscheidung und die Dauer einer engeren oder reduzierten
-              Taktung. So bleibt jede Änderung prüfbar.
-            </p>
+      <FaqSection id="faq" items={faqs} />
 
-            <h2 className="text-2xl font-bold text-navy sm:text-3xl">Fazit</h2>
-            <p className="mb-8">
-              Ein Reinigungsplan sichert die notwendigen Basisleistungen und lässt Flexibilität nur dort zu, wo
-              Auslöser, Ergebnis, Kontrolle und Dokumentation vereinbart sind. Eine regelmäßige Auswertung zeigt, ob
-              der Plan noch zur Nutzung und zum Qualitätsziel passt.
-            </p>
-          </div>
-        </div>
-      </section>
+      <ArticleFooter slug={SLUG} />
 
-      {/* FAQ Section */}
-      <section className="bg-paper section-y">
-        <div className="mx-auto max-w-4xl px-4 sm:px-8">
-          <div className="mb-12 text-center">
-            <span className="mb-4 block text-sm font-bold text-brand">Häufige Fragen</span>
-            <h2 className="text-2xl font-bold tracking-tight text-navy sm:text-3xl lg:text-4xl">FAQs zu Reinigungsintervallen</h2>
-          </div>
-          <Accordion items={faqSchema.mainEntity.map((q) => ({ question: q.name, answer: q.acceptedAnswer.text }))} />
-        </div>
-      </section>
-
-      <ArticleFooter slug="unterhaltsreinigung-unternehmen-reinigungsintervalle" />
-
-      <CTABand title="Reinigungsintervalle für Ihr Objekt festlegen" lead="Wir erfassen Flächen und Nutzung Ihres Objekts und erstellen daraus ein Leistungsverzeichnis mit Intervallen je Raumgruppe." />
+      <CTABand
+        ctaTo="/angebot?service=unterhaltsreinigung"
+        title="Reinigungsintervalle für Ihr Objekt festlegen"
+        lead="Wir erfassen Flächen und Nutzung Ihres Objekts und erstellen daraus ein Leistungsverzeichnis mit Intervallen je Raumgruppe."
+      />
     </article>
   );
 }
