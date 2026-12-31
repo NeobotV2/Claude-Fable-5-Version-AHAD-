@@ -16,9 +16,11 @@ import {
   query,
   orderBy,
   limit,
+  startAfter,
   writeBatch,
   serverTimestamp,
   Timestamp,
+  type QueryDocumentSnapshot,
 } from 'firebase/firestore';
 import fileConfig from './firebase-applet-config.json';
 
@@ -52,7 +54,7 @@ export const auth = getAuth(app);
 export const db = getFirestore(app, firestoreDatabaseId);
 export const googleProvider = new GoogleAuthProvider();
 
-export type { FirebaseUser };
+export type { FirebaseUser, QueryDocumentSnapshot };
 export {
   signInWithPopup,
   signOut,
@@ -64,6 +66,7 @@ export {
   query,
   orderBy,
   limit,
+  startAfter,
   writeBatch,
   serverTimestamp,
   Timestamp,

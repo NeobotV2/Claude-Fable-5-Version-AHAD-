@@ -1,0 +1,413 @@
+/// <reference lib="dom" />
+
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * Der interne Bereich (/admin). Läuft gegen eine zweite Fassung der Website, in der nur
+ * Firebase durch tests/admin/firebase-double.ts ersetzt ist (siehe playwright.config.ts).
+ */
+test.use({ locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+
+type Data = Record<string, unknown>;
+const at = (time: string) => ({ $time: time });
+const offer = (data: Data = {}): Data => ({
+  companyName: 'Muster Präzisionstechnik GmbH', contactPerson: 'Sabine Beispiel', email: 'einkauf@muster.example', phone: '+49 7721 000001',
+  location: '78052 Villingen-Schwenningen', objectType: 'Industrie & Produktion', services: ['Unterhaltsreinigung'], areaSize: 'Über 2.000 m²',
+  frequency: 'Täglich', anforderungen: [], serviceDetails: {}, preferredTime: '', status: 'new', emailSent: true, createdAt: at('2026-12-30T08:55:00+01:00'), ...data,
+});
+const message = (data: Data = {}): Data => ({
+  contactPerson: 'Lena Beispiel', company: 'Hausverwaltung Muster', email: 'l.beispiel@hv.example', phone: '', serviceType: 'Noch offen',
+  message: 'Guten Tag,\n\nwir suchen einen Winterdienst.', status: 'contacted', emailSent: true, createdAt: at('2026-12-29T07:48:00+01:00'), ...data,
+});
+const job = (data: Data = {}): Data => ({
+  name: 'Amira Beispiel', phone: '+49 170 0000001', jobType: 'Teilzeit', department: 'Unterhaltsreinigung', experience: 'Ja', startDate: 'Sofort',
+  mobility: 'Ich nutze Bus & Bahn', location: 'Rottweil', jobId: '', language: 'ar', whatsappOptIn: true, status: 'rejected', emailSent: true,
+  createdAt: at('2026-12-22T09:12:00+01:00'), expiresAt: at('2027-06-16T09:12:00+01:00'), ...data,
+});
+const three = { offer_leads: { o1: offer() }, leads: { c1: message() }, job_applications: { j1: job() } };
+
+async function openInbox(page: Page, { path = '/admin', ...setup }: { path?: string; data?: Record<string, Record<string, Data>>; [key: string]: unknown } = {}) {
+  await page.clock.setFixedTime(new Date('2026-12-30T10:20:00+01:00'));
+  await page.addInitScript((value) => {
+    (window as unknown as { __admin: unknown }).__admin = value;
+  }, { data: three, ...setup });
+  await page.goto(path);
+}
+const writes = (page: Page) => page.evaluate(() => (window as unknown as { __admin: { writes: { type: string; path: string; data?: Data }[] } }).__admin.writes);
+/** Eine Änderung in der Datenbank, die nicht von dieser Seite kommt. */
+const change = (page: Page, collection: string, id: string, data: Data | null) =>
+  page.evaluate(([name, key, value]) => (window as unknown as { __change: (...args: unknown[]) => void }).__change(name, key, value), [collection, id, data] as const);
+
+/** Meldungen mit Text; leere Bereiche dafür stehen immer in der Seite. */
+const alerts = (page: Page) => page.getByRole('alert').filter({ hasText: /\S/ });
+const focused = (page: Page) => page.evaluate(() => document.activeElement?.textContent ?? '');
+const list = (page: Page) => page.getByRole('region', { name: 'Liste der Anfragen' });
+const detail = (page: Page) => page.getByRole('region', { name: 'Ausgewählte Anfrage' });
+
+test('the newest request opens next to the list and stays open when another one arrives', async ({ page }) => {
+  await openInbox(page);
+  await expect(detail(page).getByRole('heading', { name: 'Muster Präzisionstechnik GmbH' })).toBeVisible();
+  await expect(detail(page).getByRole('link', { name: '+49 7721 000001 anrufen' })).toHaveAttribute('href', 'tel:+497721000001');
+  // Ein Lesezeichen soll morgen den dann neuesten öffnen, und der Fokus gehört noch niemandem.
+  await expect(page).toHaveURL(/\/admin$/);
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+
+  await change(page, 'leads', 'c2', message({ company: 'Hotel Vorlage', status: 'new', createdAt: at('2026-12-30T10:19:00+01:00') }));
+  await expect(list(page).getByRole('link').filter({ hasText: 'Hotel Vorlage' })).toBeVisible();
+  await expect(detail(page).getByRole('heading', { name: 'Muster Präzisionstechnik GmbH' })).toBeVisible();
+});
+
+test('filter and open request survive a reload', async ({ page }) => {
+  await openInbox(page);
+  await expect(list(page).getByText('Amira Beispiel')).toHaveCount(0);
+  await list(page).getByRole('link', { name: 'Alle 3' }).click();
+  await list(page).getByRole('link', { name: /Amira Beispiel/ }).click();
+  await expect(detail(page).getByRole('heading', { name: 'Amira Beispiel' })).toBeVisible();
+  await page.reload();
+  await expect(detail(page).getByRole('heading', { name: 'Amira Beispiel' })).toBeVisible();
+  await expect(list(page).getByRole('link', { name: 'Alle 3' })).toHaveAttribute('aria-current', 'true');
+});
+
+test('a status is saved with one click, and a closed request stays open on the right', async ({ page }) => {
+  await openInbox(page);
+  await detail(page).getByRole('button', { name: 'Abgeschlossen' }).click();
+  await expect(detail(page).getByText('Gespeichert', { exact: true })).toBeVisible();
+  await expect(detail(page).getByRole('button', { name: 'Abgeschlossen' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(detail(page).getByRole('heading', { name: 'Muster Präzisionstechnik GmbH' })).toBeVisible();
+  await expect(list(page).getByRole('link', { name: 'Offen 1' })).toBeVisible();
+
+  const [write] = await writes(page);
+  expect(write.path).toBe('offer_leads/o1');
+  // Mehr erlaubt validManagedUpdate in firestore.rules nicht.
+  expect(Object.keys(write.data!).sort()).toEqual(['expiresAt', 'status', 'updatedAt']);
+  expect(write.data!.status).toBe('closed');
+});
+
+test('a rejected change says so and shows the old status again', async ({ page }) => {
+  await openInbox(page, { rejectWrites: true });
+  await detail(page).getByRole('button', { name: 'Kontaktiert' }).click();
+  await expect(alerts(page)).toHaveText('Nicht gespeichert. Bitte noch einmal wählen.');
+  await expect(detail(page).getByRole('button', { name: 'Neu' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('whoever has moved on still learns that a change did not arrive', async ({ page }) => {
+  await openInbox(page, { rejectWrites: true, writeDelay: 400 });
+  await detail(page).getByRole('button', { name: 'Abgeschlossen' }).click();
+  // Bis der Server geantwortet hat, bleibt die Zeile unter „Offen“ stehen.
+  const row = list(page).getByRole('link', { name: /Muster Präzisionstechnik GmbH/ });
+  await expect(row).toContainText('Abgeschlossen · wird gespeichert …');
+  await list(page).getByRole('link', { name: /Hausverwaltung Muster/ }).click();
+  await expect(alerts(page)).toHaveText(/^Muster Präzisionstechnik GmbH: Status nicht gespeichert\.\s*Öffnen$/);
+  await expect(row).toContainText('Nicht gespeichert');
+  await alerts(page).getByRole('link', { name: 'Öffnen' }).click();
+  await expect(detail(page).getByRole('heading', { name: 'Muster Präzisionstechnik GmbH' })).toBeFocused();
+  await expect(alerts(page)).toHaveText('Nicht gespeichert. Bitte noch einmal wählen.');
+});
+
+test('deleting asks first, is logged and opens the next request', async ({ page }) => {
+  await openInbox(page, { writeDelay: 300 });
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await detail(page).getByRole('button', { name: 'Anfrage löschen' }).click();
+  expect(await writes(page)).toEqual([]);
+
+  page.once('dialog', (dialog) => {
+    expect(dialog.message()).toContain('Muster Präzisionstechnik GmbH');
+    void dialog.accept();
+  });
+  await detail(page).getByRole('button', { name: 'Anfrage löschen' }).click();
+  // Aus der Liste ist sie sofort. Rechts bleibt sie, bis feststeht, dass es geklappt hat.
+  await expect(list(page).getByText('Muster Präzisionstechnik GmbH')).toHaveCount(0);
+  await expect(detail(page).getByText('Wird gelöscht …')).toBeVisible();
+  await expect(detail(page).getByRole('button', { name: 'Anfrage löschen' })).toBeFocused();
+  await expect(detail(page).getByRole('heading', { name: 'Hausverwaltung Muster' })).toBeFocused();
+  await expect(list(page).getByText('Muster Präzisionstechnik GmbH')).toHaveCount(0);
+  const [removed, log] = await writes(page);
+  expect(removed).toMatchObject({ type: 'delete', path: 'offer_leads/o1' });
+  expect(log.path).toMatch(/^admin_audit_logs\//);
+  expect(log.data).toMatchObject({ action: 'delete', collection: 'offer_leads', recordId: 'o1', actorEmail: 'verwaltung@example.com' });
+});
+
+test('a failed deletion keeps the request and says so', async ({ page }) => {
+  await openInbox(page, { rejectWrites: true });
+  page.once('dialog', (dialog) => dialog.accept());
+  await detail(page).getByRole('button', { name: 'Anfrage löschen' }).click();
+  await expect(alerts(page)).toHaveText('Nicht gelöscht. Bitte noch einmal versuchen.');
+  await expect(detail(page).getByRole('button', { name: 'Anfrage löschen' })).toBeFocused();
+  await expect(list(page).getByRole('link', { name: /Muster Präzisionstechnik GmbH/ })).toBeVisible();
+});
+
+test('search finds a caller by number, and the right side never shows somebody else', async ({ page }) => {
+  await openInbox(page);
+  await list(page).getByRole('link', { name: /Hausverwaltung Muster/ }).click();
+  const field = page.getByLabel('Suchen');
+  await field.pressSequentially('07721 0000 01');
+  await expect(list(page).getByRole('listitem')).toHaveCount(1);
+  await expect(detail(page).getByRole('heading', { name: 'Muster Präzisionstechnik GmbH' })).toBeVisible();
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue('07721 0000 01');
+
+  // Treffer unter den abgeschlossenen und in anderen Arten gehen nicht unter.
+  await field.fill('0170 000');
+  await expect(list(page).getByText('Nichts gefunden.')).toBeVisible();
+  await expect(detail(page)).toBeEmpty();
+  await list(page).getByRole('link', { name: '1 Treffer in allen Anfragen zeigen' }).click();
+  await expect(list(page).getByRole('link', { name: /Amira Beispiel/ })).toHaveAttribute('aria-current', 'true');
+  await expect(detail(page).getByRole('heading', { name: 'Amira Beispiel' })).toBeVisible();
+});
+
+test('clearing the search brings back the request that was open before', async ({ page }) => {
+  await openInbox(page);
+  await list(page).getByRole('link', { name: /Hausverwaltung Muster/ }).click();
+  await page.getByLabel('Suchen').fill('Präzision');
+  await expect(detail(page).getByRole('heading', { name: 'Muster Präzisionstechnik GmbH' })).toBeVisible();
+  await page.getByLabel('Suchen').fill('');
+  await expect(detail(page).getByRole('heading', { name: 'Hausverwaltung Muster' })).toBeVisible();
+});
+
+test('keyboard: Enter leads into the open request, and the way back leads to its row', async ({ page }) => {
+  await openInbox(page);
+  const row = list(page).getByRole('link', { name: /Muster Präzisionstechnik GmbH/ });
+  await row.focus();
+  await page.keyboard.press('Enter');
+  await expect(detail(page).getByRole('heading', { name: 'Muster Präzisionstechnik GmbH' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('button', { name: 'Zurück zur Liste' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(row).toBeFocused();
+});
+
+test('filtering keeps the focus where it is, even when nothing is left to show', async ({ page }) => {
+  await openInbox(page, { data: { ...three, job_applications: {} } });
+  const kind = page.getByLabel('Art');
+  await kind.selectOption('Nachrichten');
+  await expect(detail(page).getByRole('heading', { name: 'Hausverwaltung Muster' })).toBeVisible();
+  await kind.focus();
+  await kind.selectOption('Bewerbungen');
+  await expect(list(page).getByText('Noch keine Bewerbungen eingegangen.')).toBeVisible();
+  await expect(detail(page)).toBeEmpty();
+  await expect(kind).toBeFocused();
+});
+
+test('after deleting the last request, the list takes over', async ({ page }) => {
+  await openInbox(page, { data: { leads: { c1: message() } } });
+  page.on('dialog', (dialog) => void dialog.accept());
+  await detail(page).getByRole('button', { name: 'Nachricht löschen' }).click();
+  await expect(list(page).getByText('Noch keine Anfragen eingegangen.')).toBeVisible();
+  expect(await page.evaluate(() => document.activeElement?.id)).toBe('liste');
+});
+
+test('Ctrl+click opens a new tab and leaves this one as it is', async ({ page }) => {
+  await openInbox(page);
+  await expect(detail(page).getByRole('heading', { name: 'Muster Präzisionstechnik GmbH' })).toBeVisible();
+  await change(page, 'leads', 'c2', message({ company: 'Hotel Vorlage', status: 'new', createdAt: at('2026-12-30T10:19:00+01:00') }));
+  await list(page).getByRole('link', { name: /Hausverwaltung Muster/ }).click({ modifiers: ['Control'] });
+  await expect(detail(page).getByRole('heading', { name: 'Muster Präzisionstechnik GmbH' })).toBeVisible();
+});
+
+test('signing out leaves neither a request in the address nor on the screen', async ({ page }) => {
+  await openInbox(page, { path: '/admin#eintrag=nachrichten.c1' });
+  await expect(detail(page).getByRole('heading', { name: 'Hausverwaltung Muster' })).toBeVisible();
+  await page.getByRole('button', { name: 'Abmelden' }).click();
+  await expect(page.getByRole('button', { name: 'Mit Google anmelden' })).toBeVisible();
+  await expect(page).toHaveURL(/\/admin$/);
+});
+
+test('waiting, failing and being empty are never mixed up', async ({ page }) => {
+  const nothing = page.getByText(/Noch keine|Keine offenen/);
+  await openInbox(page, { mode: 'loading' });
+  await expect(page.getByText('Anfragen werden geladen …')).toBeVisible();
+  await expect(nothing).toHaveCount(0);
+  // Auch keine „0“, solange niemand weiß, wie viele es sind.
+  await expect(list(page).getByRole('link', { name: 'Offen', exact: true })).toBeVisible();
+
+  for (const [mode, text] of [
+    ['offline', /Keine Internetverbindung/],
+    ['error', /konnten nicht geladen werden/],
+    ['denied', /verwaltung@example\.com.* hat keinen Zugriff/],
+  ] as const) {
+    await openInbox(page, { mode });
+    await expect(page.getByText(text)).toBeVisible();
+    await expect(nothing).toHaveCount(0);
+  }
+  await openInbox(page, { data: {} });
+  await expect(page.getByText('Noch keine Anfragen eingegangen.')).toBeVisible();
+});
+
+test('what lies in the cache is not taken for the answer of the server', async ({ page }) => {
+  await openInbox(page, { cached: ['offer_leads/o1', 'leads/c1'], readDelay: 700 });
+  await expect(page.getByText('Anfragen werden geladen …')).toBeVisible();
+  await expect(page.getByRole('listitem')).toHaveCount(0);
+  await expect(list(page).getByRole('link', { name: 'Offen 2' })).toBeVisible();
+  // Ohne Verbindung heißt „nicht im Zwischenspeicher“ nicht „gelöscht“.
+  await openInbox(page, { path: '/admin#eintrag=nachrichten.c1', mode: 'offline', cached: [] });
+  await page.reload();
+  await expect(detail(page)).toContainText('Keine Internetverbindung');
+});
+
+test('one failing kind does not hide the others', async ({ page }) => {
+  await openInbox(page, { modes: { leads: 'error' } });
+  await expect(alerts(page)).toContainText('Die Nachrichten konnten nicht geladen werden.');
+  await expect(list(page).getByRole('link', { name: /Muster Präzisionstechnik GmbH/ })).toBeVisible();
+});
+
+test('a link opens a request that is not in the list, and says so when it is gone', async ({ page }) => {
+  await openInbox(page, { path: '/admin#eintrag=bewerbungen.j1' });
+  await expect(detail(page).getByRole('heading', { name: 'Amira Beispiel' })).toBeVisible();
+  await openInbox(page, { path: '/admin#eintrag=bewerbungen.weg' });
+  await page.reload();
+  await expect(detail(page)).toContainText('gibt es nicht mehr');
+});
+
+test.describe('more than 100', () => {
+  const many = Object.fromEntries(
+    Array.from({ length: 120 }, (_, i) => [`j${i}`, job({ name: `Person ${i}`, status: 'new', createdAt: at(new Date(Date.UTC(2026, 11, 29) - i * 3_600_000).toISOString()) })]),
+  );
+
+  test('older ones can be loaded, and a new one does not push any out', async ({ page }) => {
+    await openInbox(page, { data: { job_applications: many } });
+    await expect(list(page).getByRole('listitem')).toHaveCount(100);
+    await expect(list(page).getByRole('link', { name: 'Offen 100+' })).toBeVisible();
+    await list(page).getByRole('button', { name: 'Ältere laden' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(list(page).getByRole('listitem')).toHaveCount(120);
+    await expect(list(page).getByRole('button', { name: 'Ältere laden' })).toHaveCount(0);
+    // Mit der Tastatur geht es bei den neuen weiter, nicht am Anfang der Seite.
+    expect(await focused(page)).toContain('Person 99');
+
+    await change(page, 'job_applications', 'neu', job({ name: 'Neue Person', status: 'new', createdAt: at('2026-12-30T10:19:00+01:00') }));
+    await expect(list(page).getByRole('listitem')).toHaveCount(121);
+    await expect(list(page).getByRole('link', { name: /Person 99/ })).toBeVisible();
+  });
+
+  test('the notice stands where the list stops being complete, and the export says so too', async ({ page }) => {
+    // Bewerbung 99 kam am 25. Dezember, die Besichtigung am 1.: Dazwischen fehlen 20 Bewerbungen.
+    await openInbox(page, { data: { job_applications: many, offer_leads: { o1: offer({ createdAt: at('2026-12-01T08:00:00+01:00') }) } } });
+    const order = await list(page).evaluate((element) => {
+      const text = element.textContent ?? '';
+      return ['Person 99', 'Ältere Bewerbungen sind noch nicht geladen.', 'Muster Präzisionstechnik GmbH'].map((part) => text.indexOf(part));
+    });
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(order[0]).toBeGreaterThan(0);
+    await page.getByRole('button', { name: 'CSV exportieren' }).click();
+    await expect(page.getByRole('button', { name: 'Bewerbungen die neuesten 100' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Besichtigungen 1' })).toBeVisible();
+  });
+
+  test('only list and request scroll, never the page around them', async ({ page }) => {
+    await openInbox(page, { data: { job_applications: many, leads: { c1: message({ status: 'new', message: 'Eine Zeile.\n'.repeat(80), createdAt: at('2026-12-30T09:00:00+01:00') }) } } });
+    await expect(detail(page).getByRole('heading', { name: 'Hausverwaltung Muster' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBe(0);
+    // Nach einem Klick in den Text blättert auch die Tastatur.
+    await detail(page).getByText('Eine Zeile.').click();
+    await page.keyboard.press('PageDown');
+    await expect.poll(() => detail(page).evaluate((element) => element.scrollTop)).toBeGreaterThan(200);
+  });
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const many = Object.fromEntries(
+    Array.from({ length: 30 }, (_, i) => [`c${i}`, message({ company: `Firma ${i}`, status: 'new', createdAt: at(new Date(Date.UTC(2026, 11, 29) - i * 3_600_000).toISOString()) })]),
+  );
+
+  test('list, tap, call, and back to the same place in the list', async ({ page }) => {
+    await openInbox(page, { data: { ...three, leads: many } });
+    await expect(detail(page)).toBeHidden();
+    const row = list(page).getByRole('link', { name: /Firma 20 / });
+    await row.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => window.scrollY);
+    expect(before).toBeGreaterThan(500);
+    await row.click();
+    await expect(page.getByRole('heading', { name: 'Firma 20' })).toBeFocused();
+    await expect(list(page)).toBeHidden();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+    // „Zurück“ am Gerät und „Alle Anfragen“ auf der Seite führen beide an dieselbe Stelle.
+    await page.goBack();
+    await expect(row).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
+    await row.click();
+    await page.getByRole('button', { name: 'Alle Anfragen' }).click();
+    await expect(row).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
+  });
+
+  test('the row is in view again after a filter change and after a reload', async ({ page }) => {
+    await openInbox(page, { data: { ...three, leads: many } });
+    await list(page).getByRole('link', { name: /^Alle/ }).click();
+    const first = list(page).getByRole('link', { name: /Muster Präzisionstechnik GmbH/ });
+    await first.click();
+    await page.mouse.wheel(0, 600);
+    await page.goBack();
+    await expect(first).toBeInViewport();
+    await expect(first).toBeFocused();
+
+    const far = list(page).getByRole('link', { name: /Firma 25 / });
+    await far.click();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Firma 25' })).toBeVisible();
+    await page.goBack();
+    await expect(far).toBeInViewport();
+    await expect(far).toBeFocused();
+  });
+
+  test('after closing or deleting, the list goes on at the same place', async ({ page }) => {
+    await openInbox(page, { data: { leads: many }, writeDelay: 300 });
+    await list(page).getByRole('link', { name: /Firma 7 / }).click();
+    await page.getByLabel('Status').selectOption('closed');
+    await expect(page.getByText('Gespeichert', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Alle Anfragen' }).click();
+    await expect(list(page).getByRole('link', { name: /Firma 8 / })).toBeFocused();
+
+    page.on('dialog', (dialog) => void dialog.accept());
+    await list(page).getByRole('link', { name: /Firma 8 / }).click();
+    await page.getByRole('button', { name: 'Nachricht löschen' }).click();
+    await expect(list(page).getByRole('link', { name: /Firma 9 / })).toBeFocused();
+
+    // Wer während des Löschens schon zurück ist, bleibt in der Liste.
+    await list(page).getByRole('link', { name: /Firma 9 / }).click();
+    await page.getByRole('button', { name: 'Nachricht löschen' }).click();
+    await page.goBack();
+    await expect(list(page).getByRole('link', { name: /Firma 9 / })).toHaveCount(0);
+    await page.waitForTimeout(500);
+    await expect(page).toHaveURL(/\/admin$/);
+    await expect(list(page).getByRole('link', { name: /Firma 10 / })).toBeVisible();
+  });
+
+  test('the bar at the bottom covers nothing, and gives way when the screen is low', async ({ page }) => {
+    await openInbox(page, { path: '/admin#eintrag=besichtigungen.o1' });
+    const call = page.getByRole('link', { name: 'Anrufen' });
+    const remove = page.getByRole('button', { name: 'Anfrage löschen' });
+    await expect(remove).toBeAttached();
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+    expect((await remove.boundingBox())!.y + (await remove.boundingBox())!.height).toBeLessThan((await call.boundingBox())!.y);
+    // 400 % Zoom auf einem kleinen Laptop.
+    await page.setViewportSize({ width: 320, height: 180 });
+    expect(await call.evaluate((element) => getComputedStyle(element.parentElement!).position)).toBe('static');
+  });
+
+  test('call and status are in reach, whatever the length of the request', async ({ page }) => {
+    await openInbox(page, { path: '/admin#eintrag=besichtigungen.o1' });
+    await expect(page.getByRole('link', { name: 'Anrufen' })).toBeInViewport();
+    await expect(page.getByRole('link', { name: 'E-Mail' })).toHaveAttribute('href', 'mailto:einkauf@muster.example');
+    await page.getByLabel('Status').selectOption('contacted');
+    await expect(page.getByText('Gespeichert', { exact: true })).toBeVisible();
+    // Ohne Liste davor führt „Alle Anfragen“ trotzdem dorthin.
+    await page.getByRole('button', { name: 'Alle Anfragen' }).click();
+    await expect(list(page).getByRole('link', { name: /Muster Präzisionstechnik GmbH/ })).toBeFocused();
+  });
+});
+
+for (const width of [1280, 390]) {
+  test(`list and request have no accessibility violations at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['/admin#status=alle', '/admin#eintrag=nachrichten.c1', '/admin#status=alle&eintrag=bewerbungen.j1']) {
+      await openInbox(page, { path });
+      await expect(page.getByText(width === 390 && path.includes('eintrag') ? 'Alle Anfragen' : 'Muster Präzisionstechnik GmbH').first()).toBeVisible();
+      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+      expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target.join(' ')) }))).toEqual([]);
+      await page.goto('about:blank');
+    }
+  });
+}

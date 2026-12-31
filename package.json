@@ -11,6 +11,7 @@
     "build": "npm run build:client && npm run build:ssr && npm run prerender",
     "postbuild": "npm run check:dist",
     "preview": "vite preview",
+    "preview:admin-test": "vite build --config tests/admin/vite.config.ts && vite preview --config tests/admin/vite.config.ts --host 127.0.0.1 --port 4174",
     "build:file": "VITE_HASH_ROUTER=1 vite build --config vite.singlefile.config.ts",
     "assets": "node scripts/generate-assets.mjs",
     "logo:print": "node scripts/build-logo-print-kit.mjs",

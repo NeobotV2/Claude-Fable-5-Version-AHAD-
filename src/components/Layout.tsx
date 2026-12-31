@@ -6,6 +6,7 @@ import PageProgress from './PageProgress';
 import StickyCTA from './StickyCTA';
 import WhatsAppButton from './WhatsAppButton';
 import { CONVERSION_HIDDEN_PATHS, STICKY_CTA_HIDDEN_PATHS } from '@/lib/site';
+import { cn } from '@/lib/utils';
 
 export default function Layout() {
   const { pathname } = useLocation();
@@ -16,7 +17,8 @@ export default function Layout() {
   const internal = pathname.startsWith('/admin');
 
   return (
-    <div className="min-h-screen flex flex-col">
+    // Intern füllt die Seite den Bildschirm genau: dvh, damit sie auch mit eingeblendeter Browserleiste nicht scrollt.
+    <div className={cn('flex flex-col', internal ? 'min-h-dvh' : 'min-h-screen')}>
       <a
         href="#main-content"
         className="skip-link"

@@ -23,5 +23,9 @@ test('the admin offers exactly the statuses the database rules accept', () => {
 
 test('the admin never asks for more records than the rules allow', () => {
   const allowed = read('firestore.rules').match(/request\.query\.limit <= (\d+)/)?.[1];
-  assert.match(read('src/pages/Admin.tsx'), new RegExp(`const PAGE_LIMIT = ${allowed};`));
+  const feed = read('src/pages/admin/feed.ts');
+  assert.match(feed, new RegExp(`const PAGE_LIMIT = ${allowed};`));
+  // Schon ein Eintrag mehr, und die Datenbank lehnt die ganze Liste ab.
+  const limits = [...feed.matchAll(/\blimit\(([^)]*)\)/g)].map((match) => match[1]);
+  assert.ok(limits.length > 0 && limits.every((value) => value === 'PAGE_LIMIT'), limits.join());
 });

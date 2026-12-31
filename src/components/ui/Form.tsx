@@ -13,7 +13,8 @@ import { SITE } from '@/lib/site';
 export const controlClasses =
   // scroll-mt: Springt der Cursor nach einem Fehler hierher, bleibt die Beschriftung unter der Kopfzeile sichtbar.
   'block w-full scroll-mt-12 rounded-lg border border-field bg-white px-3.5 text-base text-ink placeholder:text-placeholder ' +
-  'outline-none transition-[border-color,box-shadow] focus:border-accent focus:ring-4 focus:ring-accent/15 ' +
+  // outline-hidden: In Kontrastdesigns fällt der grüne Ring weg, dort zeigt dann ein Rahmen den Fokus.
+  'focus:outline-hidden transition-[border-color,box-shadow] focus:border-accent focus:ring-4 focus:ring-accent/15 ' +
   'aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:ring-danger/15';
 
 interface FieldShell {
