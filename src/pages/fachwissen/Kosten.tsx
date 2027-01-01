@@ -52,8 +52,8 @@ export default function FachwissenKosten() {
     <article>
       <SEO
         ogType="article"
-        title="Gebäudereinigung Kosten 2026: Stundensatz & m²-Preise | AHAD"
-        description="Was kostet Gebäudereinigung 2026? Stundensatz, Leistungswerte und m²-Preise erklärt, mit Rechenbeispielen und offengelegten Annahmen für Ihr Objekt."
+        title="Gebäudereinigung Kosten: Stundensatz & m²-Preise | AHAD"
+        description="Was kostet Gebäudereinigung? Stundensatz, Leistungswerte und m²-Preise erklärt, mit Rechenbeispielen und offengelegten Annahmen für Ihr Objekt."
         keywords="Was kostet Gebäudereinigung, Gebäudereinigung Kosten, Büroreinigung Kosten pro m², Stundensatz Gebäudereinigung, Unterhaltsreinigung Preis, Reinigung Preise Villingen-Schwenningen, AHAD Cleaning"
         schema={[buildArticleSchema(EDITORIAL_ARTICLES[SLUG]), faqSchemaFrom(faqs)]}
       />
