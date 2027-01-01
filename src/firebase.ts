@@ -53,6 +53,9 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app, firestoreDatabaseId);
 export const googleProvider = new GoogleAuthProvider();
+// Immer nach dem Konto fragen: Sonst nimmt Google still das zuletzt benutzte, und wer damit keinen
+// Zugriff hat, käme auch über „Mit anderem Konto anmelden“ nie zu einem anderen.
+googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 export type { FirebaseUser, QueryDocumentSnapshot };
 export {
