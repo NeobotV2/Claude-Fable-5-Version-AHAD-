@@ -306,7 +306,7 @@ export default function Header() {
                         aria-current={exactActive ? 'page' : undefined}
                         className={cn(
                           'flex items-center whitespace-nowrap',
-                          link.sublinks ? 'pl-1.5 xl:pl-2 2xl:pl-2.5 pr-0.5' : 'px-1.5 xl:px-2 2xl:px-2.5',
+                          link.sublinks ? 'pl-1.5 xl:pl-2 2xl:pl-2.5' : 'px-1.5 xl:px-2 2xl:px-2.5',
                         )}
                       >
                         {link.name}
@@ -317,7 +317,8 @@ export default function Header() {
                             desktopToggleRefs.current[link.name] = element;
                           }}
                           type="button"
-                          className="flex items-center pl-0.5 pr-1.5 xl:pr-2 2xl:pr-2.5 rounded-r-lg"
+                          // Der Abstand zum Wort gehört zum Knopf: So ist er auch bei 1024 px 24 px breit.
+                          className="flex items-center pl-1 pr-1.5 xl:pr-2 2xl:pr-2.5 rounded-r-lg"
                           aria-label={`${link.name}: Untermenü ${activeDropdown === link.name ? 'schließen' : 'öffnen'}`}
                           aria-expanded={activeDropdown === link.name}
                           aria-controls={`desktop-submenu-${index}`}
