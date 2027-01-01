@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { CONVERSION_HIDDEN_PATHS as HIDDEN_PATHS, WHATSAPP_HREF } from '@/lib/site';
+import { CONVERSION_HIDDEN_PATHS as HIDDEN_PATHS, WHATSAPP_CAREER_HREF, WHATSAPP_HREF } from '@/lib/site';
 
 /** Offizielles WhatsApp-Glyph (lucide hat kein Markenicon). */
 function WhatsAppGlyph({ size = 26 }: { size?: number }) {
@@ -12,8 +12,8 @@ function WhatsAppGlyph({ size = 26 }: { size?: number }) {
 }
 
 /**
- * WhatsApp-Sofortkanal als dezenter Floating-Button.
- * Sitzt über der mobilen Sticky-CTA-Leiste, versteckt sich in Funnels.
+ * WhatsApp-Sofortkanal als dezenter Knopf unten rechts, nur auf breiten Bildschirmen.
+ * In den Formularen entfällt er.
  */
 export default function WhatsAppButton() {
   const { pathname } = useLocation();
@@ -33,7 +33,7 @@ export default function WhatsAppButton() {
       {shown && !hidden && (
         <a
           data-page-action="whatsapp"
-          href={WHATSAPP_HREF}
+          href={pathname.startsWith('/karriere') ? WHATSAPP_CAREER_HREF : WHATSAPP_HREF}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="AHAD Cleaning per WhatsApp kontaktieren"

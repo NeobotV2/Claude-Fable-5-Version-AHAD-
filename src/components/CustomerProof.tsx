@@ -14,30 +14,30 @@ import {
  *
  * Ein Abschnitt mit drei freigegebenen Belegen: Auszug der namentlichen
  * Kundenstimme, Google-Bewertung, Kundenlogos. Fehlt eine Freigabe, entfällt
- * der jeweilige Teil; fehlen alle, entfällt der Abschnitt.
+ * der jeweilige Teil; fehlen alle, entfällt der Abschnitt. `withQuote={false}`, wo schon
+ * andere Kundenstimmen direkt darüber stehen.
  */
-export default function CustomerProof() {
-  const testimonial = FEATURED_TESTIMONIAL_PUBLISHABLE ? T : null;
+export default function CustomerProof({ withQuote = true }: { withQuote?: boolean }) {
+  const testimonial = withQuote && FEATURED_TESTIMONIAL_PUBLISHABLE ? T : null;
   if (!testimonial && !GOOGLE_RATING && CLIENT_REFERENCES.length === 0) return null;
 
   return (
     <section className="section-y-sm bg-white border-t border-line" aria-label="Kundenstimme und Auftraggeber">
       {(testimonial || GOOGLE_RATING) && (
-        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10">
+        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-8">
           {testimonial && (
             <figure className="lg:col-span-8">
-              <p className="eyebrow text-accent mb-4">Kundenstimme</p>
               <blockquote className="text-xl lg:text-2xl leading-[1.5] font-medium text-navy">
                 „{testimonial.excerpt}“
               </blockquote>
-              <figcaption className="mt-5 text-body-sm text-slate">
+              <figcaption className="mt-4 text-body-sm text-slate">
                 <span className="font-semibold text-navy">{testimonial.person}</span>, {testimonial.personRole},{' '}
                 {testimonial.company}
               </figcaption>
             </figure>
           )}
           {GOOGLE_RATING && (
-            <div className="lg:col-span-4 lg:border-l lg:border-line lg:pl-10 self-center">
+            <div className={testimonial ? 'lg:col-span-4 lg:border-l lg:border-line lg:pl-10' : 'lg:col-span-12'}>
               <p className="flex items-center gap-3 font-accent text-4xl font-semibold text-navy tabular-nums">
                 {GOOGLE_RATING.value.toFixed(1).replace('.', ',')}
                 <Star size={26} className="fill-amber-500 text-amber-500" aria-hidden="true" />
@@ -52,10 +52,7 @@ export default function CustomerProof() {
         </div>
       )}
       {CLIENT_REFERENCES.length > 0 && (
-        <div className="mt-12">
-          <div className="container-page mb-6">
-            <p className="eyebrow text-slate">Einige unserer Auftraggeber</p>
-          </div>
+        <div className="mt-10">
           <ClientLogos layout="marquee" />
         </div>
       )}

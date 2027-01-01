@@ -110,10 +110,10 @@ const ROUTE_COMPONENTS = {
   admin: Admin,
 } as const;
 
-export function PageLoader() {
+function PageLoader() {
   return (
     <div className="min-h-[60vh] flex items-center justify-center" role="status" aria-label="Seite wird geladen">
-      <div className="w-10 h-10 border-4 border-line border-t-brand rounded-full animate-spin" />
+      <div className="w-10 h-10 border-4 border-line border-t-navy rounded-full animate-spin" />
     </div>
   );
 }

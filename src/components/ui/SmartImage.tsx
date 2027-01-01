@@ -7,7 +7,6 @@ interface SmartImageProps {
   alt: string;
   className?: string;
   imgClassName?: string;
-  eager?: boolean;
   /** sizes-Attribut für responsives Laden, z.B. "(min-width:1024px) 33vw, 100vw". */
   sizes?: string;
 }
@@ -16,7 +15,7 @@ interface SmartImageProps {
  * Direkt sichtbares Bild mit responsivem srcset und gebrandetem Fallback,
  * falls die externe Quelle nicht erreichbar ist.
  */
-export default function SmartImage({ src, alt, className, imgClassName, eager = false, sizes = '100vw' }: SmartImageProps) {
+export default function SmartImage({ src, alt, className, imgClassName, sizes = '100vw' }: SmartImageProps) {
   const [failed, setFailed] = useState(false);
 
   return (
@@ -27,7 +26,7 @@ export default function SmartImage({ src, alt, className, imgClassName, eager = 
         sizes={failed ? undefined : sizes}
         alt={alt}
         {...(failed ? undefined : intrinsicSizeFor(src))}
-        loading={eager ? 'eager' : 'lazy'}
+        loading="lazy"
         decoding="async"
         referrerPolicy="no-referrer"
         onError={() => {

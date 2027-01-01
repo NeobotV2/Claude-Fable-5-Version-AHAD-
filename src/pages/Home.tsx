@@ -2,28 +2,27 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { ArrowRight, Star } from 'lucide-react';
 import SEO from '@/components/SEO';
+import FaqSection from '@/components/FaqSection';
 import SectionHeading from '@/components/ui/SectionHeading';
 import ButtonLink from '@/components/ui/Button';
-import { cn } from '@/lib/utils';
 import SmartImage from '@/components/ui/SmartImage';
 import FactRow from '@/components/ui/FactRow';
 import LinkList from '@/components/ui/LinkList';
 import RuleColumns from '@/components/ui/RuleColumns';
-import Accordion, { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
+import { faqSchemaFrom, type FAQItem } from '@/components/ui/Accordion';
 import ClientLogos from '@/components/ClientLogos';
 import CTABand from '@/components/CTABand';
 import Guarantee from '@/components/Guarantee';
 import Reviews from '@/components/Reviews';
-import TrustBand from '@/components/TrustBand';
 import { IMG, intrinsicSizeFor, srcSetFor } from '@/lib/images';
 import {
-  SITE,
-  STATS,
-  ORGANIZATION_SCHEMA,
-  HQ_LOCAL_BUSINESS_SCHEMA,
-  WEBSITE_SCHEMA,
-  GOOGLE_RATING,
   CLIENT_REFERENCES,
+  GOOGLE_RATING,
+  HQ_LOCAL_BUSINESS_SCHEMA,
+  ISO_CERTIFICATES,
+  KEY_FACTS,
+  ORGANIZATION_SCHEMA,
+  WEBSITE_SCHEMA,
 } from '@/lib/site';
 import { DETAIL_SERVICES, SERVICES } from '@/data/services';
 
@@ -43,43 +42,41 @@ const featuredServices = [
   {
     title: 'Unterhaltsreinigung',
     outcome: 'Saubere Flächen nach festem Plan. Die Steuerung übernehmen wir.',
-    benefits: ['Feste Teams & Objektleitung', 'Digitale Qualitätskontrolle'],
     path: '/leistungen/unterhaltsreinigung',
     image: IMG.unterhaltsreinigung,
   },
   {
     title: 'Industrie- & Produktionsreinigung',
     outcome: 'Wir reinigen im laufenden Betrieb, ohne die Produktion zu stören.',
-    benefits: ['Schichtintegrierte Ausführung', 'UVV-konform & auditfähig'],
     path: '/leistungen/industrie-produktionsreinigung',
     image: IMG.industrie,
     // Die Webadresse auf der Weste sitzt links im Bild; mittig beschnitten
     // blieb davon nur „…aning.de" übrig.
     imagePosition: 'object-left',
+    // Hochformatiger Ausschnitt aus einem breiten Foto: Es wird größer gebraucht als die Karte.
+    imageSizes: '(min-width:1024px) 50vw, (min-width:768px) 65vw, 110vw',
   },
   {
     title: 'Glas- & Fassadenreinigung',
     outcome: 'Wir reinigen Fenster, Glasfronten und Fassaden streifenfrei, auch in der Höhe.',
-    benefits: ['Osmose-Verfahren', 'Geplante Höhenzugänge'],
     path: '/leistungen/glas-fassadenreinigung',
     image: IMG.glasfassade,
   },
 ];
-
 
 const industries = [
   { title: 'Industrie & Produktion', path: '/branchen/industrie-produktion', image: IMG.industrieDetail, claim: 'Im Schichtbetrieb' },
   { title: 'Medizintechnik', path: '/branchen/medizintechnik', image: IMG.brancheMedizin, claim: 'Mit Nachweisen für Audits' },
   { title: 'Büro & Verwaltung', path: '/branchen/buero-verwaltung', image: IMG.brancheBuero, claim: 'Passend zu Ihren Bürozeiten' },
   { title: 'Gewerbeobjekte', path: '/branchen/gewerbeobjekte', image: IMG.brancheGewerbe, claim: 'Große Flächen nach Plan' },
-  { title: 'Hotellerie & Objektbetrieb', path: '/branchen/hotellerie-objektbetrieb', image: IMG.brancheHotel, claim: 'Sauber für Ihre Gäste' },
+  { title: 'Hotellerie & Objektbetrieb', path: '/branchen/hotellerie-objektbetrieb', image: IMG.brancheHotel, claim: 'Hotels, Kur- und Freizeitbetriebe' },
 ];
 
 const REGION_LINKS = [
   {
     title: 'Villingen-Schwenningen & Schwarzwald-Baar',
     to: '/standorte/villingen-schwenningen',
-    places: 'St. Georgen, Bad Dürrheim, Donaueschingen, Königsfeld, Dauchingen, Trossingen, Rottweil und Tuttlingen',
+    places: 'St.\u00a0Georgen, Bad Dürrheim, Donaueschingen, Königsfeld, Dauchingen, Trossingen, Rottweil und Tuttlingen',
   },
   {
     title: 'Konstanz & Bodensee',
@@ -144,7 +141,9 @@ export default function Home() {
     <div>
       <SEO
         title="Gebäudereinigung Villingen-Schwenningen | AHAD Cleaning"
-        description="Reinigungsfirma aus Villingen-Schwenningen: Büro-, Industrie- und Fensterreinigung, Winterdienst für Unternehmen. ISO 9001 & 14001, kostenlose Besichtigung."
+        description={`Reinigungsfirma aus Villingen-Schwenningen: Büro-, Industrie- und Fensterreinigung, Winterdienst für Unternehmen. ${
+          ISO_CERTIFICATES.length === 2 ? 'ISO 9001 & 14001, kostenlose' : 'Kostenlose'
+        } Besichtigung.`}
         keywords="Gebäudereinigung Villingen-Schwenningen, Industriereinigung Stuttgart, Unterhaltsreinigung, Glasreinigung Konstanz, Gebäudedienstleistungen"
         schema={[
           ORGANIZATION_SCHEMA,
@@ -165,64 +164,56 @@ export default function Home() {
       <section className="hero--photo pt-16">
         <div className="grid grid-cols-1 lg:grid-cols-2">
           <div className="hero-copy flex lg:justify-end">
-            <div className="w-full lg:max-w-[40rem] px-4 sm:px-8 lg:pr-14 py-10 sm:py-14 lg:py-24">
+            <div className="w-full lg:max-w-[40rem] px-4 sm:px-8 lg:pr-14 py-10 sm:py-14 lg:py-20">
               {/* Keyword im H1 (SEO) + Schmerzpunkt der Zielgruppe (Conversion).
                   Statisch gerendert: steht im vorgerenderten HTML → schneller LCP. */}
-              <h1 className="display-xl hero-title text-navy" lang="de">
+              <h1 className="display-xl text-white" lang="de">
                 {/* Ortsbezug im H1: Die Startseite rankt für die VS-Suchanfragen
                     (Search Console). Optisch die Rubrikzeile. */}
-                <span className="eyebrow text-accent flex mb-3 sm:mb-5">
-                  <span>
-                    Reinigungsfirma in <span className="whitespace-nowrap">Villingen-Schwenningen</span>
-                  </span>
+                <span className="eyebrow mb-3 text-mint sm:mb-4">
+                  Reinigungsfirma in <span className="whitespace-nowrap">Villingen-Schwenningen</span>
                 </span>{' '}
-                <span className="whitespace-nowrap">Gebäudereinigung,</span> die Sie nicht mehr <span className="hero-accent">nachsteuern</span> müssen.
+                <span className="whitespace-nowrap">Gebäudereinigung,</span>{' '}
+                <span className="whitespace-nowrap">die Sie</span> nicht mehr <span className="text-mint">nachsteuern</span> müssen.
               </h1>
 
-              <p className="mt-5 sm:mt-7 text-lead sm:text-xl text-slate leading-relaxed max-w-xl">
-                Wir organisieren Ausführung, Qualitätskontrolle und Nachweise selbst. Sie müssen weder
-                Reklamationen verfolgen noch intern hinterherlaufen.
+              <p className="mt-5 max-w-xl text-lead leading-relaxed text-ondark sm:text-xl">
+                Feste Teams und eine feste Objektleitung übernehmen Ausführung, Qualitätskontrolle und Nachweise.
               </p>
 
-              <div className="mt-7 sm:mt-9 flex flex-wrap items-center gap-x-8 gap-y-4">
+              <div data-main-cta="head" className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-4 sm:mt-8">
                 <ButtonLink to="/angebot" variant="mint" size="lg" arrow className="w-full sm:w-auto sm:whitespace-nowrap">
                   Kostenlose Besichtigung anfragen
                 </ButtonLink>
-                <Link to="/ahad-system" className="text-link">
+                <Link to="/ahad-system" className="text-link-light">
                   Wie das AHAD System arbeitet
-                  <ArrowRight size={17} aria-hidden="true" />
+                  <ArrowRight size={16} aria-hidden="true" />
                 </Link>
               </div>
 
-              {/* Belege in einer Zeile — bewusst ohne Zahlen, die die Zahlenleiste doppeln würden */}
-              <ul className="mt-9 sm:mt-12 pt-5 border-t border-line flex flex-wrap gap-x-7 gap-y-2 text-body-sm text-slate">
-                {GOOGLE_RATING && (
-                  <li className="w-full">
-                    <a
-                      href={GOOGLE_RATING.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group/rating inline-flex items-center gap-2 hover:text-mint transition-colors"
-                    >
-                      <Star size={15} className="text-mint fill-mint flex-shrink-0" aria-hidden="true" />
-                      <span>
-                        <span className="font-semibold text-navy">
-                          {GOOGLE_RATING.value.toFixed(1).replace('.', ',')} von 5
-                        </span>{' '}
-                        <span className="underline decoration-white/35 underline-offset-4 group-hover/rating:decoration-mint">
-                          bei {GOOGLE_RATING.count} Google-Bewertungen
-                        </span>
-                      </span>
-                    </a>
-                  </li>
-                )}
-                <li>Feste Objektleitung je Objekt</li>
-                <li>Feste, geschulte Teams</li>
-              </ul>
+              {GOOGLE_RATING && (
+                <a
+                  href={GOOGLE_RATING.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group/rating mt-7 inline-flex items-center gap-2 py-2.5 text-body-sm text-ondark transition-colors hover:text-mint sm:mt-9"
+                >
+                  <Star size={16} className="flex-shrink-0 fill-mint text-mint" aria-hidden="true" />
+                  <span>
+                    <span className="font-semibold text-white">
+                      {GOOGLE_RATING.value.toFixed(1).replace('.', ',')} von 5
+                    </span>{' '}
+                    <span className="underline decoration-white/35 underline-offset-4 group-hover/rating:decoration-mint">
+                      bei {GOOGLE_RATING.count} Google-Bewertungen
+                    </span>
+                    <span className="sr-only"> (öffnet neuen Tab)</span>
+                  </span>
+                </a>
+              )}
             </div>
           </div>
 
-          <figure className="hero-media relative aspect-[3/2] lg:aspect-auto bg-navy/5">
+          <figure className="hero-media">
             <img
               src={IMG.heroMain}
               srcSet={srcSetFor(IMG.heroMain)}
@@ -236,54 +227,35 @@ export default function Home() {
               decoding="async"
               referrerPolicy="no-referrer"
             />
-            <figcaption className="absolute left-0 bottom-0 bg-navy text-white text-caption font-medium px-4 py-2">
+            <figcaption className="absolute left-0 bottom-0 hidden bg-navy px-4 py-2 text-caption font-medium text-white lg:block">
               Unsere Zentrale in Villingen-Schwenningen
             </figcaption>
           </figure>
         </div>
       </section>
 
-      {/* ── ZAHLEN UND BELEGE in einer dunklen Fläche ───────────────────── */}
-      {STATS.length > 0 ? (
+      {/* ── ECKDATEN ─────────────────────────────────────────────────── */}
+      {KEY_FACTS.length > 0 && (
         <section className="bg-navy text-white" aria-label="AHAD in Zahlen">
-          <FactRow
-            dark
-            className="container-page"
-            items={STATS.map((stat) => ({ value: `${stat.value}${stat.suffix}`, label: stat.label }))}
-          />
-          <TrustBand embedded />
+          <FactRow items={KEY_FACTS} />
         </section>
-      ) : (
-        <TrustBand />
       )}
 
       {/* ── AUFTRAGGEBER ─────────────────────────────────────────────── */}
       {CLIENT_REFERENCES.length > 0 && (
-        <section className="section-y-sm bg-white border-b border-line" aria-label="Referenzen">
-          <div className="container-page mb-8 flex items-baseline justify-between gap-4">
-            <p className="eyebrow text-slate">Einige unserer Auftraggeber</p>
-            <Link to="/referenzen" className="text-link text-body-sm flex-shrink-0">
-              Alle Referenzen
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </div>
-          <ClientLogos layout="marquee" />
+        <section className="border-b border-line bg-white py-8" aria-label="Referenzen">
+          <ClientLogos layout="marquee" allLink />
         </section>
       )}
-
 
       {/* ── LEISTUNGEN ───────────────────────────────────────────────── */}
       <section className="section-y bg-white">
         <div className="container-page">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
-            <SectionHeading
-              eyebrow="Leistungen"
-              title="Reinigung für Büro, Produktion und Fassade."
-              className="max-w-2xl"
-            />
+          <div className="mb-8 flex flex-col justify-between gap-x-8 gap-y-3 lg:flex-row lg:items-end">
+            <SectionHeading title="Reinigung für Büro, Produktion und Fassade" />
             <Link to="/leistungen" className="text-link flex-shrink-0">
               Alle {SERVICES.length + DETAIL_SERVICES.length} Leistungen
-              <ArrowRight size={17} aria-hidden="true" />
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
 
@@ -294,34 +266,26 @@ export default function Home() {
               <Link
                 key={service.title}
                 to={service.path}
-                className="group relative block overflow-hidden bg-navy aspect-[4/5] sm:aspect-[16/11] md:aspect-[1/2] lg:aspect-[4/5]"
+                className="group relative block overflow-hidden bg-navy aspect-[5/4] max-[343px]:aspect-square sm:aspect-[16/9] md:aspect-[2/3] lg:aspect-[1/1]"
               >
                 <SmartImage
                   src={service.image}
                   alt=""
-                  sizes="(min-width:768px) 33vw, 100vw"
+                  sizes={service.imageSizes ?? '(min-width:768px) 33vw, 100vw'}
                   className="absolute inset-0 h-full"
-                  imgClassName={cn(
-                    'transition-transform duration-500 ease-out group-hover:scale-[1.04]',
-                    'imagePosition' in service ? service.imagePosition : '',
-                  )}
+                  imgClassName={`transition-transform duration-500 ease-out group-hover:scale-[1.04] ${service.imagePosition ?? ''}`}
                 />
                 <div
                   className="absolute inset-0 bg-linear-to-t from-navy from-25% via-navy/60 via-50% to-navy/0"
                   aria-hidden="true"
                 />
-                <div className="absolute inset-x-0 bottom-0 p-6 md:p-4 lg:p-7 text-white">
-                  <h3 className="text-xl md:text-lg lg:text-2xl font-bold leading-snug">{service.title}</h3>
-                  <p className="mt-2 text-ondark leading-relaxed">{service.outcome}</p>
-                  <p className="mt-3 text-body-sm text-mint">{service.benefits.join(' · ')}</p>
-                  <span className="mt-5 inline-flex items-center gap-2 text-body-sm font-semibold">
-                    Mehr erfahren
-                    <ArrowRight
-                      size={16}
-                      className="transition-transform group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  </span>
+                <div className="absolute inset-x-0 bottom-0 p-6 md:p-4 lg:p-6">
+                  <h3 className="flex items-end justify-between gap-4 text-xl font-bold leading-snug text-white md:text-lg lg:text-xl">
+                    {service.title}
+                    {/* Auf Tablets fehlt neben „Produktionsreinigung“ der Platz. */}
+                    <ArrowRight size={20} className="mb-1 flex-shrink-0 text-mint md:hidden lg:block" aria-hidden="true" />
+                  </h3>
+                  <p className="mt-2 leading-relaxed text-ondark">{service.outcome}</p>
                 </div>
               </Link>
             ))}
@@ -331,29 +295,21 @@ export default function Home() {
           <LinkList
             heading="Weitere Leistungen"
             cols={3}
-            className="mt-16"
+            className="mt-10"
             items={moreServices.map((service) => ({ to: service.path, title: service.name, sub: service.short }))}
           />
         </div>
       </section>
 
       {/* ── AHAD-VERSPRECHEN: die stärksten Argumente direkt nach den Leistungen ── */}
-      <Guarantee dark />
+      <Guarantee />
 
       {/* ── BRANCHEN ─────────────────────────────────────────────────────
           Als Verzeichnis: links die Aussage, rechts die Liste mit Foto. */}
       <section className="section-y bg-paper border-t border-line">
-        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10">
+        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-8">
           <div className="lg:col-span-4">
-            <SectionHeading
-              eyebrow="Branchen"
-              title="Für Betriebe mit hohen Anforderungen."
-              lead="In diesen Branchen werden Ausfälle, Reklamationen und fehlende Nachweise schnell teuer. Wir reinigen dort im laufenden Betrieb."
-            />
-            <Link to="/branchen" className="text-link mt-7">
-              Alle Branchen
-              <ArrowRight size={17} aria-hidden="true" />
-            </Link>
+            <SectionHeading title="Gebäudereinigung nach Branche" />
           </div>
 
           <div className="lg:col-span-8">
@@ -366,16 +322,6 @@ export default function Home() {
                 image: industry.image,
               }))}
             />
-            <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-slate">
-                <span className="font-semibold text-navy">Ihre Branche ist nicht dabei?</span> Wir sehen uns jedes
-                Objekt einzeln an.
-              </p>
-              <Link to="/kontakt" className="text-link flex-shrink-0">
-                Kontakt aufnehmen
-                <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-            </div>
           </div>
         </div>
       </section>
@@ -386,60 +332,35 @@ export default function Home() {
       {/* ── EINSATZGEBIET (Ortsbezug + Links auf die Standortseiten) ──── */}
       <section className="section-y bg-paper border-t border-line" aria-label="Einsatzgebiet">
         <div className="container-page">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+          <div className="mb-8 flex flex-col justify-between gap-x-8 gap-y-3 lg:flex-row lg:items-end">
             <SectionHeading
-              eyebrow="Einsatzgebiet"
               title="Reinigungsfirma in Villingen-Schwenningen und Umgebung"
-              lead="Unsere Zentrale steht in der Max-Planck-Straße in Villingen-Schwenningen. Von hier aus betreuen wir Betriebe im Schwarzwald-Baar-Kreis und in den Nachbarkreisen, dazu Objekte in den Einsatzgebieten Konstanz und Stuttgart."
+              lead="Unsere Zentrale steht in der Max-Planck-Straße in Villingen-Schwenningen. Von hier aus betreuen wir Betriebe im Schwarzwald-Baar-Kreis und in den Nachbarkreisen, dazu Objekte rund um unsere Niederlassungen in Konstanz und bei Stuttgart."
               className="max-w-3xl"
             />
             <Link to="/standorte" className="text-link flex-shrink-0">
-              Alle Einsatzgebiete
-              <ArrowRight size={17} aria-hidden="true" />
+              Alle Standorte
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
           <RuleColumns
             cols={3}
             items={REGION_LINKS.map((region) => ({ title: region.title, text: region.places, to: region.to }))}
           />
-          <p className="mt-10 pt-6 border-t border-line text-body-sm text-slate">
-            Eigene Ortsseiten im Umland:{' '}
-            <Link to="/standorte/donaueschingen" className="font-semibold text-accent underline underline-offset-4 hover:text-accent-dark">
+          <p className="mt-8 border-t border-line pt-5 text-body-sm text-slate">
+            Weitere Orte:{' '}
+            <Link to="/standorte/donaueschingen" className="inline-link inline-block py-2.5">
               Donaueschingen
             </Link>
             {' · '}
-            <Link to="/standorte/tuttlingen" className="font-semibold text-accent underline underline-offset-4 hover:text-accent-dark">
+            <Link to="/standorte/tuttlingen" className="inline-link inline-block py-2.5">
               Tuttlingen
             </Link>
           </p>
         </div>
       </section>
 
-      {/* ── FAQ ──────────────────────────────────────────────────────── */}
-      <section className="section-y bg-white border-t border-line">
-        <div className="container-page grid grid-cols-1 lg:grid-cols-12 gap-x-14 gap-y-10">
-          <div className="lg:col-span-4">
-            <SectionHeading
-              eyebrow="FAQ"
-              title="Häufige Fragen."
-              lead="Was Entscheider vor einem Anbieterwechsel klären wollen."
-            />
-            <p className="mt-8 pt-6 border-t border-line text-slate leading-relaxed">
-              <span className="block font-semibold text-navy">Ihre Frage ist nicht dabei?</span>
-              Rufen Sie uns an. Sie landen nicht in einer Warteschleife.
-              <a
-                href={SITE.phoneHref}
-                className="block mt-1 py-1.5 font-accent font-semibold text-2xl text-navy hover:text-accent transition-colors"
-              >
-                {SITE.phone}
-              </a>
-            </p>
-          </div>
-          <div className="lg:col-span-8">
-            <Accordion items={faqs} />
-          </div>
-        </div>
-      </section>
+      <FaqSection items={faqs} surface="white" />
 
       <CTABand />
     </div>

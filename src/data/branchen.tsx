@@ -1,8 +1,6 @@
-import { Factory, Microscope, Building2, Warehouse, ConciergeBell } from 'lucide-react';
 import { IMG } from '@/lib/images';
 import { ISO_CERTIFICATES, ISO_CERTIFICATE_DETAILS } from '@/lib/site';
 import type { FAQItem } from '@/components/ui/Accordion';
-import type { ReactNode } from 'react';
 
 export interface BrancheData {
   slug: string;
@@ -14,12 +12,12 @@ export interface BrancheData {
   seoTitle: string;
   seoDescription: string;
   keywords: string;
-  icon: ReactNode;
   image: string;
   /** Typische Schmerzpunkte der Branche — Problem zuerst, dann die Lösung. */
   pains: { title: string; text: string }[];
   solutions: string[];
-  services: { name: string; path: string }[];
+  /** Slugs der passenden Leistungen; Name und Adresse kommen aus services.tsx. */
+  services: string[];
   faqs: FAQItem[];
 }
 
@@ -31,12 +29,11 @@ export const BRANCHEN: BrancheData[] = [
     claim: 'Im Schichtbetrieb',
     heroTitle: 'Reinigung, die sich nach Ihrer Produktion richtet',
     heroLead:
-      'Schichtpläne, Taktzeiten, Arbeitssicherheit: Wir planen die Reinigung so, dass Ihre Anlagen weiterlaufen. Dafür setzen wir feste Teams ein, legen Eskalationswege fest und dokumentieren auditfähig.',
+      'Schichtpläne, Taktzeiten, Arbeitssicherheit: Wir planen die Reinigung so, dass Ihre Anlagen weiterlaufen. Sie haben ein festes Team, eine feste Objektleitung und Nachweise für Ihre Audits.',
     seoTitle: 'Reinigung für Industrie & Produktion | AHAD Cleaning',
     seoDescription:
       'Industriereinigung im laufenden Betrieb: schichtintegriert, UVV-konform, auditfähig dokumentiert. Für Produktionsbetriebe in Süddeutschland.',
     keywords: 'Reinigung Industrie, Produktionsreinigung, Hallenreinigung, Industriereinigung Schichtbetrieb',
-    icon: <Factory className="w-6 h-6" />,
     image: IMG.brancheIndustrie,
     pains: [
       {
@@ -45,7 +42,7 @@ export const BRANCHEN: BrancheData[] = [
       },
       {
         title: 'Sicherheitsauflagen werden unterschätzt',
-        text: 'Unterweisungen fehlen, PSA sitzt nicht, im Audit fehlen die Nachweise. Das Risiko tragen Sie.',
+        text: 'Unterweisungen fehlen, die Schutzausrüstung sitzt nicht, im Audit fehlen die Nachweise. Das Risiko tragen Sie.',
       },
       {
         title: 'Qualität schwankt mit dem Personal',
@@ -53,28 +50,28 @@ export const BRANCHEN: BrancheData[] = [
       },
     ],
     solutions: [
-      'Schichtbegleitende Reinigung in abgestimmten Fenstern',
+      'Reinigung während der Schicht zu abgestimmten Zeiten',
       'Feste, sicherheitsunterwiesene Teams je Objekt',
-      'Maschinen- & Anlagenreinigung nach Herstellervorgabe',
-      'Dokumentierte Unterweisungen & UVV-Konformität',
-      'Eskalationswege mit fester Objektleitung',
-      'Auditfähige Leistungsnachweise',
+      'Maschinen- und Anlagenreinigung nach Herstellervorgabe',
+      'Dokumentierte Unterweisungen nach den Unfallverhütungsvorschriften (UVV)',
+      'Feste Objektleitung als Ansprechpartner bei Problemen',
+      'Leistungsnachweise für Ihre Audits',
     ],
     services: [
-      { name: 'Industrie- & Produktionsreinigung', path: '/leistungen/industrie-produktionsreinigung' },
-      { name: 'Unterhaltsreinigung', path: '/leistungen/unterhaltsreinigung' },
-      { name: 'Sonderreinigung & Stillstand', path: '/leistungen/sonderreinigung-stillstandsservice' },
+      'industrie-produktionsreinigung',
+      'unterhaltsreinigung',
+      'sonderreinigung-stillstandsservice',
     ],
     faqs: [
       {
         question: 'Wie stimmen Sie sich mit unserer Produktionsplanung ab?',
         answer:
-          'Ihre AHAD-Objektleitung plant Reinigungsfenster gemeinsam mit Ihrer Schicht- oder Produktionsleitung, wöchentlich oder nach Bedarf. Änderungen fließen direkt in die Einsatzplanung ein.',
+          'Ihre AHAD-Objektleitung plant die Reinigungszeiten gemeinsam mit Ihrer Schicht- oder Produktionsleitung, wöchentlich oder nach Bedarf. Änderungen fließen direkt in die Einsatzplanung ein.',
       },
       {
         question: 'Sind Ihre Mitarbeitenden für Industrieumgebungen geschult?',
         answer:
-          'Ja. Alle Kräfte erhalten dokumentierte Sicherheitsunterweisungen, tragen vorgeschriebene PSA und werden objektspezifisch eingearbeitet, einschließlich der Verhaltensregeln an Maschinen und Anlagen.',
+          'Ja. Alle Kräfte erhalten dokumentierte Sicherheitsunterweisungen, tragen die vorgeschriebene Schutzausrüstung und werden objektspezifisch eingearbeitet, einschließlich der Verhaltensregeln an Maschinen und Anlagen.',
       },
       {
         question: 'Kann die Reinigung bei laufender Produktion stattfinden?',
@@ -100,7 +97,6 @@ export const BRANCHEN: BrancheData[] = [
     seoDescription:
       'Auditfähige Reinigung für Medizintechnik und sensible Produktionsbereiche: nach Ihren SOPs, vollständig dokumentiert. Für Betriebe in Süddeutschland.',
     keywords: 'Reinigung Medizintechnik, Reinraumreinigung, ISO 13485 Reinigung, Hygienereinigung',
-    icon: <Microscope className="w-6 h-6" />,
     image: IMG.brancheMedizin,
     pains: [
       {
@@ -117,17 +113,17 @@ export const BRANCHEN: BrancheData[] = [
       },
     ],
     solutions: [
-      'Reinigung nach Ihren SOPs & Hygieneplänen',
+      'Reinigung nach Ihren SOPs und Hygieneplänen',
       'Festes, hygienegeschultes Stammpersonal',
-      'Dokumentierte Einweisungen & Schulungsnachweise',
-      'Freigegebene Reinigungsmittel & Verfahren',
+      'Dokumentierte Einweisungen und Schulungsnachweise',
+      'Nur Mittel und Verfahren, die Sie freigegeben haben',
       'Leistungsdokumentation je Zone',
       'Audit-Begleitung durch Ihre Objektleitung',
     ],
     services: [
-      { name: 'Medizintechnik & Reinraum', path: '/leistungen/medizintechnik-reinigung' },
-      { name: 'Unterhaltsreinigung', path: '/leistungen/unterhaltsreinigung' },
-      { name: 'Glas- & Fassadenreinigung', path: '/leistungen/glas-fassadenreinigung' },
+      'medizintechnik-reinigung',
+      'unterhaltsreinigung',
+      'glas-fassadenreinigung',
     ],
     faqs: [
       {
@@ -138,7 +134,7 @@ export const BRANCHEN: BrancheData[] = [
       {
         question: 'Wie gehen Sie mit unseren Hygienezonen um?',
         answer:
-          'Wir übernehmen Ihre Zonenlogik so in unsere Reinigungspläne, wie Sie sie vorgeben: getrennte Ausrüstung je Zone, definierte Wege, dokumentierte Schleusenprozesse.',
+          'Wir übernehmen Ihre Hygienezonen so in unsere Reinigungspläne, wie Sie sie vorgeben: getrennte Ausrüstung je Zone, definierte Wege, dokumentierte Schleusenprozesse.',
       },
       {
         question: 'Nach welchen Vorgaben reinigen Sie in der Medizintechnik?',
@@ -163,12 +159,11 @@ export const BRANCHEN: BrancheData[] = [
     claim: 'Passend zu Ihren Bürozeiten',
     heroTitle: 'Büroreinigung, um die sich intern niemand kümmern muss',
     heroLead:
-      'Empfang, Meetingräume, Arbeitsplätze, Sanitär: Wir halten Ihre Büros sauber und gepflegt.',
+      'Empfang, Besprechungsräume, Arbeitsplätze, Sanitär: Wir halten Ihre Büros sauber und gepflegt.',
     seoTitle: 'Büroreinigung & Verwaltungsgebäude | AHAD Cleaning',
     seoDescription:
       'Büroreinigung für Unternehmen und Verwaltungen: feste Teams, planbare Qualität, digitale Nachweise. Villingen-Schwenningen, Stuttgart, Konstanz.',
     keywords: 'Büroreinigung, Reinigung Verwaltung, Unterhaltsreinigung Büro, Reinigungsfirma Büro Stuttgart',
-    icon: <Building2 className="w-6 h-6" />,
     image: IMG.brancheBuero,
     pains: [
       {
@@ -187,15 +182,15 @@ export const BRANCHEN: BrancheData[] = [
     solutions: [
       'Feste Reinigungsteams mit Objektleitung',
       'Reinigungszeiten passend zu Ihren Bürozeiten',
-      'Empfang & Meetingräume mit Vorrang',
-      'Sanitär-Hygiene mit definierten Standards',
-      'Digitale Checklisten & Qualitätsreports',
+      'Empfang und Besprechungsräume mit Vorrang',
+      'Sanitärräume nach festgelegtem Hygienestandard',
+      'Digitale Checklisten und Qualitätsberichte',
       'Klare Zuständigkeit bei jedem Anliegen',
     ],
     services: [
-      { name: 'Unterhaltsreinigung', path: '/leistungen/unterhaltsreinigung' },
-      { name: 'Glas- & Fassadenreinigung', path: '/leistungen/glas-fassadenreinigung' },
-      { name: 'Sonderreinigung', path: '/leistungen/sonderreinigung-stillstandsservice' },
+      'unterhaltsreinigung',
+      'glas-fassadenreinigung',
+      'sonderreinigung-stillstandsservice',
     ],
     faqs: [
       {
@@ -211,7 +206,7 @@ export const BRANCHEN: BrancheData[] = [
       {
         question: 'Was gehört zur Büroreinigung?',
         answer:
-          'Zur Büroreinigung gehören Empfang, Arbeitsplätze, Meetingräume, Flure und Sanitärräume. Welche Arbeit wie oft anfällt, legen wir im Leistungsverzeichnis für Ihr Objekt fest. Es ist zugleich die Grundlage für den Festpreis.',
+          'Zur Büroreinigung gehören Empfang, Arbeitsplätze, Besprechungsräume, Flure und Sanitärräume. Welche Arbeit wie oft anfällt, legen wir im Leistungsverzeichnis für Ihr Objekt fest. Es ist zugleich die Grundlage für den Festpreis.',
       },
       {
         question: 'Wer kümmert sich, wenn etwas nicht sauber ist?',
@@ -232,7 +227,6 @@ export const BRANCHEN: BrancheData[] = [
     seoDescription:
       'Reinigung für Gewerbeimmobilien, Logistik- und Handelsflächen: maschinelle Großflächenreinigung, Winterdienst und Hausmeisterservice in einem Vertrag.',
     keywords: 'Reinigung Gewerbe, Hallenreinigung Logistik, Gewerbeimmobilien Reinigung, Objektbetreuung',
-    icon: <Warehouse className="w-6 h-6" />,
     image: IMG.brancheGewerbe,
     pains: [
       {
@@ -251,21 +245,21 @@ export const BRANCHEN: BrancheData[] = [
     solutions: [
       'Objektbetreuung mit einem Vertrag',
       'Maschinelle Reinigung für Großflächen',
-      'Intervalle nach Frequenz & Nutzung',
+      'Intervalle nach Nutzung',
       'Winterdienst mit dokumentierter Verkehrssicherung',
-      'Hausmeisterservice & Kontrollgänge',
+      'Hausmeisterservice und Kontrollgänge',
       'Kosten je Fläche ausgewiesen',
     ],
     services: [
-      { name: 'Unterhaltsreinigung', path: '/leistungen/unterhaltsreinigung' },
-      { name: 'Winterdienst & Hausmeister', path: '/leistungen/winterdienst-hausmeisterservice' },
-      { name: 'Industrie- & Produktionsreinigung', path: '/leistungen/industrie-produktionsreinigung' },
+      'unterhaltsreinigung',
+      'winterdienst-hausmeisterservice',
+      'industrie-produktionsreinigung',
     ],
     faqs: [
       {
         question: 'Können Sie mehrere Standorte gleichzeitig betreuen?',
         answer:
-          'Ja. Wir betreuen Portfolios mit mehreren Objekten in ganz Süddeutschland, mit einheitlichen Standards, einer zentralen Ansprechperson und einer gemeinsamen Abrechnung.',
+          'Ja. Wir betreuen Portfolios mit mehreren Objekten in ganz Süddeutschland, mit einheitlichen Standards, einem zentralen Ansprechpartner und einer gemeinsamen Abrechnung.',
       },
       {
         question: 'Lohnt sich maschinelle Reinigung für unsere Flächen?',
@@ -288,7 +282,7 @@ export const BRANCHEN: BrancheData[] = [
     slug: 'hotellerie-objektbetrieb',
     path: '/branchen/hotellerie-objektbetrieb',
     name: 'Hotellerie & Objektbetrieb',
-    claim: 'Housekeeping & Objektreinigung',
+    claim: 'Hotels, Kur- und Freizeitbetriebe',
     heroTitle: 'Sauberkeit, die Ihre Gäste bemerken und bewerten',
     heroLead:
       'In Hotellerie und Objektbetrieb ist Sauberkeit Teil des Produkts. Wir unterstützen Ihr Housekeeping und reinigen Ihr Objekt: in gleichbleibender Qualität, auch bei Belegungsspitzen.',
@@ -296,7 +290,6 @@ export const BRANCHEN: BrancheData[] = [
     seoDescription:
       'Reinigung für Hotels, Kur- und Freizeitbetriebe: Housekeeping-Support, öffentliche Bereiche, Wellness. Gleichbleibende Qualität, Kapazität nach Belegung.',
     keywords: 'Hotelreinigung, Housekeeping Dienstleister, Reinigung Hotellerie, Wellnessbereich Reinigung',
-    icon: <ConciergeBell className="w-6 h-6" />,
     image: IMG.brancheHotel,
     pains: [
       {
@@ -313,17 +306,17 @@ export const BRANCHEN: BrancheData[] = [
       },
     ],
     solutions: [
-      'Housekeeping-Unterstützung mit eingespielten Teams',
-      'Flexible Kapazität nach Belegung & Saison',
-      'Öffentliche Bereiche, Wellness & Gastronomie',
-      'Qualitätskontrollen nach Hotelstandard',
+      'Unterstützung im Housekeeping mit eingespielten Teams',
+      'Flexible Kapazität nach Belegung und Saison',
+      'Öffentliche Bereiche, Wellness und Gastronomie',
+      'Qualitätskontrollen nach Ihrem Hotelstandard',
       'Diskretes, geschultes Personal',
       'Kurzfristige Verstärkung bei Spitzen',
     ],
     services: [
-      { name: 'Unterhaltsreinigung', path: '/leistungen/unterhaltsreinigung' },
-      { name: 'Sonderreinigung', path: '/leistungen/sonderreinigung-stillstandsservice' },
-      { name: 'Glas- & Fassadenreinigung', path: '/leistungen/glas-fassadenreinigung' },
+      'unterhaltsreinigung',
+      'sonderreinigung-stillstandsservice',
+      'glas-fassadenreinigung',
     ],
     faqs: [
       {

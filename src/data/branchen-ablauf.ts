@@ -15,7 +15,7 @@ export const BRANCHEN_ABLAUF: Record<string, BranchenAblauf> = {
   'industrie-produktion': {
     steps: [
       { title: 'Besichtigung', text: 'Wir erfassen Flächen, Anlagen, Schichtzeiten und Risikobereiche.' },
-      { title: 'Abstimmung', text: 'Objektleitung und Produktionsleitung legen Reinigungsfenster und Freigaben fest.' },
+      { title: 'Abstimmung', text: 'Objektleitung und Produktionsleitung legen Reinigungszeiten und Freigaben fest.' },
       { title: 'Einweisung', text: 'Das feste Team wird unterwiesen und in Ihrem Objekt eingearbeitet.' },
       { title: 'Reinigung und Nachweis', text: 'Wir reinigen nach Plan, kontrollieren und dokumentieren für Ihre Audits.' },
     ],
@@ -43,7 +43,7 @@ export const BRANCHEN_ABLAUF: Record<string, BranchenAblauf> = {
     ],
     rhythm: [
       { area: 'Produktion und Labore', text: 'Nach Ihrem Hygieneplan und Ihren SOPs.' },
-      { area: 'Schleusen und Umkleiden', text: 'Nach Ihrer Zonenlogik, mit dokumentiertem Ablauf.' },
+      { area: 'Schleusen und Umkleiden', text: 'Nach Ihrem Zonenplan, mit dokumentiertem Ablauf.' },
       {
         area: 'Büros und Nebenräume',
         text: 'Fester Rhythmus nach Nutzung der Räume.',
@@ -51,7 +51,7 @@ export const BRANCHEN_ABLAUF: Record<string, BranchenAblauf> = {
       },
       {
         area: 'Fenster und Glasflächen',
-        text: 'Bei Bürogebäuden mindestens zwei- bis viermal im Jahr.',
+        text: 'Bei Bürogebäuden zwei- bis viermal im Jahr.',
         to: '/leistungen/glas-fassadenreinigung',
       },
     ],
@@ -69,7 +69,7 @@ export const BRANCHEN_ABLAUF: Record<string, BranchenAblauf> = {
       { area: 'Eingang und Flure', text: 'Nach Laufverkehr und Wetter, im Winter öfter.' },
       {
         area: 'Fenster innen und außen',
-        text: 'Mindestens zwei- bis viermal im Jahr.',
+        text: 'Zwei- bis viermal im Jahr.',
         to: '/leistungen/glas-fassadenreinigung',
       },
       {
@@ -83,7 +83,7 @@ export const BRANCHEN_ABLAUF: Record<string, BranchenAblauf> = {
     steps: [
       { title: 'Besichtigung', text: 'Wir sehen uns alle Flächen an: Halle, Verkauf, Büro und Außenbereich.' },
       { title: 'Kosten je Fläche', text: 'Das Angebot zeigt, was jeder Bereich kostet.' },
-      { title: 'Ein Vertrag', text: 'Reinigung, Winterdienst und Hausmeisterservice laufen über eine Ansprechperson.' },
+      { title: 'Ein Vertrag', text: 'Reinigung, Winterdienst und Hausmeisterservice laufen über einen Ansprechpartner.' },
       { title: 'Betrieb und Kontrolle', text: 'Wir reinigen nach Plan, prüfen das Ergebnis und protokollieren jeden Winterdiensteinsatz.' },
     ],
     rhythm: [

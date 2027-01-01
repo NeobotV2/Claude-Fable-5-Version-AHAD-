@@ -6,6 +6,7 @@ import {
   NO_PRESET,
   OBJECT_TYPE_BY_INDUSTRY,
   OFFER_SERVICE_BY_SLUG,
+  openingMessage,
   REGION_BY_SLUG,
   resolvePreset,
 } from '../src/lib/offer-context.ts';
@@ -82,4 +83,17 @@ test('every service, industry and location page maps to a value the server accep
   for (const slug of slugs('/leistungen/')) assert.ok(allowed('OFFER_SERVICES').includes(`'${OFFER_SERVICE_BY_SLUG[slug]}'`), slug);
   for (const slug of slugs('/branchen/')) assert.ok(allowed('OBJECT_TYPES').includes(`'${OBJECT_TYPE_BY_INDUSTRY[slug]}'`), slug);
   for (const slug of slugs('/standorte/')) assert.ok(REGION_BY_SLUG[slug], slug);
+});
+
+test('a button with its own topic opens the contact form with that topic, but never over a written message', () => {
+  const opened = openingMessage('?anliegen=referenzgespraech');
+  assert.match(opened, /mit einem Ihrer Kunden sprechen/);
+  assert.equal(openingMessage('?anliegen=referenzgespraech', 'Wir haben 2.000 m².'), 'Wir haben 2.000 m².');
+  // Unverändert liegen gelassen: Beim nächsten normalen Aufruf ist das Feld wieder leer.
+  assert.equal(openingMessage('', opened), '');
+  assert.equal(openingMessage('?anliegen=toString'), '');
+  for (const page of ['src/pages/Referenzen.tsx', 'src/pages/Guentzel.tsx', 'src/pages/Fachwissen.tsx']) {
+    const topic = read(page).match(/\/kontakt(\?anliegen=[a-z]+)/)?.[1] ?? '';
+    assert.notEqual(openingMessage(topic), '', page);
+  }
 });

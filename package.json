@@ -11,6 +11,7 @@
     "build": "npm run build:client && npm run build:ssr && npm run prerender",
     "postbuild": "npm run check:dist",
     "preview": "vite preview",
+    "preview:admin-test": "vite build --config tests/admin/vite.config.ts && vite preview --config tests/admin/vite.config.ts --host 127.0.0.1 --port 4174",
     "build:file": "VITE_HASH_ROUTER=1 vite build --config vite.singlefile.config.ts",
     "assets": "node scripts/generate-assets.mjs",
     "logo:print": "node scripts/build-logo-print-kit.mjs",
@@ -47,7 +48,6 @@
     "@axe-core/playwright": "^4.12.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.61.1",
-    "@tailwindcss/typography": "^0.5.16",
     "@tailwindcss/vite": "^4.0.0",
     "@types/node": "^22.10.5",
     "@types/react": "^18.3.18",
@@ -68,9 +68,6 @@
     "uuid": "^11.1.1",
     "@firebase/firestore": {
       "@grpc/grpc-js": "^1.14.7"
-    },
-    "@tailwindcss/typography": {
-      "postcss-selector-parser": "^6.1.5"
     }
   }
 }

@@ -39,7 +39,7 @@ test('staff count and founding year are written in one place only', () => {
   // Strukturierte Daten und Kennzahlen greifen auf die zentralen Werte zu.
   assert.match(site, /numberOfEmployees: \{ '@type': 'QuantitativeValue', value: EMPLOYEE_COUNT \}/);
   assert.match(site, /foundingDate: String\(SITE\.foundingYear\)/);
-  assert.match(site, /value: EMPLOYEE_COUNT, suffix: '', label: 'Mitarbeitende'/);
+  assert.match(site, /value: String\(EMPLOYEE_COUNT\),\s*label: 'Mitarbeitende'/);
 
   const company = read('src/pages/Unternehmen.tsx');
   assert.equal(/\b(80|90)\+?\s+Mitarbeit/.test(company), false, 'Mitarbeiterzahl nicht fest in die Seite schreiben');

@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { Phone } from 'lucide-react';
 import ButtonLink from '@/components/ui/Button';
 import HeadlineText from '@/components/ui/HeadlineText';
 import { SITE } from '@/lib/site';
@@ -18,9 +19,12 @@ export interface Crumb {
  * dafür deutlich größer gebraucht als ihre sichtbare Breite, sonst wirken sie unscharf.
  */
 const HERO_SIZES = '(min-width: 1024px) 75vw, 100vw';
+/** Ab hier steht das Foto neben dem Text statt darunter. */
+const PHOTO_BESIDE_TEXT = '(min-width: 1024px)';
 
 interface PageHeroProps {
-  eyebrow?: string;
+  /** Nur, wenn die Zeile etwas sagt, das Brotkrumen und Titel nicht sagen (z. B. „Niederlassung · Bodenseeregion“). */
+  eyebrow?: ReactNode;
   title: ReactNode;
   lead?: ReactNode;
   image?: string;
@@ -29,15 +33,19 @@ interface PageHeroProps {
   imageWide?: boolean;
   crumbs?: Crumb[];
   cta?: { label: string; to: string };
-  secondaryCta?: { label: string; to?: string; href?: string; onClick?: (e: React.MouseEvent) => void };
+  secondaryCta?: { label: string; to?: string; href?: string; onClick?: (e: React.MouseEvent) => void; className?: string };
   children?: ReactNode;
+  /**
+   * Arbeits-, Text- und Übersichtsseiten: Der Inhalt darunter ist die Hauptsache.
+   * Wenig Abstand, ohne Bild auch keine Trennlinie. Ein Foto erscheint erst neben dem
+   * Text (ab lg); auf dem Handy schöbe es den Inhalt nur um einen Bildschirm nach unten.
+   */
   compact?: boolean;
-  titleSize?: 'xl' | 'lg';
 }
 
 /**
- * Gemeinsamer Seitenkopf aller Unterseiten: Brotkrumen, Rubrikzeile,
- * Überschrift, Einleitung und die Wege zur Anfrage — auf Weiß.
+ * Gemeinsamer Seitenkopf aller Unterseiten: Brotkrumen, Überschrift,
+ * Einleitung und die Wege zur Anfrage — auf Weiß.
  *
  * Mit Bild ist der Kopf zweispaltig: Text links, das Foto rechts in voller
  * Farbe bis an den Seitenrand (auf kleinen Bildschirmen darunter). Auf dem
@@ -55,7 +63,6 @@ export default function PageHero({
   secondaryCta,
   children,
   compact = false,
-  titleSize = 'xl',
 }: PageHeroProps) {
   const { pathname } = useLocation();
 
@@ -81,19 +88,25 @@ export default function PageHero({
   const text = (
     <div
       className={cn(
-        'w-full px-4 sm:px-8',
+        'w-full px-4 sm:ps-[max(2rem,env(safe-area-inset-left))] sm:pe-8 print:px-0',
         image ? 'lg:max-w-[calc(40rem+8.333vw)] lg:pr-14' : 'max-w-7xl mx-auto',
-        compact ? 'py-9 sm:section-y-sm' : 'py-10 sm:section-y-sm'
+        !compact && 'pt-6 pb-10 sm:pt-8 sm:pb-12 lg:py-12',
+        compact && (image ? 'pt-5 pb-7 sm:pt-7 lg:py-10' : 'pt-5 pb-2 sm:pt-7'),
       )}
     >
       {crumbs && crumbs.length > 0 && (
-        <nav aria-label="Brotkrumen" className="flex flex-wrap items-center gap-x-2 text-caption text-slate mb-3">
+        <nav aria-label="Brotkrumen" className="flex flex-wrap items-center gap-x-2 text-caption text-slate mb-1 sm:mb-2">
           {/* py-3: Trefferfläche 44 px hoch, ohne die Zeile optisch zu vergrößern */}
           <Link to="/" className="py-3 hover:text-accent transition-colors">
             Start
           </Link>
           {crumbs.map((crumb, i) => (
-            <span key={i} className="flex items-center gap-2">
+            <span
+              key={i}
+              // Der letzte Punkt nennt nur die Seite selbst. Bei zwei Ebenen bräche er auf dem
+              // Handy um, und der Titel steht ohnehin direkt darunter.
+              className={cn('items-center gap-2', crumb.href || crumbs.length === 1 ? 'flex' : 'hidden sm:flex')}
+            >
               <span aria-hidden="true" className="text-navy/30">
                 /
               </span>
@@ -102,7 +115,9 @@ export default function PageHero({
                   {crumb.label}
                 </Link>
               ) : (
-                <span className="text-navy">{crumb.label}</span>
+                <span aria-current="page" className="text-navy">
+                  {crumb.label}
+                </span>
               )}
             </span>
           ))}
@@ -110,14 +125,14 @@ export default function PageHero({
       )}
 
       <div className={image ? undefined : 'max-w-[52rem]'}>
-        {eyebrow && <p className="eyebrow text-accent mb-3">{eyebrow}</p>}
-        <h1 className={cn(titleSize === 'lg' ? 'display-lg' : 'display-xl page-title', 'text-navy')}>
+        {eyebrow && <p className="eyebrow text-accent mb-2">{eyebrow}</p>}
+        <h1 className="display-lg text-navy">
           {typeof title === 'string' ? <HeadlineText text={title} /> : title}
         </h1>
-        {lead && <p className="mt-5 sm:mt-6 text-lead sm:text-xl text-slate leading-relaxed max-w-2xl">{lead}</p>}
+        {lead && <p className="mt-4 text-lead sm:text-lg text-slate leading-relaxed max-w-2xl">{lead}</p>}
 
         {(cta || secondaryCta) && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 mt-8">
+          <div data-main-cta={cta && 'head'} className="flex flex-wrap items-center gap-x-4 gap-y-3 mt-7">
             {cta && (
               <ButtonLink to={cta.to} size="lg" arrow className="w-full sm:w-auto">
                 {cta.label}
@@ -126,13 +141,16 @@ export default function PageHero({
             {secondaryCta && (
               <ButtonLink
                 to={secondaryCta.to}
-                href={secondaryCta.href ?? (secondaryCta.to ? undefined : SITE.phoneHref)}
+                href={secondaryCta.href}
                 onClick={secondaryCta.onClick}
                 variant="outline"
                 size="lg"
-                className="w-full sm:w-auto"
+                className={cn('w-full sm:w-auto', secondaryCta.className)}
               >
-                {secondaryCta.label}
+                <span className="flex items-center gap-2.5">
+                  {secondaryCta.href?.startsWith('tel:') && <Phone size={17} aria-hidden="true" />}
+                  {secondaryCta.label}
+                </span>
               </ButtonLink>
             )}
           </div>
@@ -143,8 +161,11 @@ export default function PageHero({
     </div>
   );
 
+  // Das Gruppenfoto füllt bis xl die ganze Breite.
+  const sizes = imageWide ? '(min-width: 1280px) 75vw, 100vw' : HERO_SIZES;
+
   return (
-    <section className="bg-white border-b border-line pt-16">
+    <section className={cn('bg-white pt-16', !(compact && !image) && 'border-b border-line')}>
       {breadcrumbSchema && (
         <Helmet>
           <script type="application/ld+json">{jsonLd(breadcrumbSchema)}</script>
@@ -154,7 +175,14 @@ export default function PageHero({
           und bevor das Skript die Seite übernimmt. */}
       {image && (
         <Helmet>
-          <link rel="preload" as="image" href={image} imageSrcSet={srcSetFor(image)} imageSizes={HERO_SIZES} />
+          <link
+            rel="preload"
+            as="image"
+            href={image}
+            imageSrcSet={srcSetFor(image)}
+            imageSizes={sizes}
+            media={compact ? PHOTO_BESIDE_TEXT : undefined}
+          />
         </Helmet>
       )}
 
@@ -170,16 +198,18 @@ export default function PageHero({
             className={cn(
               'relative aspect-[3/2] bg-navy/5',
               imageWide ? 'lg:aspect-[2/1] xl:aspect-auto' : 'lg:aspect-auto',
+              compact && 'hidden lg:block',
             )}
           >
             <img
               src={image}
               srcSet={srcSetFor(image)}
-              sizes={HERO_SIZES}
+              sizes={sizes}
               alt={imageAlt}
               {...intrinsicSizeFor(image)}
               className={cn('absolute inset-0 w-full h-full object-cover', heroFocusFor(image))}
-              loading="eager"
+              // Ausgeblendete Fotos lädt der Browser mit „lazy“ gar nicht erst.
+              loading={compact ? 'lazy' : 'eager'}
               // LCP-Kandidat jeder Unterseite – React 18 reicht nur lowercase `fetchpriority` durch
               {...{ fetchpriority: 'high' }}
               decoding="async"

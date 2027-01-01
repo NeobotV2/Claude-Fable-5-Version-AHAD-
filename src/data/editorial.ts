@@ -48,7 +48,6 @@ export interface EditorialArticle {
   headline: string;
   description: string;
   listingTitle: string;
-  listingDescription: string;
   cluster: EditorialClusterKey;
   topic: string;
   format: 'Leitfaden' | 'Checkliste';
@@ -103,12 +102,10 @@ export const EDITORIAL_ARTICLES = {
     description:
       'Orientierung zu Kündigungsfristen, Neu-Ausschreibung und Übergabe beim Wechsel des Reinigungsdienstleisters.',
     listingTitle: 'Reinigungsfirma wechseln: den Übergang vorbereiten',
-    listingDescription:
-      'Vertrag prüfen, Bedarf neu beschreiben, Angebote vergleichen und den Start des neuen Dienstleisters vorbereiten.',
     cluster: 'wechsel-betrieb',
     topic: 'Anbieterwechsel',
     format: 'Leitfaden',
-    readingMinutes: 10,
+    readingMinutes: 5,
     audiences: ['Facility Management', 'Einkauf', 'Geschäftsführung'],
     decisionQuestion: 'Wie wechseln wir den Dienstleister, ohne eine Versorgungslücke zu riskieren?',
     related: ['leistungsverzeichnis-gebaeudereinigung-erstellen', 'checkliste-reinigungsangebot'],
@@ -137,12 +134,10 @@ export const EDITORIAL_ARTICLES = {
     description:
       'Druckbare Arbeitshilfe für Objektdaten, Leistungsdefinition, Angebotsvergleich, Anbieterprüfung und Zusammenarbeit.',
     listingTitle: 'Checkliste: Reinigungsangebote strukturiert vergleichen',
-    listingDescription:
-      'Druckbare Arbeitshilfe für Objektdaten, Leistungsumfang, Nachweise, Vertragsregeln und die spätere Zusammenarbeit.',
     cluster: 'ausschreiben-vergleichen',
     topic: 'Arbeitshilfe',
     format: 'Checkliste',
-    readingMinutes: 4,
+    readingMinutes: 3,
     audiences: ['Facility Management', 'Einkauf'],
     decisionQuestion: 'Welche Angaben brauchen Anbieter, damit sich ihre Angebote vergleichen lassen?',
     related: ['leistungsverzeichnis-gebaeudereinigung-erstellen', 'was-kostet-gebaeudereinigung-stundensatz-preise'],
@@ -176,12 +171,10 @@ export const EDITORIAL_ARTICLES = {
     description:
       'Wie sich Reinigungsarbeiten in Produktionsabläufe einplanen lassen und welche grundlegenden Schutzmaßnahmen gelten.',
     listingTitle: 'Industriereinigung in laufende Prozesse integrieren',
-    listingDescription:
-      'Reinigungsfenster, Freigaben, Schutzmaßnahmen und Zuständigkeiten so planen, dass Betrieb und Reinigung zusammenpassen.',
     cluster: 'wechsel-betrieb',
     topic: 'Industrie',
     format: 'Leitfaden',
-    readingMinutes: 7,
+    readingMinutes: 6,
     audiences: ['Facility Management', 'Geschäftsführung'],
     decisionQuestion: 'Wie lässt sich Reinigung mit Schicht-, Rüst- und Wartungszeiten abstimmen?',
     related: ['iso-9001-iso-14001-gebaeudereinigung-unternehmen', 'leistungsverzeichnis-gebaeudereinigung-erstellen'],
@@ -206,7 +199,7 @@ export const EDITORIAL_ARTICLES = {
       ),
     ],
     orientationNote:
-      'Verfahren, Freigaben und Schutzmaßnahmen sind aus der Gefährdungsbeurteilung des konkreten Betriebs abzuleiten. Preis- und Zeitangaben sind unverbindliche Orientierung.',
+      'Verfahren, Freigaben und Schutzmaßnahmen sind aus der Gefährdungsbeurteilung des konkreten Betriebs abzuleiten.',
     reviewer: noReviewer,
   },
   'unterhaltsreinigung-unternehmen-reinigungsintervalle': {
@@ -215,12 +208,10 @@ export const EDITORIAL_ARTICLES = {
     description:
       'Orientierung für nutzungs- und bedarfsabhängige Intervalle in Büro-, Sanitär- und Verkehrsflächen.',
     listingTitle: 'Reinigungsintervalle objektbezogen festlegen',
-    listingDescription:
-      'Nutzung, Verschmutzung und Hygieneanforderungen in nachvollziehbare Intervalle für Büro-, Sanitär- und Verkehrsflächen übersetzen.',
     cluster: 'planen-kalkulieren',
     topic: 'Unterhaltsreinigung',
     format: 'Leitfaden',
-    readingMinutes: 8,
+    readingMinutes: 4,
     audiences: ['Facility Management', 'Einkauf'],
     decisionQuestion: 'Welche Flächen brauchen feste Intervalle, und wo ist bedarfsorientierte Reinigung sinnvoll?',
     related: ['was-kostet-gebaeudereinigung-stundensatz-preise', 'leistungsverzeichnis-gebaeudereinigung-erstellen'],
@@ -250,7 +241,7 @@ export const EDITORIAL_ARTICLES = {
       ),
     ],
     orientationNote:
-      'Die genannten Intervalle und Leistungsannahmen sind Planungswerte. Maßgeblich sind Nutzung, Gefährdungsbeurteilung, Hygieneplan und die tatsächliche Verschmutzung im Objekt.',
+      'Maßgeblich für das Intervall sind Nutzung, Gefährdungsbeurteilung, Hygieneplan und die tatsächliche Verschmutzung im Objekt.',
     reviewer: noReviewer,
   },
   'was-kostet-gebaeudereinigung-stundensatz-preise': {
@@ -259,12 +250,10 @@ export const EDITORIAL_ARTICLES = {
     description:
       'Einordnung von Kostenbestandteilen, Leistungswerten und Rechenbeispielen für gewerbliche Gebäudereinigung.',
     listingTitle: 'Reinigungskosten nachvollziehbar kalkulieren',
-    listingDescription:
-      'Wie Stundensatz, Leistungswert und Frequenz den Preis bestimmen. Mit Rechenbeispielen und offengelegten Annahmen.',
     cluster: 'planen-kalkulieren',
     topic: 'Kosten & Kalkulation',
     format: 'Leitfaden',
-    readingMinutes: 9,
+    readingMinutes: 4,
     audiences: ['Facility Management', 'Einkauf', 'Geschäftsführung'],
     decisionQuestion: 'Welche Annahmen erklären den Angebotspreis, und wie lassen sie sich prüfen?',
     related: ['unterhaltsreinigung-unternehmen-reinigungsintervalle', 'checkliste-reinigungsangebot'],
@@ -289,7 +278,7 @@ export const EDITORIAL_ARTICLES = {
       ),
     ],
     orientationNote:
-      'Preis-, Produktivitäts- und Monatswerte sind Rechenbeispiele auf Basis der im Artikel genannten Annahmen. Ein verbindlicher Preis entsteht erst aus dem konkreten Leistungsumfang.',
+      'Alle Preise und Leistungswerte in diesem Leitfaden sind Rechenbeispiele mit den genannten Annahmen. Ein verbindlicher Preis entsteht erst aus dem konkreten Leistungsumfang.',
     reviewer: noReviewer,
   },
   'leistungsverzeichnis-gebaeudereinigung-erstellen': {
@@ -298,12 +287,10 @@ export const EDITORIAL_ARTICLES = {
     description:
       'Aufbau und Einsatz eines objektbezogenen Leistungsverzeichnisses für vergleichbare Reinigungsangebote.',
     listingTitle: 'Leistungsverzeichnis für Gebäudereinigung erstellen',
-    listingDescription:
-      'Flächen, Tätigkeiten, Intervalle und Qualitätsziele so beschreiben, dass Anbieter auf derselben Grundlage kalkulieren.',
     cluster: 'ausschreiben-vergleichen',
     topic: 'Leistungsverzeichnis',
     format: 'Leitfaden',
-    readingMinutes: 9,
+    readingMinutes: 4,
     audiences: ['Facility Management', 'Einkauf'],
     decisionQuestion: 'Wie wird aus einem Bedarf eine eindeutige und kontrollierbare Leistungsbeschreibung?',
     related: ['checkliste-reinigungsangebot', 'reinigungsfirma-wechseln-checkliste-tipps'],
@@ -332,12 +319,10 @@ export const EDITORIAL_ARTICLES = {
     description:
       'Orientierung zu Reinigung, Dokumentation, Brandschutz und Hygiene bei Abluftanlagen gewerblicher Küchen.',
     listingTitle: 'Küchenabluft nach VDI 2052 prüfen und dokumentieren',
-    listingDescription:
-      'Belastung, Anlagenzustand und Vorgaben in eine nachvollziehbare Prüfung, Reinigung und Dokumentation überführen.',
     cluster: 'qualitaet-compliance',
     topic: 'Hygiene & Brandschutz',
     format: 'Leitfaden',
-    readingMinutes: 8,
+    readingMinutes: 5,
     audiences: ['Facility Management', 'Geschäftsführung'],
     decisionQuestion: 'Welche Prüf- und Nachweisschritte sind für die konkrete Küchenabluftanlage relevant?',
     related: ['iso-9001-iso-14001-gebaeudereinigung-unternehmen', 'industrie-produktionsreinigung-ohne-prozessstoerung'],
@@ -366,12 +351,10 @@ export const EDITORIAL_ARTICLES = {
     description:
       'Orientierung zur Rolle von Qualitäts- und Umweltmanagementsystemen bei der Auswahl eines Reinigungsdienstleisters.',
     listingTitle: 'ISO 9001 und ISO 14001 bei Anbietern einordnen',
-    listingDescription:
-      'Zertifikat, Geltungsbereich und gelebte Prozesse prüfen. Ein Managementsystem belegt noch kein Reinigungsergebnis.',
     cluster: 'qualitaet-compliance',
     topic: 'Qualität & Compliance',
     format: 'Leitfaden',
-    readingMinutes: 7,
+    readingMinutes: 4,
     audiences: ['Einkauf', 'Geschäftsführung', 'Facility Management'],
     decisionQuestion: 'Was belegt ein Zertifikat, und welche Nachweise sollten Auftraggeber zusätzlich prüfen?',
     related: ['checkliste-reinigungsangebot', 'kuechenabluftreinigung-vdi-2052-pflicht-ablauf-nachweis'],
@@ -405,12 +388,10 @@ export const EDITORIAL_ARTICLES = {
     description:
       'Orientierung zu Rechtsgrundlagen in Baden-Württemberg, Verkehrssicherung auf Gehweg, Zufahrt und Parkplatz sowie zur Übertragung an einen Winterdienst.',
     listingTitle: 'Räum- und Streupflicht auf Betriebsflächen organisieren',
-    listingDescription:
-      'Gehweg, Zufahrt und Parkplatz zuordnen, den Winterdienst vertraglich beauftragen, Kontrollen einplanen und jeden Einsatz nachvollziehbar dokumentieren.',
     cluster: 'qualitaet-compliance',
     topic: 'Winterdienst & Haftung',
     format: 'Leitfaden',
-    readingMinutes: 9,
+    readingMinutes: 8,
     audiences: ['Facility Management', 'Geschäftsführung'],
     decisionQuestion:
       'Welche Flächen müssen wir im Winter sichern, und was bleibt nach der Übertragung an einen Winterdienst bei uns?',
@@ -474,37 +455,40 @@ export const EDITORIAL_ARTICLES = {
   },
   'mindestlohn-gebaeudereinigung': {
     slug: 'mindestlohn-gebaeudereinigung',
-    headline: 'Mindestlohn in der Gebäudereinigung 2027: Was ab Januar gilt',
+    headline: 'Mindestlohn in der Gebäudereinigung 2027: Was jetzt gilt',
     description:
-      'Der Branchenmindestlohn läuft Ende 2026 aus, ab Januar 2027 gilt der gesetzliche Mindestlohn. Stand der Tarifrunde und Folgen für Beschäftigte, Stundensätze und Verträge.',
-    listingTitle: 'Mindestlohn Gebäudereinigung 2027: Was ab Januar gilt',
-    listingDescription:
-      'Warum der Branchenmindestlohn wegfällt, was ab Januar 2027 gilt und wie Auftraggeber Preisanpassung und Haftung einordnen.',
+      'Seit Januar 2027 gilt der gesetzliche Mindestlohn von 14,60 Euro, der Branchenmindestlohn ist ausgelaufen. Stand der Tarifrunde und Folgen für Beschäftigte, Stundensätze und Verträge.',
+    listingTitle: 'Mindestlohn Gebäudereinigung 2027: Was jetzt gilt',
     cluster: 'planen-kalkulieren',
     topic: 'Lohn & Tarif',
     format: 'Leitfaden',
-    readingMinutes: 8,
+    readingMinutes: 9,
     audiences: ['Einkauf', 'Geschäftsführung'],
     decisionQuestion:
       'Welche Lohnuntergrenzen gelten, und wie wirken sich Änderungen 2027 auf laufende Reinigungsverträge aus?',
     related: ['was-kostet-gebaeudereinigung-stundensatz-preise', 'checkliste-reinigungsangebot'],
     image: '/images/ahad/karriere.webp',
     datePublished: '2026-10-18',
-    dateModified: '2026-12-23',
+    dateModified: '2026-12-31',
     changeLog: [
       {
+        date: '2026-12-31',
+        text: 'Auf den Stand ab 1. Januar 2027 gebracht. Ergänzt: Lohn für Arbeit aus 2026, bestehende Arbeitsverträge und die angekündigten Warnstreiks. Berichtigt: Der Branchenmindestlohn galt als Untergrenze auch für die Lohngruppen 2 bis 4 und ab Lohngruppe 7.',
+        sectionId: 'gesetzlicher-mindestlohn-2027',
+      },
+      {
         date: '2026-12-23',
-        text: 'Vierte Verhandlungsrunde ergänzt: am 8. Dezember 2026 gescheitert. Der Branchenmindestlohn läuft am 31. Dezember 2026 aus, ab Januar gelten 14,60 Euro. Neu sind die Antworten zu bestehenden Löhnen und möglichen Streiks.',
+        text: 'Vierte Verhandlungsrunde ergänzt: am 8. Dezember 2026 gescheitert. Neu sind die Antworten zu bestehenden Löhnen und möglichen Streiks.',
         sectionId: 'tarifrunde-2027',
       },
       {
         date: '2026-11-27',
-        text: 'Zweite und dritte Verhandlungsrunde ergänzt (22.\u00a0Oktober und 3.\u00a0November 2026, beide ohne Einigung). Neu ist das Angebot der Arbeitgeber: 15,30\u00a0Euro in Lohngruppe\u00a01 ab Mai 2027.',
+        text: 'Zweite und dritte Verhandlungsrunde ergänzt (22.\u00a0Oktober und 3.\u00a0November 2026, beide ohne Einigung).',
         sectionId: 'tarifrunde-2027',
       },
       {
         date: '2026-10-18',
-        text: 'Beitrag veröffentlicht, mit dem Stand nach der ersten Verhandlungsrunde vom 9.\u00a0September 2026.',
+        text: 'Leitfaden veröffentlicht, mit dem Stand nach der ersten Verhandlungsrunde vom 9.\u00a0September 2026.',
       },
     ],
     sources: [
@@ -512,43 +496,43 @@ export const EDITORIAL_ARTICLES = {
         'Zehnte Verordnung über zwingende Arbeitsbedingungen in der Gebäudereinigung (10. GebäudeArbbV)',
         'Bundesministerium für Arbeit und Soziales',
         'https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/zehnte-verordnung-zwingende-arbeitsbedingungen-gebaeudereinigung.html',
-        CHECKED_2026_10,
+        '2026-12-31',
       ),
       official(
         '§ 1 MiLoV5 – Höhe des Mindestlohns ab 1. Januar 2026 und 1. Januar 2027',
         'Bundesministerium der Justiz / Bundesamt für Justiz',
         'https://www.gesetze-im-internet.de/milov5/__1.html',
-        CHECKED_2026_10,
+        '2026-12-31',
       ),
       official(
         '§ 13 MiLoG – Haftung des Auftraggebers',
         'Bundesministerium der Justiz / Bundesamt für Justiz',
         'https://www.gesetze-im-internet.de/milog/__13.html',
-        CHECKED_2026_10,
+        '2026-12-31',
       ),
       official(
         '§ 14 AEntG – Haftung des Auftraggebers',
         'Bundesministerium der Justiz / Bundesamt für Justiz',
         'https://www.gesetze-im-internet.de/aentg_2009/__14.html',
-        CHECKED_2026_10,
+        '2026-12-31',
       ),
       official(
         '§ 21 MiLoG – Bußgeldvorschriften',
         'Bundesministerium der Justiz / Bundesamt für Justiz',
         'https://www.gesetze-im-internet.de/milog/__21.html',
-        CHECKED_2026_10,
+        '2026-12-31',
       ),
       official(
         'Haftung des Auftraggebers bei Mindestarbeitsbedingungen',
         'Zoll online, Generalzolldirektion',
         'https://www.zoll.de/DE/Fachthemen/Arbeit/Mindestarbeitsbedingungen/Haftung-Auftraggebers/haftung-auftraggebers_node.html',
-        CHECKED_2026_10,
+        '2026-12-31',
       ),
       official(
         'BAG, Urteil vom 16. Oktober 2019 – 5 AZR 241/18 (Unternehmerbegriff der Auftraggeberhaftung)',
         'Bundesarbeitsgericht',
         'https://www.bundesarbeitsgericht.de/entscheidung/5-azr-241-18/',
-        CHECKED_2026_10,
+        '2026-12-31',
       ),
       official(
         '§ 1 PrKG – Preisklauselverbot und Kostenelementeklauseln',
@@ -560,47 +544,77 @@ export const EDITORIAL_ARTICLES = {
         'Reinigungsarbeit wird unter Wert verkauft (erste Verhandlungsrunde 2026)',
         'IG Bauen-Agrar-Umwelt',
         'https://igbau.de/Reinigungsarbeit-wird-unter-Wert-verkauft.html',
-        CHECKED_2026_10,
+        '2026-12-31',
       ),
       guidance(
         'Gebäudereiniger: Arbeitgeber lehnen 13-Prozent-Forderung ab',
         'Deutsche Handwerks Zeitung',
         'https://www.deutsche-handwerks-zeitung.de/gebaeudereiniger-arbeitgeber-lehnen-13-prozent-forderung-ab-383375/',
-        CHECKED_2026_10,
+        '2026-12-31',
       ),
       guidance(
         'IG BAU lehnt erstes Arbeitgeberangebot in der Gebäudereinigung ab (2. Runde, 22. Oktober 2026)',
         'IG Bauen-Agrar-Umwelt',
         'https://igbau.de/IG-BAU-lehnt-erstes-Arbeitgeberangebot-in-der-Gebaeudereinigung-ab.html',
-        '2026-11-27',
+        '2026-12-31',
       ),
       guidance(
         'Presseinformation zur dritten Tarifrunde im Gebäudereiniger-Handwerk (3. November 2026)',
         'Bundesinnungsverband des Gebäudereiniger-Handwerks',
         'https://www.die-gebaeudedienstleister.de/wp-content/uploads/2026/11/261104_PM_Dritte-Tarifrunde-im-Gebaeudereiniger_Handwerk-1.pdf',
-        '2026-11-27',
+        '2026-12-31',
       ),
       guidance(
         'Gebäudereiniger: Dritte Tarifverhandlung endet ergebnislos',
         'Deutsches Handwerksblatt',
         'https://www.handwerksblatt.de/betriebsfuehrung/gebaeudereiniger-dritte-tarifverhandlung-endet-ergebnislos',
-        '2026-11-27',
+        '2026-12-31',
       ),
       official(
         '§ 4 TVG – Wirkung der Rechtsnormen (Absatz 5: Weitergeltung nach Ablauf)',
         'Bundesministerium der Justiz / Bundesamt für Justiz',
         'https://www.gesetze-im-internet.de/tvg/__4.html',
-        '2026-12-23',
+        '2026-12-31',
+      ),
+      official(
+        'BAG, Urteil vom 27. September 2017 – 4 AZR 630/15 (Weitergeltung nur für schon vorher Tarifgebundene)',
+        'Bundesarbeitsgericht',
+        'https://www.bundesarbeitsgericht.de/entscheidung/4-azr-630-15/',
+        '2026-12-31',
+      ),
+      official(
+        '§ 2 TV Mindestlohn Gebäudereinigung 2024 – Lohngruppen, Fälligkeit und Frist',
+        'Bundesministerium der Justiz / Bundesamt für Justiz',
+        'https://www.gesetze-im-internet.de/tvmindestlohngeb_ude_2024/__2.html',
+        '2026-12-31',
+      ),
+      guidance(
+        'Was gilt noch, wenn der Tarifvertrag ausläuft? (Löhne bestehender Verträge, Verweis auf den Tarifvertrag)',
+        'Deutsche Handwerks Zeitung',
+        'https://www.deutsche-handwerks-zeitung.de/tarifvertrag-ausgelaufen-was-gilt-385155/',
+        '2026-12-31',
+      ),
+      guidance(
+        'Presseinformation zur vierten Tarifrunde im Gebäudereiniger-Handwerk (8. Dezember 2026)',
+        'Bundesinnungsverband des Gebäudereiniger-Handwerks',
+        'https://www.die-gebaeudedienstleister.de/wp-content/uploads/2026/12/261208_PM_Keine-Tarifeinigung.pdf',
+        '2026-12-31',
       ),
       guidance(
         'Gebäudereiniger ohne Tarifvertrag: Branchenmindestlohn fällt weg (4. Runde, 8. Dezember 2026)',
         'Deutsche Handwerks Zeitung',
         'https://www.deutsche-handwerks-zeitung.de/gebaeudereiniger-ohne-tarifvertrag-branchenmindestlohn-faellt-weg-387597/',
-        '2026-12-23',
+        '2026-12-31',
+      ),
+      guidance(
+        'Tarifjahr 2027: Streiks sind so gut wie sicher (Warnstreiks in der Gebäudereinigung, 23. Dezember 2026)',
+        'dpa / news.de',
+        'https://www.news.de/wirtschaft/860293114/tarifjahr-2027-streiks-sind-so-gut-wie-sicher-wirtschaft-news-der-dpa-aktuell-zu-tarifen-gewerkschaft-und-dienstleistung/1/',
+        '2026-12-31',
       ),
     ],
     orientationNote:
-      'Redaktionsstand 23. Dezember 2026: Die Zehnte Verordnung über zwingende Arbeitsbedingungen in der Gebäudereinigung läuft am 31. Dezember 2026 aus. Die vierte Verhandlungsrunde endete am 8. Dezember 2026 ohne Ergebnis, ein Tarifabschluss für 2027 lag nicht vor. Lohn-, Vertrags- und Haftungsfragen sind im Einzelfall rechtlich zu prüfen; der Beitrag ist keine Rechtsberatung.',
+      'Redaktionsstand 31. Dezember 2026. Lohn-, Vertrags- und Haftungsfragen sind im Einzelfall rechtlich zu prüfen; der Leitfaden ist keine Rechtsberatung.',
     reviewer: noReviewer,
   },
 } as const satisfies Record<EditorialArticleSlug, EditorialArticle>;
@@ -615,27 +629,23 @@ export const EDITORIAL_CLUSTER_ORDER: readonly EditorialClusterKey[] = [
 export const EDITORIAL_CLUSTERS = {
   'planen-kalkulieren': {
     title: 'Bedarf planen & Kosten verstehen',
-    shortTitle: 'Planen & kalkulieren',
-    description: 'Intervalle, Leistungswerte und Kostenannahmen für die Budget- und Bedarfsplanung einordnen.',
+    shortTitle: 'Bedarf & Kosten',
   },
   'ausschreiben-vergleichen': {
     title: 'Leistungen ausschreiben & Angebote vergleichen',
-    shortTitle: 'Ausschreiben & vergleichen',
-    description: 'Eine gemeinsame Leistungsgrundlage schaffen und Angebote nach festen Kriterien prüfen.',
+    shortTitle: 'Ausschreibung & Vergleich',
   },
   'wechsel-betrieb': {
-    title: 'Anbieterwechsel & laufenden Betrieb sichern',
-    shortTitle: 'Wechsel & Betrieb',
-    description: 'Übergänge, Zuständigkeiten und Reinigung im laufenden Betrieb planen.',
+    title: 'Anbieter wechseln & laufenden Betrieb sichern',
+    shortTitle: 'Anbieterwechsel & Betrieb',
   },
   'qualitaet-compliance': {
-    title: 'Qualität, Nachweise & Compliance prüfen',
-    shortTitle: 'Qualität & Compliance',
-    description: 'Normen, Zertifikate und technische Anforderungen in prüfbare Nachweise übersetzen.',
+    title: 'Qualität & Nachweise prüfen',
+    shortTitle: 'Qualität & Nachweise',
   },
 } as const satisfies Record<
   EditorialClusterKey,
-  { title: string; shortTitle: string; description: string }
+  { title: string; shortTitle: string }
 >;
 
 export const EDITORIAL_ARTICLE_LIST: readonly EditorialArticle[] = Object.values(EDITORIAL_ARTICLES);
@@ -655,6 +665,7 @@ export const EDITORIAL_SECTIONS = {
     { id: 'wechsel-planen', label: 'Wechsel planen' },
     { id: 'angebote-vergleichen', label: 'Angebote vergleichen' },
     { id: 'uebergabe-sichern', label: 'Übergabe sichern' },
+    { id: 'faq', label: 'Häufige Fragen' },
   ],
   'checkliste-reinigungsangebot': [
     { id: 'objektdaten', label: 'Objektdaten' },
@@ -662,42 +673,49 @@ export const EDITORIAL_SECTIONS = {
     { id: 'angebote-vergleichen', label: 'Angebote vergleichen' },
     { id: 'anbieter-pruefen', label: 'Anbieter prüfen' },
     { id: 'zusammenarbeit-regeln', label: 'Zusammenarbeit regeln' },
+    { id: 'bietermatrix', label: 'Bietermatrix' },
   ],
   'industrie-produktionsreinigung-ohne-prozessstoerung': [
     { id: 'prozessabstimmung', label: 'Prozesse abstimmen' },
     { id: 'schutzmassnahmen', label: 'Schutzmaßnahmen' },
     { id: 'reinigungsfenster', label: 'Reinigungsfenster planen' },
     { id: 'verfahren-auswaehlen', label: 'Verfahren auswählen' },
+    { id: 'faq', label: 'Häufige Fragen' },
   ],
   'unterhaltsreinigung-unternehmen-reinigungsintervalle': [
-    { id: 'intervalllogik', label: 'Intervalllogik' },
-    { id: 'orientierungswerte', label: 'Orientierungswerte' },
-    { id: 'kostenwirkung', label: 'Kostenwirkung' },
+    { id: 'intervalllogik', label: 'Fest oder nach Bedarf' },
+    { id: 'orientierungswerte', label: 'Planung nach Bereich' },
+    { id: 'kostenwirkung', label: 'Turnus und Stundenbedarf' },
     { id: 'reinigungsplan', label: 'Reinigungsplan erstellen' },
+    { id: 'faq', label: 'Häufige Fragen' },
   ],
   'was-kostet-gebaeudereinigung-stundensatz-preise': [
     { id: 'kostenbestandteile', label: 'Kostenbestandteile' },
     { id: 'leistungswert', label: 'Leistungswert & m²-Preis' },
     { id: 'rechenbeispiel', label: 'Rechenbeispiel' },
     { id: 'preistreiber', label: 'Preistreiber' },
+    { id: 'faq', label: 'Häufige Fragen' },
   ],
   'leistungsverzeichnis-gebaeudereinigung-erstellen': [
     { id: 'lv-grundlagen', label: 'Grundlagen' },
-    { id: 'leistungsmodelle', label: 'Leistungsmodelle' },
+    { id: 'leistungsmodelle', label: 'Verrichtung oder Ergebnis' },
     { id: 'lv-bestandteile', label: 'Bestandteile' },
     { id: 'lv-erstellen', label: 'Schritt für Schritt' },
+    { id: 'faq', label: 'Häufige Fragen' },
   ],
   'kuechenabluftreinigung-vdi-2052-pflicht-ablauf-nachweis': [
     { id: 'vdi-einordnung', label: 'VDI 2052 einordnen' },
     { id: 'intervall-festlegen', label: 'Intervall festlegen' },
     { id: 'reinigungsablauf', label: 'Reinigungsablauf' },
     { id: 'nachweis', label: 'Nachweis dokumentieren' },
+    { id: 'faq', label: 'Häufige Fragen' },
   ],
   'iso-9001-iso-14001-gebaeudereinigung-unternehmen': [
     { id: 'iso-9001-einordnen', label: 'ISO 9001 einordnen' },
     { id: 'normen-vergleichen', label: 'Normen vergleichen' },
     { id: 'beschaffung', label: 'In der Beschaffung nutzen' },
     { id: 'zertifikat-pruefen', label: 'Zertifikat prüfen' },
+    { id: 'faq', label: 'Häufige Fragen' },
   ],
   'raeum-und-streupflicht-unternehmen': [
     { id: 'rechtsgrundlagen-bw', label: 'Rechtsgrundlagen in Baden-Württemberg' },
@@ -705,13 +723,15 @@ export const EDITORIAL_SECTIONS = {
     { id: 'zeiten-streumittel', label: 'Zeiten und Streumittel' },
     { id: 'winterdienst-beauftragen', label: 'Pflicht übertragen' },
     { id: 'einsatzprotokoll-vertrag', label: 'Einsatzprotokoll & Vertrag' },
+    { id: 'faq', label: 'Häufige Fragen' },
   ],
   'mindestlohn-gebaeudereinigung': [
+    { id: 'gesetzlicher-mindestlohn-2027', label: 'Gesetzlicher Mindestlohn 2027' },
     { id: 'branchenmindestlohn-2026', label: 'Branchenmindestlohn 2026' },
     { id: 'tarifrunde-2027', label: 'Tarifrunde für 2027' },
-    { id: 'gesetzlicher-mindestlohn-2027', label: 'Gesetzlicher Mindestlohn 2027' },
     { id: 'stundensaetze-vertraege', label: 'Stundensätze & Verträge' },
     { id: 'auftraggeberhaftung', label: 'Auftraggeberhaftung' },
+    { id: 'faq', label: 'Häufige Fragen' },
   ],
 } as const satisfies Record<EditorialArticleSlug, readonly EditorialSectionLink[]>;
 

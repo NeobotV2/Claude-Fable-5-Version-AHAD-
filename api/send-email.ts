@@ -6,6 +6,7 @@
 import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { FieldValue, Timestamp, type DocumentReference } from 'firebase-admin/firestore';
 import { Resend } from 'resend';
+import { adminLink } from './_lib/admin-link.js';
 import { getAdminFirestore, StorageNotConfiguredError } from './_lib/firebase-admin.js';
 import { confirmationFor, confirmationSender } from './_lib/lead-confirmation.js';
 import {
@@ -136,17 +137,21 @@ function row(label: string, value: unknown): string {
   return `<p style="margin:4px 0"><strong>${esc(label)}:</strong> ${esc(rendered)}</p>`;
 }
 
-function wrap(title: string, color: string, inner: string, source: string, requestId: string, notice = ''): string {
+/** Zusätze zur Mail: ein Warnhinweis oben, ein Link zum gespeicherten Eingang unten. */
+type MailExtras = { notice?: string; link?: string };
+
+function wrap(title: string, color: string, inner: string, source: string, requestId: string, { notice, link }: MailExtras): string {
   return `<div style="font-family:sans-serif;padding:20px;color:#333">
     ${notice ? `<p style="background:#fff4e5;border:1px solid #f0b46c;padding:12px;border-radius:6px;margin:0 0 16px">${esc(notice)}</p>` : ''}
     <h2 style="color:${color}">${esc(title)}</h2>
     ${inner}
+    ${link ? `<p style="margin:16px 0 0"><a href="${esc(link)}">Im Admin-Bereich öffnen</a></p>` : ''}
     <hr style="border:1px solid #eee;margin:20px 0"/>
     <p style="font-size:12px;color:#666">Quelle: ${esc(source)} · Vorgang: ${esc(requestId)}</p>
   </div>`;
 }
 
-function emailFor(lead: ValidLead, requestId: string, notice = ''): { subject: string; html: string; replyTo?: string } {
+function emailFor(lead: ValidLead, requestId: string, extras: MailExtras = {}): { subject: string; html: string; replyTo?: string } {
   if (lead.type === 'contact') {
     const data = lead.data;
     return {
@@ -154,7 +159,7 @@ function emailFor(lead: ValidLead, requestId: string, notice = ''): { subject: s
       html: wrap('Neue Kontaktanfrage', '#004888',
         row('Name', data.contactPerson) + row('Firma', data.company) + row('E-Mail', data.email) +
         row('Telefon', data.phone) + row('Leistung', data.serviceType) + row('Nachricht', data.message),
-        'AHAD-Kontaktformular', requestId, notice),
+        'AHAD-Kontaktformular', requestId, extras),
       ...(data.email ? { replyTo: data.email } : {}),
     };
   }
@@ -173,11 +178,11 @@ function emailFor(lead: ValidLead, requestId: string, notice = ''): { subject: s
         row('Produktions-/Schichtbetrieb', details.productionMode) +
         row('Bauphase / Übergabetermin', details.constructionPhase) +
         row('Winterdienst: Flächen / Bereitschaft', details.winterAreaType) +
-        row('Hygiene-/Dokumentationsanforderungen', details.specialRequirements) +
+        row('Besonderheiten', details.specialRequirements) +
         row('Gewünschter Start', details.desiredStart) +
         row('Zeitfenster für die Besichtigung', data.preferredTime) +
         attributionRows(data.attribution),
-        'AHAD-Angebots-Funnel', requestId, notice),
+        'AHAD-Angebots-Funnel', requestId, extras),
       ...(data.email ? { replyTo: data.email } : {}),
     };
   }
@@ -188,10 +193,10 @@ function emailFor(lead: ValidLead, requestId: string, notice = ''): { subject: s
     html: wrap('Neue Bewerbung', '#005332',
       row('Name', data.name) + row('Telefon', data.phone) + row('Stelle', data.jobType) +
       row('Bereich', data.department) + row('Stellenprofil', data.jobId) + row('Erfahrung', data.experience) +
-      row('Startdatum', data.startDate) + row('Mobilität', data.mobility) + row('Standort', data.location) +
-      row('Sprache', data.language) + row('WhatsApp erlaubt', data.whatsappOptIn ? 'Ja' : 'Nein') +
+      row('Startdatum', data.startDate) + row('Mobilität', data.mobility === 'Nur in' ? 'Nur in der Nähe des Wohnorts' : data.mobility) +
+      row('Wohnort', data.location) + row('Sprache', data.language) + row('WhatsApp erlaubt', data.whatsappOptIn ? 'Ja' : 'Nein') +
       row('Formular-URL', data.sourcePath) + attributionRows(data.attribution),
-      'AHAD-Karriere-Funnel', requestId, notice),
+      'AHAD-Karriere-Funnel', requestId, extras),
   };
 }
 
@@ -306,14 +311,14 @@ type NotifyResult = { sent: boolean; providerId?: string; status: 'sent' | 'not_
 async function notify(
   lead: ValidLead,
   requestId: string,
-  options: { reference?: string; notice?: string; subjectPrefix?: string; idempotencyKey?: string } = {},
+  options: MailExtras & { reference?: string; subjectPrefix?: string; idempotencyKey?: string } = {},
 ): Promise<NotifyResult> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey) {
     console.error('Lead notification skipped: RESEND_API_KEY ist nicht konfiguriert', { requestId });
     return { sent: false, status: 'not_configured' };
   }
-  const message = emailFor(lead, options.reference ?? requestId, options.notice);
+  const message = emailFor(lead, options.reference ?? requestId, options);
   if (options.subjectPrefix) message.subject = `${options.subjectPrefix}${message.subject}`;
   const to = (process.env.LEAD_TO || 'info@ahad-cleaning.de').split(',').map((value) => value.trim()).filter(Boolean);
   const from = process.env.RESEND_FROM || 'AHAD Cleaning <onboarding@resend.dev>';
@@ -367,7 +372,7 @@ async function sendConfirmation(lead: ValidLead, requestId: string): Promise<boo
 async function deliverNotification(lead: ValidLead, leadRef: DocumentReference, requestId: string): Promise<boolean> {
   let notification: NotifyResult;
   try {
-    notification = await notify(lead, requestId);
+    notification = await notify(lead, requestId, { link: adminLink(lead.type, leadRef.id) });
   } catch (error) {
     console.error('Lead notification failed', { requestId, error: error instanceof Error ? error.name : 'unknown' });
     notification = { sent: false, status: 'failed' };

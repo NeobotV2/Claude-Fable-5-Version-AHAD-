@@ -1,56 +1,26 @@
-import {
-  LayoutDashboard,
-  Factory,
-  Building2,
-  HardHat,
-  Microscope,
-  Sparkles,
-  Snowflake,
-  Wind,
-  Flame,
-  Droplets,
-  Shield,
-  ClipboardCheck,
-  Clock,
-  Users,
-  FileCheck2,
-  Gauge,
-  BadgeCheck,
-  AlarmClockCheck,
-} from 'lucide-react';
 import { IMG } from '@/lib/images';
 import type { FAQItem } from '@/components/ui/Accordion';
-import type { ReactNode } from 'react';
-
-export interface ServiceHighlight {
-  icon: ReactNode;
-  title: string;
-  text: string;
-}
 
 export interface ServiceData {
   slug: string;
-  /** Zeigt auf der Detailseite einen Telefon-zuerst-Banner für kurzfristige Einsätze. */
-  expressBanner?: boolean;
+  /** Weist im Seitenkopf darauf hin, dass man bei dringendem Bedarf am besten anruft. */
+  urgentCall?: boolean;
   path: string;
   name: string;
-  tag: string;
-  /** Ein-Zeilen-Teaser für kompakte Karten (Startseite, Menüs). */
+  /** Eine Zeile für Listen (Übersicht, Startseite). */
   short: string;
   heroTitle: string;
   heroLead: string;
   seoTitle: string;
   seoDescription: string;
   keywords: string;
-  icon: ReactNode;
   image: string;
-  detailImage: string;
-  highlights: ServiceHighlight[];
+  /** Nur, wenn das Foto diese Arbeit zeigt. */
+  detailImage?: string;
   scopeTitle: string;
-  scopeIntro: string;
+  /** Nur, wenn der Satz mehr sagt als Einleitung und Liste. */
+  scopeIntro?: string;
   scope: string[];
-  /** Vertiefende Seiten zu einzelnen Arbeiten (interne Verlinkung). */
-  detailLinks?: { label: string; to: string }[];
   faqs: FAQItem[];
   ctaTitle: string;
   ctaLead: string;
@@ -59,10 +29,9 @@ export interface ServiceData {
 export const SERVICES: ServiceData[] = [
   {
     slug: 'unterhaltsreinigung',
-    short: 'Büros & Objekte nach festem Plan',
+    short: 'Büros, Flure und Sanitärräume nach festem Plan',
     path: '/leistungen/unterhaltsreinigung',
     name: 'Unterhaltsreinigung',
-    tag: 'Laufende Reinigung',
     heroTitle: 'Unterhaltsreinigung für Büros, Verwaltung und Gewerbe',
     heroLead:
       'Unterhaltsreinigung ist die regelmäßige Reinigung von Büros, Verwaltungs- und Gewerbeflächen in festen Intervallen, zum Beispiel täglich oder zweimal pro Woche. AHAD Cleaning übernimmt sie für Unternehmen in Villingen-Schwenningen, am Bodensee und im Raum Stuttgart: mit festem Team, eigener Objektleitung und dokumentierten Kontrollen.',
@@ -70,42 +39,21 @@ export const SERVICES: ServiceData[] = [
     seoDescription:
       'Unterhaltsreinigung und Büroreinigung für Unternehmen in Villingen-Schwenningen und Region: feste Teams, eigene Objektleitung, dokumentierte Kontrollen.',
     keywords: 'Unterhaltsreinigung Unternehmen, Büroreinigung, Gebäudereinigung Villingen-Schwenningen, Reinigungsfirma Büro',
-    icon: <LayoutDashboard className="w-6 h-6" />,
     image: IMG.unterhaltsreinigung,
     detailImage: IMG.unterhaltDetail,
-    highlights: [
-      {
-        icon: <Users className="w-7 h-7 text-brand" />,
-        title: 'Feste Teams & Objektleitung',
-        text: 'Eingespielte Reinigungsteams und eine feste Objektleitung, die Ihr Objekt kennt.',
-      },
-      {
-        icon: <ClipboardCheck className="w-7 h-7 text-accent" />,
-        title: 'Digitale Qualitätskontrolle',
-        text: 'Checklisten, Kontrollen und Reports dokumentieren wir digital. Sie sehen, was erledigt wurde.',
-      },
-      {
-        icon: <AlarmClockCheck className="w-7 h-7 text-brand" />,
-        title: 'Intervalle nach Nutzung',
-        text: 'Wir legen die Reinigungspläne danach fest, wie Ihre Flächen tatsächlich genutzt werden.',
-      },
-    ],
-    scopeTitle: 'Was wir regelmäßig reinigen',
-    scopeIntro:
-      'Empfang, Büros, Besprechungsräume und Sanitärbereiche: Für jeden Bereich legen wir Standard und Intervall fest und weisen nach, dass beides eingehalten wird.',
+    scopeTitle: 'Was zur Unterhaltsreinigung gehört',
     scope: [
-      'Reinigungspläne & Leistungsverzeichnisse für Ihr Objekt',
+      'Reinigungsplan und Leistungsverzeichnis für Ihr Objekt',
       'Büro-, Empfangs- und Besprechungsbereiche',
-      'Sanitär- und Sozialräume mit Hygienestandard',
-      'Treppenhäuser, Verkehrsflächen & Aufzüge',
-      'Versorgung mit Verbrauchsmaterial auf Wunsch',
-      'Digitale Leistungsnachweise & Reports',
+      'Sanitär- und Sozialräume',
+      'Treppenhäuser, Verkehrsflächen und Aufzüge',
+      'Digitale Leistungsnachweise',
     ],
     faqs: [
       {
         question: 'Wie werden die Reinigungsintervalle festgelegt?',
         answer:
-          'Nach einer Begehung vor Ort legen wir Intervalle und Leistungsverzeichnis danach fest, wie Ihre Flächen tatsächlich genutzt werden. Sie bezahlen nur die Leistung, die gebraucht wird.',
+          'Nach der Besichtigung legen wir Intervalle und Leistungsverzeichnis danach fest, wie Ihre Flächen tatsächlich genutzt werden. Sie bezahlen nur die Leistung, die gebraucht wird.',
       },
       {
         question: 'Was passiert bei Reklamationen?',
@@ -119,66 +67,41 @@ export const SERVICES: ServiceData[] = [
       },
     ],
     ctaTitle: 'Unterhaltsreinigung anfragen',
-    ctaLead: 'Wir besichtigen Ihr Objekt zu einem abgestimmten Termin. Danach erhalten Sie unser Angebot.',
+    ctaLead: 'Bei der Besichtigung legen wir Räume, Rhythmus und Zeiten fest. Danach erhalten Sie unser Angebot.',
   },
   {
     slug: 'industrie-produktionsreinigung',
-    short: 'Reinigung im laufenden Betrieb',
+    short: 'Hallen und Lager im laufenden Betrieb',
     path: '/leistungen/industrie-produktionsreinigung',
     name: 'Industrie- & Produktionsreinigung',
-    tag: 'Schichtbetrieb',
     heroTitle: 'Industriereinigung im laufenden Betrieb',
     heroLead:
-      'Industriereinigung ist die Reinigung von Produktionshallen, Maschinen, Anlagen und Logistikflächen. AHAD Cleaning arbeitet dabei nach Ihrem Schichtplan, sodass die Produktion weiterläuft: UVV-konform, auditfähig dokumentiert und mit festen Eskalationswegen.',
+      'Industriereinigung ist die Reinigung von Produktionshallen, Maschinen, Anlagen und Logistikflächen. AHAD Cleaning arbeitet dabei nach Ihrem Schichtplan, sodass die Produktion weiterläuft: nach den Unfallverhütungsvorschriften (UVV), mit Nachweisen für Ihre Audits und fester Objektleitung.',
     seoTitle: 'Industriereinigung im laufenden Betrieb | AHAD Cleaning',
     seoDescription:
       'Industriereinigung im laufenden Betrieb: Produktionshallen, Hallenböden und Logistikflächen schichtbegleitend, UVV-konform und für Audits dokumentiert.',
     keywords: 'Industriereinigung, Produktionsreinigung, Maschinenreinigung, Hallenreinigung, Industriereinigung Stuttgart',
-    icon: <Factory className="w-6 h-6" />,
     image: IMG.industrieFahrerin,
     detailImage: IMG.industrie,
-    highlights: [
-      {
-        icon: <Gauge className="w-7 h-7 text-brand" />,
-        title: 'Abgestimmt auf Ihren Schichtplan',
-        text: 'Schichtbegleitende Reinigung mit klarer Abstimmung auf Ihre Produktionsfenster und Taktzeiten.',
-      },
-      {
-        icon: <Shield className="w-7 h-7 text-accent" />,
-        title: 'UVV & Arbeitssicherheit',
-        text: 'Geschultes Personal, dokumentierte Unterweisungen und Einhaltung der geltenden Sicherheitsvorschriften.',
-      },
-      {
-        icon: <FileCheck2 className="w-7 h-7 text-brand" />,
-        title: 'Nachweise für Ihre Audits',
-        text: 'Wir dokumentieren jede Leistung, damit Sie die Nachweise in Kunden- und Zertifizierungsaudits vorlegen können.',
-      },
-    ],
     scopeTitle: 'Reinigung in Produktion und Logistik',
-    scopeIntro:
-      'Produktionshallen, Maschinen, Anlagen und Logistikflächen reinigen wir mit Verfahren, die zum Material und zu Ihrem Prozess passen.',
     scope: [
-      'Maschinen- & Anlagenreinigung nach Herstellervorgaben',
+      'Maschinen- und Anlagenreinigung nach Herstellervorgaben',
       'Hallenböden: Kehren, Schrubben, Entfetten',
-      'Schichtbegleitende & Stillstandsreinigung',
-      'Späne-, Öl- und Emulsionsmanagement',
+      'Reinigung während der Schicht',
+      'Entfernen von Spänen, Öl und Emulsion',
       'Hochdruck- und Spezialverfahren',
-      'Dokumentation für Audits & Zertifizierungen',
-    ],
-    detailLinks: [
-      { label: 'Maschinen- und Anlagenreinigung', to: '/leistungen/maschinenreinigung' },
-      { label: 'Stillstandsservice in Betriebsferien', to: '/leistungen/sonderreinigung-stillstandsservice' },
+      'Dokumentation für Audits und Zertifizierungen',
     ],
     faqs: [
       {
         question: 'Reinigen Sie im laufenden Betrieb?',
         answer:
-          'Ja. Unsere Teams richten sich nach Ihren Schicht- und Betriebszeiten und arbeiten in produktionsfreien Fenstern oder parallel in abgegrenzten Bereichen, ohne Ihre Abläufe zu stören.',
+          'Ja. Unsere Teams richten sich nach Ihren Schicht- und Betriebszeiten und arbeiten in produktionsfreien Zeiten oder parallel in abgegrenzten Bereichen, ohne Ihre Abläufe zu stören.',
       },
       {
         question: 'Wie stellen Sie Arbeitssicherheit sicher?',
         answer:
-          'Alle Mitarbeitenden sind sicherheitsunterwiesen, mit PSA ausgestattet und für die jeweiligen Anlagen geschult. Unterweisungen und Befähigungen dokumentieren wir. Auf Wunsch erhalten Sie alle Nachweise.',
+          'Alle Mitarbeitenden sind sicherheitsunterwiesen, mit persönlicher Schutzausrüstung (PSA) ausgestattet und für die jeweiligen Anlagen geschult. Unterweisungen und Befähigungen dokumentieren wir. Auf Wunsch erhalten Sie alle Nachweise.',
       },
       {
         question: 'Übernehmen Sie auch einmalige Grundreinigungen?',
@@ -187,14 +110,13 @@ export const SERVICES: ServiceData[] = [
       },
     ],
     ctaTitle: 'Reinigung im Schichtbetrieb besprechen',
-    ctaLead: 'Im persönlichen Gespräch klären wir Ihre Anforderungen und die nächsten Schritte.',
+    ctaLead: 'Bei der Besichtigung klären wir Schichtplan, Zeiten und Sicherheitsregeln.',
   },
   {
     slug: 'glas-fassadenreinigung',
-    short: 'Werterhalt der Gebäudehülle',
+    short: 'Fenster, Glasfronten, Fassaden und Sonnenschutz',
     path: '/leistungen/glas-fassadenreinigung',
     name: 'Glas- & Fassadenreinigung',
-    tag: 'Werterhalt',
     heroTitle: 'Fensterreinigung, Glas- und Fassadenreinigung für Gewerbe',
     heroLead:
       'Glas- und Fassadenreinigung umfasst Fenster, Glasfronten, Glasdächer und Fassaden von Gewerbeobjekten. AHAD Cleaning reinigt sie streifenfrei mit Osmose-Technik und geeigneten Höhenzugängen; das Verfahren richtet sich nach dem Material der Fassade.',
@@ -202,34 +124,13 @@ export const SERVICES: ServiceData[] = [
     seoDescription:
       'Fensterreinigung und Glasreinigung für Büros und Gewerbe in Villingen-Schwenningen und Region: Fenster, Rahmen, Glasfronten und Fassaden, mit Osmose-Technik.',
     keywords: 'Glasreinigung Unternehmen, Fassadenreinigung Gewerbe, Fensterreinigung Büro, Osmose Reinigung',
-    icon: <Building2 className="w-6 h-6" />,
     image: IMG.glasDetail,
     detailImage: IMG.glasfassade,
-    highlights: [
-      {
-        icon: <Sparkles className="w-7 h-7 text-brand" />,
-        title: 'Streifenfreie Sicht',
-        text: 'Wir reinigen Glasfronten und Fenster samt Rahmen und Einfassungen.',
-      },
-      {
-        icon: <Droplets className="w-7 h-7 text-accent" />,
-        title: 'Osmose-Technologie',
-        text: 'Entmineralisiertes Wasser trocknet ohne Rückstände und kommt ohne Reinigungsmittel aus.',
-      },
-      {
-        icon: <Shield className="w-7 h-7 text-brand" />,
-        title: 'Sichere Höhenzugänge',
-        text: 'Hubsteiger, Gerüst oder Industriekletterer, je nach Gebäude und nach UVV.',
-      },
-    ],
     scopeTitle: 'Glas, Fassade und Sonnenschutz',
-    scopeIntro:
-      'Glasarchitektur, Metallfassade, Eloxal oder historische Bausubstanz: Für jedes Material wählen wir ein Verfahren, das die Oberfläche nicht dauerhaft schädigt.',
     scope: [
-      'Glasfronten, Fenster & Glasdächer',
-      'Fassaden aus Metall, Stein, Putz & Eloxal',
-      'Jalousien, Lamellen & Sonnenschutzsysteme',
-      'Hubsteiger, Gerüst oder Industriekletterer',
+      'Glasfronten, Glasdächer und Fenster mit Rahmen',
+      'Fassaden aus Metall, Stein, Putz und Eloxal, auch an historischen Gebäuden',
+      'Jalousien, Lamellen und Sonnenschutzsysteme',
       'Osmose-Verfahren mit entmineralisiertem Wasser',
       'Feste Intervalle oder Einzelprojekte',
     ],
@@ -237,7 +138,7 @@ export const SERVICES: ServiceData[] = [
       {
         question: 'Wie oft sollte eine Glas- und Fassadenreinigung durchgeführt werden?',
         answer:
-          'Für Bürogebäude empfehlen wir eine Glasreinigung (innen und außen) mindestens 2- bis 4-mal jährlich. Die Fassadenreinigung hängt von Material und Umweltbelastung ab, ist aber meist alle 1 bis 3 Jahre sinnvoll, um den Werterhalt zu sichern.',
+          'Für Bürogebäude empfehlen wir eine Glasreinigung (innen und außen) 2- bis 4-mal jährlich. Die Fassadenreinigung hängt von Material und Umweltbelastung ab, ist aber meist alle 1 bis 3 Jahre sinnvoll, um den Werterhalt zu sichern.',
       },
       {
         question: 'Was ist das Osmose-Verfahren?',
@@ -251,14 +152,13 @@ export const SERVICES: ServiceData[] = [
       },
     ],
     ctaTitle: 'Glas- und Fassadenreinigung anfragen',
-    ctaLead: 'Wir sehen uns Ihr Gebäude zu einem abgestimmten Termin an und schicken Ihnen danach ein Angebot. Beides ist kostenfrei und unverbindlich.',
+    ctaLead: 'Nennen Sie uns Gebäude und ungefähre Glasfläche.',
   },
   {
     slug: 'baureinigung',
-    short: 'Bezugsfertig zum Übergabetermin',
+    short: 'Grob-, Fein- und Endreinigung',
     path: '/leistungen/baureinigung',
     name: 'Baureinigung',
-    tag: 'Zum Abnahmetermin',
     heroTitle: 'Baureinigung und Bauendreinigung zum Abnahmetermin',
     heroLead:
       'Baureinigung ist die Reinigung während und nach Bauarbeiten, von der Baugrob- bis zur Baufeinreinigung. AHAD Cleaning übernimmt alle Phasen bei Neubau, Umbau und Sanierung und übergibt besenrein oder bezugsfertig zum vereinbarten Termin.',
@@ -266,36 +166,16 @@ export const SERVICES: ServiceData[] = [
     seoDescription:
       'Baureinigung und Bauendreinigung in Baden-Württemberg: Baugrob-, Baufein- und Endreinigung vor der Übergabe, abgestimmt mit Bauleitung und Bauzeitenplan.',
     keywords: 'Baureinigung, Baufeinreinigung, Baugrobreinigung, Bauendreinigung, Baustellenreinigung',
-    icon: <HardHat className="w-6 h-6" />,
     image: IMG.baureinigung,
     detailImage: IMG.bauDetail,
-    highlights: [
-      {
-        icon: <Clock className="w-7 h-7 text-brand" />,
-        title: 'Terminorientierte Planung',
-        text: 'Wir stimmen Kapazitäten und Übergabepunkte mit Bauleitung und Gewerken auf den vereinbarten Termin ab.',
-      },
-      {
-        icon: <Users className="w-7 h-7 text-accent" />,
-        title: 'Teamgröße nach Bedarf',
-        text: 'Vom Einzelobjekt bis zum Großprojekt: Wir passen die Zahl der Kräfte kurzfristig an den Baufortschritt an.',
-      },
-      {
-        icon: <BadgeCheck className="w-7 h-7 text-brand" />,
-        title: 'Übergabefertige Qualität',
-        text: 'Bezugsfertig heißt bei uns: abnahmebereit für Bauherren, Käufer und Mieter, mit Dokumentation.',
-      },
-    ],
     scopeTitle: 'Vom Rohbau bis zur Übergabe',
-    scopeIntro:
-      'Neubau, Umbau oder Sanierung: Wir übernehmen alle Reinigungsphasen und stimmen jeden Einsatz nach Baufortschritt mit Bauleitung und Gewerken ab.',
     scope: [
-      'Baugrobreinigung & Entsorgung von Bauschutt',
+      'Baugrobreinigung und Entsorgung von Bauschutt',
       'Baufeinreinigung aller Oberflächen',
-      'Fenster- & Rahmenreinigung inkl. Folienentfernung',
-      'Endreinigung vor Übergabe & Abnahme',
+      'Fenster und Rahmen, mit Folienentfernung',
+      'Endreinigung vor Übergabe und Abnahme, mit Dokumentation',
       'Flexible Einsatzzeiten nach Bauplan',
-      'Koordination mit Bauleitung & Gewerken',
+      'Abstimmung mit Bauleitung und Gewerken',
     ],
     faqs: [
       {
@@ -315,51 +195,28 @@ export const SERVICES: ServiceData[] = [
       },
     ],
     ctaTitle: 'Baureinigung anfragen',
-    ctaLead: 'Schicken Sie uns Eckdaten und Abnahmetermin. Nach der Prüfung besprechen wir Machbarkeit und nächste Schritte.',
+    ctaLead: 'Schicken Sie uns Eckdaten und Abnahmetermin.',
   },
   {
     slug: 'medizintechnik-reinigung',
-    short: 'Dokumentiert & auditfähig',
+    short: 'Produktion und Labore nach Ihren Vorgaben',
     path: '/leistungen/medizintechnik-reinigung',
     name: 'Medizintechnik & Reinraum',
-    tag: 'Dokumentiert',
     heroTitle: 'Reinigung für Medizintechnik und sensible Bereiche',
     heroLead:
-      'Reinigung für Medizintechnik betrifft Produktion, Labore und sensible Fertigungsbereiche, in denen Hygiene über die Produktqualität entscheidet. AHAD Cleaning reinigt dort nach Ihren Standards und SOPs: mit geschultem, festem Team und dokumentierter Ausführung.',
+      'Reinigung für Medizintechnik betrifft Produktion, Labore und sensible Fertigungsbereiche, in denen Hygiene über die Produktqualität entscheidet. AHAD Cleaning reinigt dort nach Ihren Arbeitsanweisungen (SOPs): mit geschultem, festem Team und dokumentierter Ausführung.',
     seoTitle: 'Reinraumreinigung & Medizintechnik-Reinigung | AHAD',
     seoDescription:
       'Reinraumreinigung und Reinigung für Medizintechnik in Tuttlingen, Villingen-Schwenningen und Region: nach Ihren SOPs und QM-Vorgaben, mit Nachweisen für Audits.',
     keywords: 'Medizintechnik Reinigung, Reinraumreinigung, ISO Reinigung, Hygienereinigung Produktion',
-    icon: <Microscope className="w-6 h-6" />,
     image: IMG.brancheMedizin,
-    detailImage: IMG.treppenhaus,
-    highlights: [
-      {
-        icon: <FileCheck2 className="w-7 h-7 text-brand" />,
-        title: 'Nach Ihren Vorgaben',
-        text: 'Abläufe nach ISO 9001/14001-Logik, abgestimmt auf Ihre QM-Vorgaben und SOPs.',
-      },
-      {
-        icon: <Users className="w-7 h-7 text-accent" />,
-        title: 'Geschultes Fachpersonal',
-        text: 'Feste, speziell unterwiesene Mitarbeitende mit Hygieneschulung und Einweisung in Ihre Verhaltensregeln.',
-      },
-      {
-        icon: <ClipboardCheck className="w-7 h-7 text-brand" />,
-        title: 'Vollständige Dokumentation',
-        text: 'Jede Leistung wird nachvollziehbar protokolliert. Die Nachweise liegen für Ihre Audits vor.',
-      },
-    ],
     scopeTitle: 'Reinigung nach Hygieneplan und SOP',
-    scopeIntro:
-      'In Medizintechnik-Produktion, Laboren und sensiblen Fertigungsbereichen arbeiten wir mit definierten Verfahren und geeigneten Mitteln und dokumentieren jede Ausführung.',
     scope: [
-      'Reinigung nach Hygieneplan & Ihren SOPs',
-      'Produktions- & Laborflächen',
-      'Schleusen-, Umkleide- & Nebenbereiche',
-      'Geeignete, freigegebene Reinigungsmittel',
-      'Personalschulung & dokumentierte Unterweisung',
-      'Audit-Reports & Leistungsnachweise',
+      'Produktions- und Laborflächen',
+      'Schleusen, Umkleiden und Nebenbereiche',
+      'Nur Reinigungsmittel, die Sie freigegeben haben',
+      'Schulung und dokumentierte Unterweisung des Teams',
+      'Leistungsnachweise für Ihre Audits',
     ],
     faqs: [
       {
@@ -383,11 +240,10 @@ export const SERVICES: ServiceData[] = [
   },
   {
     slug: 'sonderreinigung-stillstandsservice',
-    expressBanner: true,
+    urgentCall: true,
     short: 'Grundreinigung, auch in den Betriebsferien',
     path: '/leistungen/sonderreinigung-stillstandsservice',
     name: 'Sonderreinigung & Stillstandsservice',
-    tag: 'Außer der Reihe',
     heroTitle: 'Sonderreinigung und Stillstandsservice',
     heroLead:
       'Sonderreinigung umfasst alle Arbeiten, die über die laufende Reinigung hinausgehen: Grundreinigung, Teppich- und Polsterreinigung oder Reinigung während eines geplanten Betriebsstillstands. AHAD Cleaning wählt das Verfahren nach der Aufgabe und setzt dafür geschulte Kräfte ein.',
@@ -395,48 +251,27 @@ export const SERVICES: ServiceData[] = [
     seoDescription:
       'Sonderreinigungen für Gewerbe und Industrie: Grundreinigung, Teppich- und Polsterreinigung, Stillstandsservice in Betriebsferien. Kalkuliert zum Festpreis.',
     keywords: 'Sonderreinigung, Grundreinigung, Teppichreinigung Büro, Stillstandsreinigung, Spezialreinigung',
-    icon: <Sparkles className="w-6 h-6" />,
     image: IMG.sonderreinigung,
     detailImage: IMG.sonderDusche,
-    highlights: [
-      {
-        icon: <Clock className="w-7 h-7 text-brand" />,
-        title: 'Planbar im Stillstand',
-        text: 'Wir reinigen in Betriebsferien, Wartungsfenstern und an Wochenenden, wenn bei Ihnen nichts läuft.',
-      },
-      {
-        icon: <Sparkles className="w-7 h-7 text-accent" />,
-        title: 'Grundreinigung von Böden',
-        text: 'Strapazierte Böden und Flächen werden gründlich gereinigt und wieder aufbereitet.',
-      },
-      {
-        icon: <BadgeCheck className="w-7 h-7 text-brand" />,
-        title: 'Festpreis-Kalkulation',
-        text: 'Wir kalkulieren nach Aufwand und nennen Ihnen einen verbindlichen Preis ohne versteckte Nachträge.',
-      },
-    ],
-    scopeTitle: 'Arbeiten außerhalb der Routine',
-    scopeIntro:
-      'Starke Verschmutzungen, empfindliche Materialien oder eine gründliche Auffrischung: Wir wählen das Verfahren nach der Aufgabe und setzen dafür geschulte Kräfte ein.',
+    scopeTitle: 'Welche Sonderreinigungen wir übernehmen',
     scope: [
-      'Grundreinigung & Beschichtung von Böden',
-      'Teppich-, Polster- & Stuhlreinigung',
+      'Grundreinigung und Beschichtung von Böden',
+      'Teppiche, Polster und Stühle',
       'Stillstandsservice in Betriebsferien',
       'Reinigung nach Wasserschaden oder Umbau',
-      'Graffiti-Entfernung & Spezialverfahren',
-      'Einmalige Projekte & feste Intervalle',
+      'Graffiti-Entfernung und Spezialverfahren',
+      'Einmalige Projekte oder feste Intervalle',
     ],
-    detailLinks: [{ label: 'Teppichreinigung für Büro und Gewerbe', to: '/leistungen/teppichreinigung' }],
     faqs: [
       {
         question: 'Was ist ein Stillstandsservice?',
         answer:
-          'Die gründliche Reinigung Ihrer Flächen und Anlagen während geplanter Betriebsruhen, etwa in Betriebsferien oder Wartungsfenstern. Ihr laufender Betrieb wird dadurch nicht gestört.',
+          'Die gründliche Reinigung Ihrer Flächen und Anlagen während geplanter Betriebsruhen, etwa in Betriebsferien oder während einer Wartung. Ihr laufender Betrieb wird dadurch nicht gestört.',
       },
       {
         question: 'Wie schnell können Sie bei akuten Fällen helfen?',
         answer:
-          'Bei akuten Verschmutzungen prüfen wir verfügbare Kapazitäten und den sicheren Einsatzrahmen direkt mit Ihnen. Rufen Sie uns dafür bitte an.',
+          'Bei akuten Verschmutzungen prüfen wir direkt mit Ihnen, welche Kapazitäten frei sind und was sicher möglich ist. Rufen Sie uns dafür bitte an.',
       },
       {
         question: 'Lohnt sich eine regelmäßige Grundreinigung?',
@@ -445,14 +280,13 @@ export const SERVICES: ServiceData[] = [
       },
     ],
     ctaTitle: 'Sonderreinigung anfragen',
-    ctaLead: 'Beschreiben Sie uns die Aufgabe. Wir prüfen den Bedarf und stimmen das weitere Vorgehen mit Ihnen ab.',
+    ctaLead: 'Beschreiben Sie uns kurz, was gereinigt werden soll.',
   },
   {
     slug: 'winterdienst-hausmeisterservice',
-    short: 'Räumen, Streuen, Objektbetreuung',
+    short: 'Räumen, Streuen, Kontrollgänge, Reparaturen',
     path: '/leistungen/winterdienst-hausmeisterservice',
     name: 'Winterdienst & Hausmeisterservice',
-    tag: 'Ganzjährig',
     heroTitle: 'Winterdienst und Hausmeisterservice in Villingen-Schwenningen',
     heroLead:
       'Winterdienst bedeutet Räumen und Streuen Ihrer Flächen, damit Sie Ihre Verkehrssicherungspflicht erfüllen. AHAD Cleaning übernimmt das für Unternehmen in Villingen-Schwenningen und dokumentiert jeden Einsatz. Das ganze Jahr über übernimmt der Hausmeisterservice die technische Objektbetreuung.',
@@ -460,36 +294,15 @@ export const SERVICES: ServiceData[] = [
     seoDescription:
       'Winterdienst für Gewerbe in Villingen-Schwenningen, Bad Dürrheim, Donaueschingen und Umgebung: Räumen und Streuen ab 4 Uhr, jeder Einsatz protokolliert.',
     keywords: 'Winterdienst Gewerbe, Hausmeisterservice, Verkehrssicherungspflicht, Räumdienst, Objektbetreuung',
-    icon: <Snowflake className="w-6 h-6" />,
     image: IMG.hausmeister,
-    detailImage: IMG.winterdienst,
-    highlights: [
-      {
-        icon: <Shield className="w-7 h-7 text-brand" />,
-        title: 'Räum- und Streupflicht übertragen',
-        text: 'Wir übernehmen die Räum- und Streupflicht vertraglich und dokumentieren jeden Einsatz als Nachweis.',
-      },
-      {
-        icon: <AlarmClockCheck className="w-7 h-7 text-accent" />,
-        title: 'Einsatzbereit ab 4 Uhr',
-        text: 'Wetterüberwachung und frühe Räumzeiten: Wir planen die Einsätze so, dass die vereinbarten Flächen vor Betriebsbeginn geräumt und gestreut sind.',
-      },
-      {
-        icon: <ClipboardCheck className="w-7 h-7 text-brand" />,
-        title: 'Ganzjährige Objektbetreuung',
-        text: 'Kontrollgänge, Kleinreparaturen und Grünpflege übernehmen wir ebenfalls, mit einem Ansprechpartner für alles.',
-      },
-    ],
-    scopeTitle: 'Sicherheit und Ordnung bei jedem Wetter',
-    scopeIntro:
-      'Vom Schneeräumen vor Betriebsbeginn bis zur Kleinreparatur zwischendurch: Wir halten Ihr Objekt das ganze Jahr sicher und in Ordnung.',
+    scopeTitle: 'Was wir übernehmen',
     scope: [
-      'Räum- & Streudienst mit Wetterüberwachung',
+      'Räumen und Streuen bei Bedarf ab 4 Uhr, mit Wetterüberwachung',
       'Einsatzprotokolle mit Zeit, Fläche und Maßnahme',
-      'Kontrollgänge & technische Sichtprüfungen',
-      'Kleinreparaturen & Lampentausch',
-      'Grünpflege & Außenanlagenbetreuung',
-      'Kurzfristige Einsätze nach Absprache',
+      'Kontrollgänge und technische Sichtprüfungen',
+      'Kleinreparaturen und Lampentausch',
+      'Grünpflege und Betreuung der Außenanlagen',
+      'Ein Ansprechpartner für alles',
     ],
     faqs: [
       {
@@ -505,7 +318,7 @@ export const SERVICES: ServiceData[] = [
       {
         question: 'In welchen Orten bieten Sie Winterdienst an?',
         answer:
-          'Von unserer Zentrale in Villingen-Schwenningen aus betreuen wir Gewerbeobjekte in VS und Umgebung, etwa in Bad Dürrheim, Donaueschingen, St. Georgen, Königsfeld, Dauchingen und Brigachtal. Für weiter entfernte Standorte prüfen wir die Einsatzplanung vor dem Angebot.',
+          'Von unserer Zentrale in Villingen-Schwenningen aus betreuen wir Gewerbeobjekte in der Stadt und im Umland, etwa in Bad Dürrheim, Donaueschingen, St. Georgen, Königsfeld, Dauchingen und Brigachtal. Für weiter entfernte Standorte prüfen wir die Einsatzplanung vor dem Angebot.',
       },
       {
         question: 'Was umfasst der Hausmeisterservice?',
@@ -513,15 +326,14 @@ export const SERVICES: ServiceData[] = [
           'Regelmäßige Kontrollgänge, Kleinreparaturen, Lampen- und Leuchtmitteltausch, Grünpflege sowie die Koordination von Fachfirmen. Den Umfang stellen wir nach Ihrem Objekt zusammen.',
       },
     ],
-    ctaTitle: 'Winterdienst für die nächste Saison',
-    ctaLead: 'Reservieren Sie Ihre Räumkapazität vor Saisonbeginn. Das Angebot erstellen wir nach Bedarfsklärung und Besichtigung.',
+    ctaTitle: 'Winterdienst und Hausmeisterservice anfragen',
+    ctaLead: 'Nennen Sie uns Flächen und Betriebsbeginn. Kurzfristige Einsätze übernehmen wir, soweit Kapazität frei ist.',
   },
   {
     slug: 'kuechenabluftreinigung-vdi-2052',
-    short: 'Mit Fotos und Protokoll',
+    short: 'Hauben, Kanäle, Ventilatoren, mit Protokoll',
     path: '/leistungen/kuechenabluftreinigung-vdi-2052',
-    name: 'Küchenabluftreinigung (VDI 2052)',
-    tag: 'Brandschutz & Hygiene',
+    name: 'Küchenabluftreinigung (VDI 2052)',
     heroTitle: 'Küchenabluftreinigung nach VDI 2052 mit prüffähigem Nachweis',
     heroLead:
       'Küchenabluftreinigung nach VDI 2052 ist die Reinigung der gesamten Abluftanlage einer gewerblichen Küche: Hauben, Kanäle und Ventilatoren. Fett darin ist Brandlast und Hygienerisiko. AHAD Cleaning reinigt die Anlage außerhalb Ihrer Betriebszeiten, mit Protokoll und Fotos als Nachweis für Versicherung und Behörde.',
@@ -530,29 +342,8 @@ export const SERVICES: ServiceData[] = [
       'Küchenabluft- und Lüftungsreinigung für Gewerbeküchen nach VDI 2052: Hauben, Filter, Kanäle und Ventilatoren, mit prüffähigem Protokoll für die Versicherung.',
     keywords:
       'Küchenabluftreinigung VDI 2052, Abluftreinigung Gastronomie, Dunstabzug reinigen, Lüftungsreinigung Großküche, Fettfilter Reinigung',
-    icon: <Wind className="w-6 h-6" />,
     image: IMG.kueche,
-    detailImage: IMG.heroLowAngle,
-    highlights: [
-      {
-        icon: <Flame className="w-7 h-7 text-accent" />,
-        title: 'Brandlast nachweisbar gesenkt',
-        text: 'Fett in Abluftkanälen ist eine der häufigsten Brandursachen in Großküchen. Wir entfernen die Ablagerungen.',
-      },
-      {
-        icon: <BadgeCheck className="w-7 h-7 text-brand" />,
-        title: 'Nach VDI 2052',
-        text: 'Wir reinigen Hauben, Filter, Kanäle und Ventilatoren nach der anerkannten Richtlinie.',
-      },
-      {
-        icon: <FileCheck2 className="w-7 h-7 text-accent" />,
-        title: 'Prüffähiger Nachweis',
-        text: 'Foto-Dokumentation und Protokoll für Versicherung, Hygieneaudit und Behörde.',
-      },
-    ],
     scopeTitle: 'Die komplette Abluftstrecke, nicht nur die Haube',
-    scopeIntro:
-      'Versicherer und Hygienevorgaben verlangen die regelmäßige Reinigung der gesamten Anlage. Wir übernehmen sie vollständig, dokumentiert und außerhalb Ihrer Betriebszeiten.',
     scope: [
       'Abzugshauben und Fettfangfilter',
       'Komplette Abluftkanäle bis zum Ventilator',
@@ -566,7 +357,7 @@ export const SERVICES: ServiceData[] = [
       {
         question: 'Wie oft muss die Küchenabluft gereinigt werden?',
         answer:
-          'Ein festes Intervall für alle Küchen gibt es nicht. Nach VDI 2052 wird es objektbezogen aus Nutzung, Fettbelastung, dem dokumentierten Anlagenzustand und den Vorgaben von Versicherung und Behörde abgeleitet. Wir legen es nach einer Begehung fest und passen es anhand der Prüfergebnisse an.',
+          'Ein festes Intervall für alle Küchen gibt es nicht. Nach VDI 2052 wird es objektbezogen aus Nutzung, Fettbelastung, dem dokumentierten Anlagenzustand und den Vorgaben von Versicherung und Behörde abgeleitet. Wir legen es nach der Besichtigung fest und passen es anhand der Prüfergebnisse an.',
       },
       {
         question: 'Warum ist das für meine Versicherung wichtig?',
@@ -576,11 +367,11 @@ export const SERVICES: ServiceData[] = [
       {
         question: 'Stören Sie meinen Betrieb?',
         answer:
-          'Nein. Wir reinigen außerhalb Ihrer Öffnungs- und Produktionszeiten, auf Wunsch nachts. Ihre Küche ist zum nächsten Service wieder einsatzbereit.',
+          'Nein. Wir reinigen außerhalb Ihrer Öffnungs- und Produktionszeiten, auf Wunsch nachts. Den Termin legen wir so, dass bis zur nächsten Öffnung Zeit für die Freigabe bleibt.',
       },
     ],
     ctaTitle: 'Abluftanlage prüfen lassen',
-    ctaLead: 'Wir prüfen Verschmutzungsgrad und Intervall und dokumentieren die Reinigung mit Fotos und Protokoll. Welchen Nachweis Ihre Versicherung verlangt, klären Sie bitte vorab mit ihr.',
+    ctaLead: 'Wir prüfen Verschmutzungsgrad und Intervall Ihrer Anlage.',
   },
 ];
 
@@ -591,10 +382,9 @@ export const SERVICES: ServiceData[] = [
 export const DETAIL_SERVICES: ServiceData[] = [
   {
     slug: 'maschinenreinigung',
-    short: 'Nach Herstellervorgaben, mit Protokoll',
+    short: 'Späne, Öl und Staub, mit Protokoll je Anlage',
     path: '/leistungen/maschinenreinigung',
     name: 'Maschinenreinigung',
-    tag: 'Industrie',
     heroTitle: 'Maschinen- und Anlagenreinigung für die Produktion',
     heroLead:
       'Maschinenreinigung entfernt Späne, Kühlschmierstoff, Öl und Staub von Bearbeitungszentren, Fertigungslinien, Förderanlagen und Maschinenumfeldern. AHAD Cleaning arbeitet nach den Vorgaben des Herstellers und Ihrer Arbeitssicherheit: je nach Anlage im laufenden Betrieb, im Teilstillstand oder während der Betriebsruhe.',
@@ -602,29 +392,11 @@ export const DETAIL_SERVICES: ServiceData[] = [
     seoDescription:
       'Maschinen- und Anlagenreinigung im laufenden Betrieb oder im Stillstand: nach Herstellervorgaben, mit Freigabe und Protokoll, für Produktionsbetriebe.',
     keywords: 'Maschinenreinigung, Anlagenreinigung, Industriereinigung Maschinen, Maschinenreinigung Villingen-Schwenningen, Stillstandsreinigung',
-    icon: <Factory className="w-6 h-6" />,
     image: IMG.industrieDetail,
     detailImage: IMG.industrie,
-    highlights: [
-      {
-        icon: <Shield className="w-7 h-7 text-brand" />,
-        title: 'Freigabe vor jedem Einsatz',
-        text: 'Wir reinigen erst, wenn Ihre Verantwortlichen die Anlage freigegeben und den Arbeitsbereich abgesichert haben.',
-      },
-      {
-        icon: <Gauge className="w-7 h-7 text-accent" />,
-        title: 'Passend zum Produktionsplan',
-        text: 'Laufender Betrieb, Teilstillstand oder Betriebsruhe: Den Zeitpunkt legen wir gemeinsam nach Anlage und Verschmutzung fest.',
-      },
-      {
-        icon: <FileCheck2 className="w-7 h-7 text-brand" />,
-        title: 'Protokoll je Anlage',
-        text: 'Gereinigte Bereiche, Abweichungen und Übergabe halten wir schriftlich fest. Das Protokoll können Sie für Audits verwenden.',
-      },
-    ],
     scopeTitle: 'Welche Maschinen und Anlagen wir reinigen',
     scopeIntro:
-      'Späne, Kühlschmierstoff, Öl und Staub setzen sich in und an Maschinen fest. Regelmäßige Reinigung hält Arbeitsbereiche sicher und erleichtert Wartung und Sichtkontrollen. Was gereinigt wird und was nicht, legen wir vorab je Anlage fest.',
+      'Regelmäßige Reinigung hält Arbeitsbereiche sicher und erleichtert Wartung und Sichtkontrollen.',
     scope: [
       'Bearbeitungszentren und Werkzeugmaschinen (außen und Arbeitsraum)',
       'Fertigungs- und Montagelinien',
@@ -632,10 +404,6 @@ export const DETAIL_SERVICES: ServiceData[] = [
       'Maschinenumfeld, Gruben und Hallenböden',
       'Entfernen von Spänen, Öl- und Emulsionsrückständen',
       'Reinigung im Stillstand und zwischen den Jahren',
-    ],
-    detailLinks: [
-      { label: 'Industriereinigung im laufenden Betrieb', to: '/leistungen/industrie-produktionsreinigung' },
-      { label: 'Stillstandsservice in Betriebsferien', to: '/leistungen/sonderreinigung-stillstandsservice' },
     ],
     faqs: [
       {
@@ -651,50 +419,26 @@ export const DETAIL_SERVICES: ServiceData[] = [
       {
         question: 'Wann ist ein Stillstand sinnvoll?',
         answer:
-          'Für gründliche Reinigungen von Arbeitsräumen, Gruben und Förderanlagen. Viele Betriebe nutzen Wartungsfenster, Wochenenden oder die Betriebsruhe zwischen den Jahren. Diese Termine sollten Sie frühzeitig einplanen.',
-      },
-      {
-        question: 'Was kostet eine Maschinenreinigung?',
-        answer:
-          'Das hängt von Anlage, Verschmutzung, Zugänglichkeit und Zeitfenster ab. Wir sehen uns die Maschinen vor Ort an und machen Ihnen danach ein Festpreisangebot.',
+          'Für gründliche Reinigungen von Arbeitsräumen, Gruben und Förderanlagen. Viele Betriebe nutzen geplante Wartungen, Wochenenden oder die Betriebsruhe zwischen den Jahren. Diese Termine sollten Sie frühzeitig einplanen.',
       },
     ],
     ctaTitle: 'Maschinenreinigung anfragen',
-    ctaLead: 'Nennen Sie uns Anlagen und mögliche Zeitfenster. Wir besichtigen vor Ort und machen Ihnen ein Festpreisangebot.',
+    ctaLead: 'Nennen Sie uns Anlagen und mögliche Zeitfenster.',
   },
   {
     slug: 'teppichreinigung',
-    short: 'Teppichboden, Polster & Stühle',
+    short: 'Teppichböden, Polster und Bürostühle',
     path: '/leistungen/teppichreinigung',
     name: 'Teppichreinigung',
-    tag: 'Für Büro & Gewerbe',
     heroTitle: 'Teppichreinigung für Büros und Gewerbe in Villingen-Schwenningen',
     heroLead:
-      'Gewerbliche Teppichreinigung umfasst Teppichböden, Polstermöbel und Bürostühle in Büros, Hotels, Praxen und Verkaufsräumen. AHAD Cleaning reinigt sie in Villingen-Schwenningen außerhalb Ihrer Betriebszeiten, damit die Flächen am nächsten Morgen wieder nutzbar sind.',
+      'Gewerbliche Teppichreinigung umfasst Teppichböden, Polstermöbel und Bürostühle in Büros, Hotels, Praxen und Verkaufsräumen. AHAD Cleaning reinigt sie in Villingen-Schwenningen außerhalb Ihrer Betriebszeiten und sagt Ihnen vorher, ab wann die Flächen wieder begehbar sind.',
     seoTitle: 'Teppichreinigung für Büro & Gewerbe in VS | AHAD',
     seoDescription:
       'Teppichreinigung für Büros, Hotels und Gewerbe in Villingen-Schwenningen: Teppichboden, Polster und Bürostühle, gereinigt außerhalb Ihrer Betriebszeit.',
     keywords: 'Teppichreinigung Villingen-Schwenningen, Teppichbodenreinigung Büro, Polsterreinigung Gewerbe, Bürostuhlreinigung',
-    icon: <Sparkles className="w-6 h-6" />,
     image: IMG.teppich,
     detailImage: IMG.teppichSauger,
-    highlights: [
-      {
-        icon: <Clock className="w-7 h-7 text-brand" />,
-        title: 'Außerhalb der Betriebszeit',
-        text: 'Abends, am Wochenende oder in Betriebsferien: Wir planen so, dass die Flächen bis zum Arbeitsbeginn trocknen können.',
-      },
-      {
-        icon: <Sparkles className="w-7 h-7 text-accent" />,
-        title: 'Verfahren nach Belag',
-        text: 'Schlinge, Velours, Nadelfilz oder Teppichfliesen: Wir prüfen Belag und Verschmutzung und wählen das Verfahren danach.',
-      },
-      {
-        icon: <BadgeCheck className="w-7 h-7 text-brand" />,
-        title: 'Festpreis nach Besichtigung',
-        text: 'Wir messen die Flächen auf, sehen uns Flecken und Laufstraßen an und nennen Ihnen einen verbindlichen Preis.',
-      },
-    ],
     scopeTitle: 'Was wir reinigen',
     scopeIntro:
       'Teppichböden in Büros und Fluren nutzen sich vor allem an Laufwegen, Eingängen und unter Bürostühlen ab. Eine regelmäßige Zwischenreinigung und eine gründliche Tiefenreinigung in größeren Abständen halten den Belag länger nutzbar.',
@@ -705,10 +449,6 @@ export const DETAIL_SERVICES: ServiceData[] = [
       'Polstermöbel in Empfang, Lounge und Besprechung',
       'Bürostühle und Konferenzbestuhlung',
       'Einmalige Aufträge oder feste Intervalle',
-    ],
-    detailLinks: [
-      { label: 'Grundreinigung und Sonderreinigung', to: '/leistungen/sonderreinigung-stillstandsservice' },
-      { label: 'Unterhaltsreinigung für Büros', to: '/leistungen/unterhaltsreinigung' },
     ],
     faqs: [
       {
@@ -733,7 +473,7 @@ export const DETAIL_SERVICES: ServiceData[] = [
       },
     ],
     ctaTitle: 'Teppichreinigung anfragen',
-    ctaLead: 'Nennen Sie uns Flächen und Belagsart. Wir besichtigen das Objekt und machen Ihnen ein Festpreisangebot.',
+    ctaLead: 'Nennen Sie uns Flächen und Belagsart.',
   },
 ];
 

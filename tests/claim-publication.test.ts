@@ -149,7 +149,7 @@ test('service, industry and location pages show released customer proof', () => 
     'src/components/IndustryPage.tsx',
     ...['VillingenSchwenningen', 'Stuttgart', 'Konstanz', 'Donaueschingen', 'Tuttlingen'].map((name) => `src/pages/standorte/${name}.tsx`),
   ]) {
-    assert.match(read(page), /<CustomerProof \/>/, page);
+    assert.match(read(page), /<CustomerProof( withQuote=\{[^}]+\})? \/>/, page);
   }
 
   // Der Auszug ist der unveränderte Anfang des freigegebenen Zitats, bis zu einem Satzende.

@@ -36,6 +36,8 @@ export default function AnalyticsBridge() {
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
+      // Im internen Bereich rufen Mitarbeitende zurück. Das sind keine Klicks von Besuchern.
+      if (location.pathname.startsWith('/admin')) return;
       const target = event.target as Element | null;
       const anchor = target?.closest('a');
       if (!(anchor instanceof HTMLAnchorElement)) return;

@@ -1,49 +1,25 @@
+import HeadlineText from '@/components/ui/HeadlineText';
 import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
 
 interface SectionHeadingProps {
-  eyebrow?: string;
   title: ReactNode;
+  /** Nur, wenn der Satz mehr sagt als Titel und Inhalt darunter. */
   lead?: ReactNode;
-  align?: 'left' | 'center';
   dark?: boolean;
+  id?: string;
   className?: string;
-  index?: string;
-  /**
-   * Für Titel in der schmalen linken Spalte, die einen freien Namen enthalten:
-   * Die Schrift richtet sich dort nach der Spaltenbreite (siehe .display-col).
-   */
-  narrowColumn?: boolean;
 }
 
-/** Einheitlicher Sektionskopf: Rubrikzeile → Titel → Lead. */
-export default function SectionHeading({
-  eyebrow,
-  title,
-  lead,
-  align = 'left',
-  dark = false,
-  className,
-  narrowColumn = false,
-}: SectionHeadingProps) {
+/** Einheitlicher Kopf eines Abschnitts: Titel, bei Bedarf ein Satz darunter. */
+export default function SectionHeading({ title, lead, dark = false, id, className }: SectionHeadingProps) {
   return (
-    <div className={cn(align === 'center' && 'text-center', className)}>
-      {eyebrow && (
-        <p className={cn('eyebrow mb-3', align === 'center' && 'justify-center', dark ? 'text-mint' : 'text-accent')}>
-          {eyebrow}
-        </p>
-      )}
-      <h2 className={cn('display-lg', narrowColumn && 'display-col', dark ? 'text-white' : 'text-navy')}>{title}</h2>
+    <div className={className}>
+      <h2 id={id} className={cn('display-md', dark ? 'text-white' : 'text-navy')}>
+        {typeof title === 'string' ? <HeadlineText text={title} /> : title}
+      </h2>
       {lead && (
-        <p
-          className={cn(
-            'mt-5 text-lg leading-relaxed max-w-2xl',
-            align === 'center' && 'mx-auto',
-            dark ? 'text-ondark/85' : 'text-slate'
-          )}
-        >
-          {lead}
-        </p>
+        <p className={cn('mt-3 max-w-2xl text-lg leading-relaxed', dark ? 'text-ondark/85' : 'text-slate')}>{lead}</p>
       )}
     </div>
   );

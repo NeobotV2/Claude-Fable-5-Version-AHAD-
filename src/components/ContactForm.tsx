@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { CheckCircle2, Loader2, Phone, Send } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
+import ContactFields, { PrivacyNote, useContactErrors } from '@/components/ContactFields';
 import { Button } from '@/components/ui/Button';
+import { FormError, FormSuccess, Honeypot, SelectField, TextAreaField } from '@/components/ui/Form';
 import { SITE } from '@/lib/site';
 import { trackEvent } from '@/lib/analytics';
 import { forgetForm, recallForm, rememberForm, SHARED_CONTACT, type SharedContact } from '@/lib/form-memory';
-import { entryContext } from '@/lib/offer-context';
+import { entryContext, openingMessage } from '@/lib/offer-context';
 import { currentAttribution, describeFieldErrors, submitLead } from '@/lib/submit-lead';
 
 /** Wert, solange nichts gewählt ist: Eine Leistung darf nie ungefragt voreingestellt sein. */
@@ -23,10 +24,6 @@ const SERVICES = [
   'Sonstiges',
 ];
 
-const inputClasses =
-  'w-full bg-white border-2 border-field rounded-xl px-4 py-3.5 text-body-sm text-navy font-medium ' +
-  'placeholder:text-placeholder focus:outline-none focus:border-brand focus:ring-4 focus:ring-brand/15 transition-colors';
-
 const INITIAL_FORM = {
   contactPerson: '',
   company: '',
@@ -37,14 +34,15 @@ const INITIAL_FORM = {
   privacyNoticeAccepted: true,
 };
 
+const IDS = { person: 'cf-name', company: 'cf-company', email: 'cf-email', phone: 'cf-phone', message: 'cf-message' };
+
 export default function ContactForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [confirmationSent, setConfirmationSent] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitErrorCode, setSubmitErrorCode] = useState<string | null>(null);
-  const [contactError, setContactError] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<{ email?: string; phone?: string }>({});
+  const fields = useContactErrors(IDS);
   const isRestoredRef = useRef(false);
   const [honeypot, setHoneypot] = useState('');
   const [formData, setFormData] = useState({ ...INITIAL_FORM });
@@ -66,11 +64,11 @@ export default function ContactForm() {
         : '';
     };
     const typed = {
-      contactPerson: read('cf-name'),
-      company: read('cf-company'),
-      email: read('cf-email'),
-      phone: read('cf-phone'),
-      message: read('cf-message'),
+      contactPerson: read(IDS.person),
+      company: read(IDS.company),
+      email: read(IDS.email),
+      phone: read(IDS.phone),
+      message: read(IDS.message),
     };
     const service = read('cf-service');
     const adopted = Object.fromEntries(Object.entries(typed).filter(([, value]) => value.trim() !== ''));
@@ -87,7 +85,7 @@ export default function ContactForm() {
       company: shared.company ?? '',
       email: shared.email ?? '',
       phone: shared.phone ?? '',
-      message: recallForm<{ message: string }>('message').message ?? '',
+      message: openingMessage(window.location.search, recallForm<{ message: string }>('message').message),
     };
     setFormData((current) => ({ ...current, ...earlier, ...adopted }));
     isRestoredRef.current = true;
@@ -112,32 +110,22 @@ export default function ContactForm() {
     setIsSuccess(false);
     setSubmitError(null);
     setSubmitErrorCode(null);
-    setContactError('');
-    setFieldErrors({});
+    fields.reset();
     setFormData({ ...INITIAL_FORM });
     setHoneypot('');
     idempotencyRef.current = '';
     formStartedAtRef.current = Date.now();
-  };
-
-  const contactProblem = contactError || fieldErrors.email || fieldErrors.phone;
-  const focusField = (id: string) => {
-    const field = formRef.current?.elements.namedItem(id);
-    if (field instanceof HTMLElement) field.focus();
+    window.setTimeout(() => document.getElementById(IDS.person)?.focus(), 0);
   };
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
     if (isSubmitting) return;
-    if (!formData.email.trim() && !formData.phone.trim()) {
-      setContactError('Bitte geben Sie eine E-Mail-Adresse oder Telefonnummer an.');
-      trackEvent('Contact Form Validation Error', { field: 'contact-channel' });
-      focusField('cf-email');
+    setSubmitError(null);
+    if (!fields.check({ person: formData.contactPerson, email: formData.email, phone: formData.phone, message: formData.message })) {
+      trackEvent('Contact Form Validation Error', { field: formData.email.trim() || formData.phone.trim() ? 'required' : 'contact-channel' });
       return;
     }
-    setContactError('');
-    setFieldErrors({});
-    setSubmitError(null);
     setSubmitErrorCode(null);
     setIsSubmitting(true);
 
@@ -160,12 +148,10 @@ export default function ContactForm() {
       return;
     }
     if (result.kind === 'validation') {
-      // Serverseitige Feldfehler benennen, statt sie als Übertragungsfehler zu tarnen.
-      setFieldErrors({ email: result.fields.email, phone: result.fields.phone });
-      const invalid = result.fields.email ? 'cf-email' : result.fields.phone ? 'cf-phone' : result.fields.message ? 'cf-message' : '';
-      if (invalid) focusField(invalid);
-      const detail = describeFieldErrors(result.fields);
-      setSubmitError(detail ? `${result.message} ${detail}` : result.message);
+      // Beanstandete Felder stehen an ihrem Platz; nur der Rest braucht den Kasten.
+      const rest = fields.reject(result.fields);
+      const detail = describeFieldErrors(rest);
+      if (detail || Object.keys(rest).length === Object.keys(result.fields).length) setSubmitError(`${result.message} ${detail}`.trim());
       trackEvent('Contact Form Validation Error', { field: Object.keys(result.fields)[0] ?? 'unknown' });
       return;
     }
@@ -176,14 +162,8 @@ export default function ContactForm() {
 
   if (isSuccess) {
     return (
-      <div className="bg-white p-10 lg:p-14 rounded-3xl shadow-lifted text-center border border-line" role="status">
-        <div className="w-20 h-20 bg-accent/10 text-accent rounded-full grid place-items-center mx-auto mb-6" aria-hidden>
-          <CheckCircle2 size={40} aria-hidden="true" />
-        </div>
-        <h3 ref={successRef} tabIndex={-1} className="font-headline text-2xl font-bold text-navy mb-3 outline-none">
-          Nachricht übermittelt
-        </h3>
-        <p className="text-slate mb-4 max-w-md mx-auto">
+      <FormSuccess as="h2" title="Nachricht übermittelt" titleRef={successRef}>
+        <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate">
           Vielen Dank. {confirmationSent && 'Wir haben Ihnen eine Bestätigung per E-Mail geschickt. '}
           Wir prüfen Ihre Anfrage und melden uns persönlich unter{' '}
           <span className="font-semibold text-navy break-words">
@@ -191,88 +171,77 @@ export default function ContactForm() {
           </span>
           .
         </p>
-        <p className="text-sm text-slate mb-8">Angabe falsch oder etwas vergessen? <a href={SITE.phoneHref} className="font-bold text-brand underline">{SITE.phone}</a></p>
-        <button type="button" onClick={resetForm} className="text-brand font-bold hover:underline">Weitere Nachricht senden</button>
-      </div>
+        <p className="mt-4 text-slate">
+          Angabe falsch oder etwas vergessen? Rufen Sie uns an:{' '}
+          <a href={SITE.phoneHref} className="inline-link inline-block py-1.5">
+            {SITE.phone}
+          </a>
+        </p>
+        <Button variant="outline" size="lg" onClick={resetForm} className="mt-8">
+          Weitere Nachricht senden
+        </Button>
+      </FormSuccess>
     );
   }
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} aria-busy={isSubmitting} className="relative bg-white p-7 sm:p-10 rounded-3xl border border-line space-y-5">
-      <div className="absolute -left-[10000px]" aria-hidden>
-        <label htmlFor="cf-website">Firma Webseite</label>
-        <input id="cf-website" type="text" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(event) => setHoneypot(event.target.value)} />
-      </div>
+    // method="dialog": Wer absendet, bevor die Seite fertig geladen ist, löst sonst den
+    // eingebauten Versand des Browsers aus. Der lädt neu, leert alle Felder und schreibt Name,
+    // E-Mail und Nachricht in die Adresse. Ohne umgebenden Dialog passiert so einfach nichts.
+    <form ref={formRef} method="dialog" noValidate onSubmit={handleSubmit} aria-busy={isSubmitting} className="relative space-y-5">
+      <Honeypot id="cf-website" value={honeypot} onChange={setHoneypot} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <Field className="sm:col-span-2" id="cf-name" label="Ihr Name" placeholder="z. B. Max Mustermann" required autoComplete="name" value={formData.contactPerson} onChange={(contactPerson) => setFormData((current) => ({ ...current, contactPerson }))} />
-        <Field
-          id="cf-email"
-          label="E-Mail"
-          type="email"
-          placeholder="name@unternehmen.de"
-          autoComplete="email"
-          value={formData.email}
-          onChange={(email) => {
-            if (contactError && email.trim()) setContactError('');
-            if (fieldErrors.email) setFieldErrors((current) => ({ ...current, email: undefined }));
-            setFormData((current) => ({ ...current, email }));
-          }}
-          describedBy="cf-contact-help"
-          invalid={Boolean(contactError || fieldErrors.email)}
-        />
-        <Field
-          id="cf-phone"
-          label="Telefon"
-          type="tel"
-          placeholder="+49 7721 …"
-          autoComplete="tel"
-          value={formData.phone}
-          onChange={(phone) => {
-            if (contactError && phone.trim()) setContactError('');
-            if (fieldErrors.phone) setFieldErrors((current) => ({ ...current, phone: undefined }));
-            setFormData((current) => ({ ...current, phone }));
-          }}
-          describedBy="cf-contact-help"
-          invalid={Boolean(contactError || fieldErrors.phone)}
-        />
-      </div>
-      <p id="cf-contact-help" role={contactProblem ? 'alert' : undefined} className={contactProblem ? 'text-sm text-danger font-semibold' : 'text-sm text-slate'}>
-        {contactProblem || 'E-Mail oder Telefon genügt (mindestens ein Kontaktweg).'}
-      </p>
+      <ContactFields
+        ids={IDS}
+        values={{ person: formData.contactPerson, company: formData.company, email: formData.email, phone: formData.phone }}
+        onChange={(field, value) => setFormData((current) => ({ ...current, [field === 'person' ? 'contactPerson' : field]: value }))}
+        form={fields}
+      />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <Field id="cf-company" label="Unternehmen (optional)" placeholder="z. B. Muster GmbH" autoComplete="organization" value={formData.company} onChange={(company) => setFormData((current) => ({ ...current, company }))} />
-        <div>
-        <label htmlFor="cf-service" className="block text-caption font-bold text-navy mb-2">Gewünschte Leistung (optional)</label>
-        <select id="cf-service" name="service" className={inputClasses} value={formData.serviceType} onChange={(event) => setFormData((current) => ({ ...current, serviceType: event.target.value }))}>
-          <option value={SERVICE_OPEN}>Bitte wählen</option>
-          {SERVICES.map((service) => <option key={service}>{service}</option>)}
-        </select>
-        </div>
-      </div>
+      <SelectField
+        id="cf-service"
+        label="Gewünschte Leistung"
+        optional
+        value={formData.serviceType}
+        onChange={(serviceType) => setFormData((current) => ({ ...current, serviceType }))}
+      >
+        <option value={SERVICE_OPEN}>Bitte wählen</option>
+        {SERVICES.map((service) => (
+          <option key={service}>{service}</option>
+        ))}
+      </SelectField>
 
-      <div>
-        <label htmlFor="cf-message" className="block text-caption font-bold text-navy mb-2">Ihre Nachricht *</label>
-        <textarea id="cf-message" name="message" required rows={5} placeholder="Kurze Stichpunkte zu Ihrem Objekt, Ort oder Anliegen genügen …" className={`${inputClasses} resize-y min-h-32`} value={formData.message} onChange={(event) => setFormData((current) => ({ ...current, message: event.target.value }))} />
-      </div>
+      <TextAreaField
+        id={IDS.message}
+        label="Ihre Nachricht"
+        required
+        error={fields.errors.message}
+        rows={5}
+        placeholder="Stichpunkte zu Objekt, Ort oder Anliegen genügen …"
+        value={formData.message}
+        onChange={(message) => {
+          fields.edited('message');
+          setFormData((current) => ({ ...current, message }));
+        }}
+      />
 
-      <p className="text-caption text-slate leading-relaxed">
-        Wir verwenden Ihre Angaben ausschließlich zur Bearbeitung der Anfrage. Details finden Sie in der{' '}
-        <Link to="/datenschutz" target="_blank" rel="noopener noreferrer" className="text-brand font-semibold underline">
-          Datenschutzerklärung (öffnet neuen Tab)
-        </Link>.
-      </p>
+      <PrivacyNote />
 
-      {submitError && <div role="alert" className="flex items-start gap-3 bg-danger-surface border border-danger-line text-danger text-sm font-medium rounded-xl p-4"><Phone size={16} className="shrink-0 mt-0.5" aria-hidden="true" /><span>{submitError} {!submitErrorCode && 'Oder rufen Sie uns an: '}<a href={SITE.phoneHref} className="font-bold underline">{SITE.phone}</a>{submitErrorCode && <span className="block mt-1 text-xs">Fehlercode: {submitErrorCode}</span>}</span></div>}
+      {submitError && (
+        <FormError code={submitErrorCode}>
+          {submitError} {!submitErrorCode && 'Oder rufen Sie uns an:'}
+        </FormError>
+      )}
 
-      <Button type="submit" size="lg" aria-disabled={isSubmitting} className="w-full aria-disabled:opacity-60 aria-disabled:cursor-progress">
-        {isSubmitting ? <><Loader2 size={18} className="animate-spin" aria-hidden="true" /> Wird übermittelt…</> : <>Nachricht senden <Send size={17} aria-hidden="true" /></>}
+      <Button type="submit" size="lg" aria-disabled={isSubmitting} className="w-full sm:w-auto sm:min-w-64">
+        {isSubmitting ? (
+          <>
+            <Loader2 size={18} className="animate-spin" aria-hidden="true" /> Wird übermittelt …
+          </>
+        ) : (
+          'Nachricht senden'
+        )}
       </Button>
     </form>
   );
-}
-
-function Field({ id, label, value, onChange, type = 'text', required = false, autoComplete, placeholder, describedBy, invalid = false, className }: { className?: string; id: string; label: string; value: string; onChange: (value: string) => void; type?: string; required?: boolean; autoComplete?: string; placeholder?: string; describedBy?: string; invalid?: boolean }) {
-  return <div className={className}><label htmlFor={id} className="block text-caption font-bold text-navy mb-2">{label}{required && ' *'}</label><input id={id} name={autoComplete ?? id} type={type} required={required} autoComplete={autoComplete} placeholder={placeholder} spellCheck={type === 'email' ? false : undefined} className={inputClasses} value={value} onChange={(event) => onChange(event.target.value)} aria-describedby={describedBy} aria-errormessage={invalid ? describedBy : undefined} aria-invalid={invalid || undefined} /></div>;
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Instagram, Linkedin } from 'lucide-react';
 import Logo from '@/components/Logo';
+import { cn } from '@/lib/utils';
 import { SITE } from '@/lib/site';
 import { CLAIM } from '@/lib/messaging';
 
@@ -19,6 +20,7 @@ const columns = [
       { label: 'Sonderreinigung', href: '/leistungen/sonderreinigung-stillstandsservice' },
       { label: 'Winterdienst & Hausmeister', href: '/leistungen/winterdienst-hausmeisterservice' },
       { label: 'Küchenabluftreinigung', href: '/leistungen/kuechenabluftreinigung-vdi-2052' },
+      { label: 'Alle Leistungen', href: '/leistungen' },
     ],
   },
   {
@@ -52,7 +54,7 @@ const columns = [
       { label: 'Tuttlingen', href: '/standorte/tuttlingen' },
       { label: 'Konstanz', href: '/standorte/konstanz' },
       { label: 'Stuttgart', href: '/standorte/stuttgart' },
-      { label: 'Alle Einsatzgebiete', href: '/standorte' },
+      { label: 'Alle Standorte', href: '/standorte' },
     ],
   },
 ];
@@ -60,35 +62,92 @@ const columns = [
 // py-2.5 vergrößert die Trefferfläche je Link auf dem Handy auf gut 42 px.
 const linkClass = 'inline-block py-2.5 lg:py-1.5 text-body-sm text-ondark/75 hover:text-white transition-colors';
 
-export default function Footer() {
+interface FooterProps {
+  /**
+   * Nur Pflichtangaben und Kontakt: für die Formulare. Wer gerade etwas ausfüllt,
+   * braucht keine 29 Links, die davon wegführen.
+   */
+  compact?: boolean;
+  /** Platz für die feste Leiste am Handy; ohne Leiste bliebe dort nur eine leere Fläche. */
+  roomForBar?: boolean;
+}
+
+export default function Footer({ compact = false, roomForBar = false }: FooterProps) {
   // Vorgerendert wird mit dem Build-Jahr; im Browser nach dem Laden das aktuelle
   // Jahr setzen. So weicht das HTML nach einem Jahreswechsel nicht vom Skript ab.
   const [year, setYear] = useState(BUILD_YEAR);
   useEffect(() => setYear(new Date().getFullYear()), []);
 
+  const legal = (
+    <div className="flex flex-col gap-x-6 gap-y-1 text-caption text-ondark/75 md:flex-row md:items-center md:justify-between">
+      <p>
+        © {year} {SITE.legalName}
+      </p>
+      {/* Trefferflächen mindestens 44 px hoch (py-3) bzw. 44 × 44 px (Icons). */}
+      <div className="flex flex-wrap items-center gap-x-5">
+        <Link to="/impressum" className="py-3 hover:text-white transition-colors">
+          Impressum
+        </Link>
+        <Link to="/datenschutz" className="py-3 hover:text-white transition-colors">
+          Datenschutz
+        </Link>
+        {compact ? (
+          <a href={SITE.emailHref} className="py-3 hover:text-white transition-colors">
+            {SITE.email}
+          </a>
+        ) : (
+          <>
+            <a
+              href={SITE.social.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="AHAD Cleaning auf Instagram"
+              className="-mx-2 grid h-11 w-11 place-items-center hover:text-white transition-colors"
+            >
+              <Instagram size={20} aria-hidden="true" />
+            </a>
+            <a
+              href={SITE.social.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="AHAD Cleaning auf LinkedIn"
+              className="-mx-2 grid h-11 w-11 place-items-center hover:text-white transition-colors"
+            >
+              <Linkedin size={20} aria-hidden="true" />
+            </a>
+          </>
+        )}
+      </div>
+    </div>
+  );
+
+  if (compact) {
+    return (
+      <footer lang="de" dir="ltr" className="bg-navy-900 text-white">
+        <div className="container-page py-4">{legal}</div>
+      </footer>
+    );
+  }
+
   return (
-    <footer className="bg-navy-900 text-white">
+    <footer lang="de" dir="ltr" className="bg-navy-900 text-white">
       <div className="container-page">
-        <div className="section-y-sm grid grid-cols-2 lg:grid-cols-12 gap-x-8 gap-y-12">
+        <div className="section-y-sm grid grid-cols-2 lg:grid-cols-12 gap-x-8 gap-y-10">
           {/* Marke und Anschrift */}
           <div className="col-span-2 lg:col-span-4">
             <Logo variant="dark" size={42} />
             {/* Marken-Claim als Signatur (Designbook: der eine Claim) */}
-            <p className="mt-4 text-sm font-semibold text-mint">{CLAIM}</p>
-            <p className="mt-5 text-body-sm text-ondark/75 leading-relaxed max-w-sm">
-              Gebäudedienstleistungen für Industrie, Verwaltung und Mittelstand, mit festen Teams und
-              dokumentierter Qualitätskontrolle.
-            </p>
-            <address className="mt-6 not-italic text-body-sm leading-7 text-ondark/75">
+            <p className="mt-3 text-sm font-semibold text-mint">{CLAIM}</p>
+            <address className="mt-5 not-italic text-body-sm leading-7 text-ondark/75">
               {SITE.address.street}
               <br />
               {SITE.address.zip} {SITE.address.city}
               <br />
-              <a href={SITE.phoneHref} className="font-semibold text-white hover:text-mint transition-colors">
+              <a href={SITE.phoneHref} className="inline-block py-2 -my-0.5 font-semibold text-white hover:text-mint transition-colors">
                 {SITE.phone}
               </a>
               <br />
-              <a href={SITE.emailHref} className="hover:text-white transition-colors">
+              <a href={SITE.emailHref} className="inline-block py-2 -my-0.5 hover:text-white transition-colors">
                 {SITE.email}
               </a>
               <br />
@@ -115,53 +174,20 @@ export default function Footer() {
 
         {/* Zweites Geschäftsfeld der GmbH — bewusst dezent, kein Ablenken vom
             Cleaning-Conversion-Ziel. Wechselseitige Verlinkung stärkt beide Marken. */}
-        <p className="py-5 border-t border-white/15 text-body-sm text-ondark/75">
+        <p className="py-4 border-t border-white/15 text-body-sm text-ondark/75">
           Unser zweites Geschäftsfeld:{' '}
           <a
             href={SITE.careUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-white underline underline-offset-4 decoration-white/40 hover:decoration-white"
+            className="inline-block py-2.5 font-semibold text-white underline underline-offset-4 decoration-white/40 hover:decoration-white"
           >
-            AHAD Care, Unterstützung im Alltag
-          </a>{' '}
-          (ahad-care.de)
+            AHAD Care, Unterstützung im Alltag<span className="sr-only"> (öffnet neuen Tab)</span>
+          </a>
         </p>
 
-        {/* Abschlusszeile — extra Bodenabstand auf Mobile, damit die fixe
-            Sticky-CTA-Leiste die Rechtslinks nicht überdeckt. */}
-        <div className="pt-3 pb-24 lg:pb-3 border-t border-white/15 flex flex-col md:flex-row md:items-center justify-between gap-x-4 gap-y-1 text-caption text-ondark/75">
-          <p>
-            © {year} {SITE.legalName}. Alle Rechte vorbehalten.
-          </p>
-          {/* Trefferflächen mindestens 44 px hoch (py-3) bzw. 44 × 44 px (Icons). */}
-          <div className="flex flex-wrap items-center gap-x-5">
-            <Link to="/impressum" className="py-3 hover:text-white transition-colors">
-              Impressum
-            </Link>
-            <Link to="/datenschutz" className="py-3 hover:text-white transition-colors">
-              Datenschutz
-            </Link>
-            <a
-              href={SITE.social.instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="AHAD Cleaning auf Instagram"
-              className="grid place-items-center w-11 h-11 -mx-2 hover:text-white transition-colors"
-            >
-              <Instagram size={18} aria-hidden="true" />
-            </a>
-            <a
-              href={SITE.social.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="AHAD Cleaning auf LinkedIn"
-              className="grid place-items-center w-11 h-11 -mx-2 hover:text-white transition-colors"
-            >
-              <Linkedin size={18} aria-hidden="true" />
-            </a>
-          </div>
-        </div>
+        {/* Extra Bodenabstand auf Mobile, damit die fixe Anfrage-Leiste die Rechtslinks nicht überdeckt. */}
+        <div className={cn('border-t border-white/15 pt-2', roomForBar ? 'pb-24 sm:pb-2' : 'pb-2')}>{legal}</div>
       </div>
     </footer>
   );

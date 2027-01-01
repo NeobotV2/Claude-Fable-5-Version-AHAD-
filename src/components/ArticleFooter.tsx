@@ -1,97 +1,70 @@
-import { ArrowRight, BookOpenCheck, ExternalLink } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import {
-  EDITORIAL_ARTICLES,
-  getEditorialArticlePath,
-  type EditorialArticleSlug,
-} from '@/data/editorial';
+import { ExternalLink } from 'lucide-react';
+import HeadlineText from '@/components/ui/HeadlineText';
+import LinkList from '@/components/ui/LinkList';
+import SectionHeading from '@/components/ui/SectionHeading';
+import { EDITORIAL_ARTICLES, getEditorialArticlePath, type EditorialArticleSlug } from '@/data/editorial';
+import { formatDate } from '@/lib/dates';
 
-interface ArticleFooterProps {
-  slug: EditorialArticleSlug;
-  className?: string;
-}
-
-const dateFormatter = new Intl.DateTimeFormat('de-DE', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-
-function formatDate(value: string) {
-  return dateFormatter.format(new Date(`${value}T00:00:00Z`));
-}
-
-export default function ArticleFooter({ slug, className = '' }: ArticleFooterProps) {
+/** Nach dem Text: zuerst die passenden Leitfäden, dann Einordnung und Quellen. */
+export default function ArticleFooter({ slug }: { slug: EditorialArticleSlug }) {
   const article = EDITORIAL_ARTICLES[slug];
-  const related = article.related.map((relatedSlug) => EDITORIAL_ARTICLES[relatedSlug]);
+  // Meist tragen alle Quellen dasselbe Prüfdatum. Dann steht es einmal da, nicht an jeder.
+  const checkedDays = new Set(article.sources.map((source) => source.checkedAt));
+  const checkedOnce = checkedDays.size === 1 ? article.sources[0].checkedAt : null;
 
   return (
-    <div className={`border-y border-line bg-paper py-14 print:border print:rounded-xl print:p-5 ${className}`}>
-      <div className="mx-auto grid max-w-5xl gap-10 px-4 sm:px-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(18rem,0.95fr)] print:px-0">
-        <section aria-labelledby={`${slug}-quellen`} className="min-w-0">
-          <p className="mb-3 inline-flex items-center gap-2 text-caption font-semibold text-brand">
-            <BookOpenCheck size={16} aria-hidden="true" />
-            Redaktionelle Grundlage
-          </p>
-          <h2 id={`${slug}-quellen`} className="font-headline text-2xl font-bold text-navy">
-            Quellen &amp; Prüfstand
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate">
-            Auf diese Quellen stützt sich der Beitrag. Gesetze, Normen und Richtlinien
-            sind für den konkreten Auftrag in ihrer aktuellen Fassung und ihrem vollständigen Wortlaut zu prüfen.
-          </p>
-          <ul className="mt-5 space-y-3">
+    <>
+      <section className="section-y-sm border-t border-line bg-white print:hidden">
+        <nav aria-labelledby={`${slug}-weiterlesen`} className="container-page grid grid-cols-1 gap-x-14 gap-y-6 lg:grid-cols-12">
+          <SectionHeading id={`${slug}-weiterlesen`} title="Weiterlesen" className="lg:col-span-4" />
+          <LinkList
+            className="lg:col-span-8"
+            items={article.related.map((relatedSlug) => ({
+              to: getEditorialArticlePath(relatedSlug),
+              title: EDITORIAL_ARTICLES[relatedSlug].listingTitle,
+            }))}
+          />
+        </nav>
+      </section>
+
+      <section aria-labelledby={`${slug}-quellen`} className="section-y-sm border-t border-line bg-white">
+        <div className="container-page grid grid-cols-1 gap-x-14 gap-y-6 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <h2 id={`${slug}-quellen`} className="display-md text-navy">
+              Quellen &amp; Prüfstand
+            </h2>
+            <p className="mt-3 text-body-sm leading-relaxed text-slate">
+              {article.orientationNote}
+              {checkedOnce && ` Quellen geprüft am ${formatDate(checkedOnce)}.`} Für Ihren Auftrag gelten Gesetze, Normen
+              und Richtlinien in der jeweils aktuellen Fassung.
+            </p>
+          </div>
+          <ul className="border-t border-navy lg:col-span-8">
             {article.sources.map((source) => (
-              <li key={source.url}>
+              <li key={source.url} className="border-b border-line">
                 <a
                   href={source.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-start justify-between gap-4 rounded-xl border border-line bg-white p-4 text-sm transition-colors hover:border-brand/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  className="group flex items-start justify-between gap-4 py-3 text-body-sm"
                 >
                   <span className="min-w-0">
-                    <span className="block font-bold leading-snug text-navy group-hover:text-brand">{source.title}</span>
-                    <span className="mt-1 block text-xs text-slate">
-                      {source.publisher} · {source.kind === 'industry-guidance' ? 'Branchenleitfaden' : 'Amtliche/Herausgeberquelle'}
-                      {' · '}geprüft am {formatDate(source.checkedAt)}
+                    <span className="font-semibold leading-snug text-navy transition-colors group-hover:text-accent">
+                      <HeadlineText text={source.title} />
+                    </span>
+                    <span className="mt-0.5 block text-caption text-slate">
+                      {source.publisher}
+                      {!checkedOnce && ` · geprüft am ${formatDate(source.checkedAt)}`}
                     </span>
                   </span>
-                  <ExternalLink size={16} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-                  <span className="sr-only"> (öffnet in neuem Tab)</span>
+                  <ExternalLink size={16} className="mt-0.5 flex-shrink-0 text-accent" aria-hidden="true" />
+                  <span className="sr-only"> (öffnet neuen Tab)</span>
                 </a>
               </li>
             ))}
           </ul>
-        </section>
-
-        <nav aria-labelledby={`${slug}-weiterlesen`} className="min-w-0 print:hidden">
-          <p className="mb-2 text-caption font-semibold text-brand">Verwandte Themen</p>
-          <h2 id={`${slug}-weiterlesen`} className="font-headline text-xl font-bold text-navy">
-            Weiterlesen
-          </h2>
-          <div className="mt-4 space-y-3">
-            {related.map((relatedArticle) => (
-              <Link
-                key={relatedArticle.slug}
-                to={getEditorialArticlePath(relatedArticle.slug)}
-                className="group block rounded-2xl border border-line bg-white p-5 transition-colors hover:border-brand/40 hover:bg-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              >
-                <span className="text-caption font-semibold text-brand">
-                  {relatedArticle.format} · {relatedArticle.topic}
-                </span>
-                <span className="mt-2 block font-headline font-bold leading-snug text-navy">
-                  {relatedArticle.listingTitle}
-                </span>
-                <span className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-brand">
-                  Zum Beitrag
-                  <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </nav>
-      </div>
-    </div>
+        </div>
+      </section>
+    </>
   );
 }

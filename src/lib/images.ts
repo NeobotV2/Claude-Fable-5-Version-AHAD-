@@ -101,7 +101,6 @@ export const IMG = {
   // ── Unternehmen / Team / Karriere (echte AHAD-Fotos) ──────────────
   team: local('team.webp'),                              // Geschäftsführung
   teamMeeting: local('meeting.webp'),                    // Besprechung Zentrale
-  handshake: local('meeting.webp'),
   karriere: local('karriere.webp'),                      // Team mit Reinigungswagen
 
   // ── Standorte / Region ────────────────────────────────────────────
@@ -111,17 +110,19 @@ export const IMG = {
 
 } as const;
 
-export type ImageKey = keyof typeof IMG;
 
 /**
- * Bildausschnitt für Seitenköpfe. Dort ist die Fläche höher als breit, mittig beschnitten
- * verlöre das Foto links Schriftzug oder Gesicht. Klassen statt style-Attribut (CSP).
+ * Bildausschnitt für Seitenköpfe und Fotos neben einer Liste. Dort ist die Fläche höher als
+ * breit, mittig beschnitten verlöre das Foto links Schriftzug oder Gesicht. Klassen statt style-Attribut (CSP).
  */
 const HERO_FOCUS: Record<string, string> = {
   [IMG.heroLowAngle]: 'object-left',           // Rückenlogo vollständig
   [IMG.brancheIndustrie]: 'object-left',       // „ahad-cleaning.de“ auf der Weste
   [IMG.sonderreinigung]: 'object-[22%_50%]',   // Gesicht nicht am Rand
   [IMG.branchen]: 'object-[36%_50%]',          // Gesicht und Hand im Bild
+  [IMG.industrie]: 'object-[6%_50%]',          // „ahad-cleaning.de“ auf der Weste
+  [IMG.bauDetail]: 'object-[12%_50%]',         // Rückenlogo vollständig
+  [IMG.karriere]: 'object-[22%_50%]',          // beide Personen im Bild
 };
 
 export const heroFocusFor = (url: string): string => HERO_FOCUS[url] ?? 'object-center';

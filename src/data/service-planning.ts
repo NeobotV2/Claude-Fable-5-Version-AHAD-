@@ -93,14 +93,14 @@ export const SERVICE_PLANNING: Record<string, ServicePlanning> = {
     ],
     faqs: [
       {
-        question: 'Welche Arbeiten sind nur im Stillstand möglich?',
-        answer:
-          'Arbeiten in Maschinen, an Energiequellen oder hinter Schutzeinrichtungen. Dafür muss die Anlage abgeschaltet, gegen Wiedereinschalten gesichert und freigegeben sein. Die Freigabe liegt bei Ihren Verantwortlichen.',
-      },
-      {
         question: 'Was kostet eine Industriereinigung?',
         answer:
           'Das hängt von Fläche, Verschmutzung, Zugänglichkeit und Zeitfenster ab. Wir sehen uns Halle und Anlagen vor Ort an und machen Ihnen danach ein Festpreisangebot.',
+      },
+      {
+        question: 'Welche Arbeiten sind nur im Stillstand möglich?',
+        answer:
+          'Arbeiten in Maschinen, an Energiequellen oder hinter Schutzeinrichtungen. Dafür muss die Anlage abgeschaltet, gegen Wiedereinschalten gesichert und freigegeben sein. Die Freigabe liegt bei Ihren Verantwortlichen.',
       },
     ],
   },
@@ -116,14 +116,13 @@ export const SERVICE_PLANNING: Record<string, ServicePlanning> = {
         text: 'Übernehmen wir als Unterhaltsreinigung.',
         to: '/leistungen/unterhaltsreinigung',
       },
-      { title: 'Fassade', text: 'Eigener Rhythmus: Glas mehrmals im Jahr, Fassaden meist alle ein bis drei Jahre.' },
-      { title: 'Zugang in der Höhe', text: 'Ob Hubsteiger, Gerüst oder Industriekletterer nötig sind, klären wir bei der Besichtigung.' },
+      { title: 'Hubsteiger, Gerüst oder Industriekletterer', text: 'Ob sie nötig sind, klären wir bei der Besichtigung. In der Höhe arbeiten wir nach den Unfallverhütungsvorschriften (UVV).' },
     ],
     needs: [
-      'Ungefähre Größe und Höhe der Flächen, gern mit Fotos',
+      'Ungefähre Größe und Höhe der Flächen, gern mit Fotos per E-Mail',
       'Material der Fassade, falls bekannt',
-      'Freien Zugang zu den Fenstern innen und Platz für Technik außen',
-      'Gewünschten Rhythmus oder Termin',
+      'Freier Zugang zu den Fenstern innen und Platz für Technik außen',
+      'Gewünschter Rhythmus oder Termin',
     ],
     faqs: [
       {
@@ -231,27 +230,27 @@ export const SERVICE_PLANNING: Record<string, ServicePlanning> = {
       },
     ],
     needs: [
-      'Art und Ursache der Verschmutzung, gern mit Fotos',
+      'Art und Ursache der Verschmutzung, gern mit Fotos per E-Mail',
       'Bodenbelag oder Material, falls vorhanden mit Pflegehinweisen',
       'Mögliches Zeitfenster, etwa Betriebsferien oder Wochenende',
       'Angaben zur Möblierung der Räume',
     ],
     faqs: [
       {
-        question: 'Was ist der Unterschied zwischen Unterhaltsreinigung und Grundreinigung?',
-        answer:
-          'Die Unterhaltsreinigung läuft regelmäßig und hält Flächen sauber. Die Grundreinigung löst festsitzenden Schmutz und bereitet strapazierte Böden wieder auf. Sie ist je nach Nutzung ein- bis zweimal im Jahr sinnvoll.',
-      },
-      {
         question: 'Was kostet eine Sonderreinigung?',
         answer:
           'Wir kalkulieren nach Aufwand: Fläche, Material, Verschmutzung und Zeitfenster. Danach nennen wir Ihnen einen verbindlichen Preis ohne versteckte Nachträge.',
+      },
+      {
+        question: 'Was ist der Unterschied zwischen Unterhaltsreinigung und Grundreinigung?',
+        answer:
+          'Die Unterhaltsreinigung läuft regelmäßig und hält Flächen sauber. Die Grundreinigung löst festsitzenden Schmutz und bereitet strapazierte Böden wieder auf. Sie ist je nach Nutzung ein- bis zweimal im Jahr sinnvoll.',
       },
     ],
   },
   'winterdienst-hausmeisterservice': {
     separate: [
-      { title: 'Arbeiten für Fachfirmen', text: 'Wir koordinieren die Fachfirma, ausgeführt wird die Arbeit von ihr.' },
+      { title: 'Arbeiten durch Fachfirmen', text: 'Wir koordinieren die Fachfirma, sie führt die Arbeit aus.' },
       { title: 'Einsätze außerhalb des Plans', text: 'Nach Absprache, soweit Kapazität frei ist.' },
       {
         title: 'Kontrollpflicht',
@@ -274,7 +273,7 @@ export const SERVICE_PLANNING: Record<string, ServicePlanning> = {
       {
         question: 'Wann sollten wir den Winterdienst beauftragen?',
         answer:
-          'Am besten vor Saisonbeginn. Dann lassen sich Flächen, Reihenfolge und Räumzeiten in Ruhe festlegen und die Räumkapazität ist reserviert. Kurzfristige Einsätze prüfen wir nach Absprache.',
+          'Am besten vor Saisonbeginn. Dann lassen sich Flächen, Reihenfolge und Räumzeiten in Ruhe festlegen und die Räumkapazität ist reserviert. Kurzfristige Einsätze übernehmen wir, soweit Kapazität frei ist.',
       },
     ],
   },
@@ -312,7 +311,7 @@ export const SERVICE_PLANNING: Record<string, ServicePlanning> = {
         to: '/leistungen/industrie-produktionsreinigung',
       },
       { title: 'Abschaltung und Freigabe', text: 'Bleiben bei Ihren Verantwortlichen.' },
-      { title: 'Grenzen je Anlage', text: 'Was gereinigt wird und was nicht, legen wir vorab fest.' },
+      { title: 'Nicht vereinbarte Bereiche', text: 'Was gereinigt wird und was nicht, legen wir vorab je Anlage fest.' },
     ],
     needs: [
       'Liste der Anlagen und ihr Standort',
@@ -322,6 +321,11 @@ export const SERVICE_PLANNING: Record<string, ServicePlanning> = {
       'Eine Person für Freigabe und Übergabe',
     ],
     faqs: [
+      {
+        question: 'Was kostet eine Maschinenreinigung?',
+        answer:
+          'Das hängt von Anlage, Verschmutzung, Zugänglichkeit und Zeitfenster ab. Wir sehen uns die Maschinen vor Ort an und machen Ihnen danach ein Festpreisangebot.',
+      },
       {
         question: 'Welche Maschinen und Anlagen reinigen Sie?',
         answer:
@@ -346,7 +350,7 @@ export const SERVICE_PLANNING: Record<string, ServicePlanning> = {
         text: 'Übernehmen wir als Sonderreinigung.',
         to: '/leistungen/sonderreinigung-stillstandsservice',
       },
-      { title: 'Einzelne Flecken', text: 'Ob ein Fleck ganz herausgeht, sehen wir uns vorab vor Ort an.' },
+      { title: 'Vollständige Entfernung alter Flecken', text: 'Ob ein Fleck ganz herausgeht, sehen wir uns vorab vor Ort an.' },
     ],
     needs: [
       'Fläche und Belagsart, falls bekannt',
@@ -356,14 +360,14 @@ export const SERVICE_PLANNING: Record<string, ServicePlanning> = {
     ],
     faqs: [
       {
-        question: 'Welche Teppichböden reinigen Sie?',
-        answer:
-          'Schlinge, Velours, Nadelfilz und Teppichfliesen. Wir prüfen zuerst Belag und Verschmutzung und wählen danach das Verfahren. Polstermöbel und Bürostühle reinigen wir ebenfalls.',
-      },
-      {
         question: 'Was kostet eine Teppichreinigung im Büro?',
         answer:
           'Der Preis hängt von Fläche, Belag, Verschmutzung und Möblierung ab. Wir messen die Flächen vor Ort auf und nennen Ihnen danach einen verbindlichen Festpreis.',
+      },
+      {
+        question: 'Welche Teppichböden reinigen Sie?',
+        answer:
+          'Schlinge, Velours, Nadelfilz und Teppichfliesen. Wir prüfen zuerst Belag und Verschmutzung und wählen danach das Verfahren. Polstermöbel und Bürostühle reinigen wir ebenfalls.',
       },
     ],
   },

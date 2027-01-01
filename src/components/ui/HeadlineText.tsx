@@ -5,7 +5,7 @@ interface HeadlineTextProps {
 }
 
 /**
- * Hält kurze Bindestrich-Komposita in Display-Überschriften zusammen.
+ * Hält kurze Bindestrich-Komposita in Überschriften und Fragen zusammen.
  * Lange deutsche Wörter werden über die Headline-CSS grundsätzlich nur an
  * echten Wortgrenzen umbrochen; vorhandene Bindestriche sollen dabei nicht zu
  * optisch losgelösten Wortteilen führen.

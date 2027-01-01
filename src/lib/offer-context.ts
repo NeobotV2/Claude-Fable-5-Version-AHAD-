@@ -60,6 +60,20 @@ export function entryContext(
   };
 }
 
+/** Knöpfe mit eigenem Anliegen → Anfang der Nachricht. Sonst käme die Anfrage ohne ihr Thema an. */
+const MESSAGE_BY_TOPIC: Record<string, string> = {
+  referenzgespraech: 'Ich möchte vorab mit einem Ihrer Kunden sprechen. Branche und Leistung: ',
+  aussenanlagen: 'Es geht um die Pflege von Außenanlagen. Ort und Flächen: ',
+  praxisfrage: 'Ich habe eine Frage, die in Ihren Leitfäden fehlt: ',
+};
+
+/** Nachricht beim Öffnen des Kontaktformulars. Geschriebenes bleibt, ein unveränderter Anfang nicht. */
+export function openingMessage(search: string, remembered = ''): string {
+  const written = Object.values(MESSAGE_BY_TOPIC).includes(remembered) ? '' : remembered;
+  const topic = new URLSearchParams(search).get('anliegen') ?? '';
+  return written || (Object.keys(MESSAGE_BY_TOPIC).includes(topic) ? MESSAGE_BY_TOPIC[topic] : '');
+}
+
 /** Merkt sich, welche Vorauswahl von einer Seite stammt und ob der Besucher sie bestätigt hat. */
 export interface AppliedPreset {
   service: string;

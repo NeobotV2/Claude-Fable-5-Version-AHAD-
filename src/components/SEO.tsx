@@ -29,6 +29,10 @@ export default function SEO({ title, description, schema, noindex, ogType = 'web
 
   return (
     <Helmet>
+      {/* Muss hier stehen: Das Bewerbungsformular überschreibt Sprache und Leserichtung des
+          Dokuments. Beim Verlassen entfernt Helmet beides wieder, ohne die Vorgabe aus
+          index.html wiederherzustellen. */}
+      <html lang="de" dir="ltr" />
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
       {/* Nur registrierte Routen tragen ein Canonical. Die 404-Seite (jeder

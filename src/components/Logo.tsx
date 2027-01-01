@@ -9,7 +9,6 @@ interface LogoProps {
   /** Höhe in px. */
   size?: number;
   className?: string;
-  asLink?: boolean;
   onClick?: () => void;
 }
 
@@ -23,7 +22,7 @@ const RATIO = VB_W / VB_H; // Lockup-Seitenverhältnis aus dem Original-Artwork
  * keine externe Datei/Basis-Pfad-Abhängigkeit. Falzflächen mit Original-Verlauf;
  * Negativvariante (dark) komplett weiß.
  */
-export default function Logo({ variant = 'light', size = 36, className, asLink = true, onClick }: LogoProps) {
+export default function Logo({ variant = 'light', size = 36, className, onClick }: LogoProps) {
   const id = useId().replace(/[^a-zA-Z0-9-]/g, '');
   const white = variant === 'dark';
   const gG = `gFoldG-${id}`;
@@ -75,8 +74,6 @@ export default function Logo({ variant = 'light', size = 36, className, asLink =
       <path d={logoArt.wordmark.cleaning} fill={white ? '#ffffff' : '#0D6B38'} />
     </svg>
   );
-
-  if (!asLink) return <span className={cn('inline-flex items-center', className)}>{mark}</span>;
 
   return (
     <Link

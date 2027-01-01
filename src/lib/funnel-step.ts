@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, type MouseEvent, type RefObject } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 
 /** So lange nach einem Schrittwechsel gilt ein weiterer Klick als versehentlich. */
 const DOUBLE_TAP_MS = 500;
@@ -17,22 +17,25 @@ type StepState = { funnelStep?: number; funnelPushed?: boolean } | null;
  *
  * @param max       letzter Schritt
  * @param reachable höchster Schritt, für den die nötigen Angaben vorliegen
+ * @param first     Schritt beim Öffnen; größer als 1, wenn Antworten schon feststehen
  */
-export function useHistoryStep(max: number, reachable: number = max) {
+export function useHistoryStep(max: number, reachable: number = max, first = 1) {
   const location = useLocation();
   const navigate = useNavigate();
   const state = location.state as StepState;
-  const requested = typeof state?.funnelStep === 'number' ? state.funnelStep : 1;
+  const requested = typeof state?.funnelStep === 'number' ? state.funnelStep : first;
   const step = Math.max(1, Math.min(requested, reachable, max));
 
   const goTo = useCallback(
     (target: number, { replace = false }: { replace?: boolean } = {}) => {
       navigate(
         { pathname: location.pathname, search: location.search, hash: location.hash },
-        { replace, state: { funnelStep: Math.max(1, Math.min(target, max)), funnelPushed: !replace } },
+        // Nur nach einem einzelnen Schritt vorwärts liegt im Verlauf davor auch der vorige Schritt;
+        // nach einem Sprung über die Schrittleiste führte die Browser-Taste irgendwohin.
+        { replace, state: { funnelStep: Math.max(1, Math.min(target, max)), funnelPushed: !replace && target === step + 1 } },
       );
     },
-    [location.hash, location.pathname, location.search, max, navigate],
+    [location.hash, location.pathname, location.search, max, navigate, step],
   );
 
   const next = useCallback(() => goTo(step + 1), [goTo, step]);
@@ -59,12 +62,15 @@ export function useHistoryStep(max: number, reachable: number = max) {
  * @param ready  erst nachholen, wenn das Formular seine Anfangswerte gesetzt hat
  * @param choose übernimmt den Wert und nennt den Schritt, mit dem es weitergeht;
  *               null bei unbekanntem Wert
- * @returns Zeitpunkt des Nachholens für useDoubleTapGuard
+ * @returns Zeitpunkt für useDoubleTapGuard: bis kurz danach meint ein Klick noch die Ansicht davor.
+ *          Das gilt auch direkt nach dem Öffnen über einen Link: Ein Doppeltipp auf den Knopf der
+ *          vorigen Seite beantwortete sonst ungesehen die erste Frage.
  */
 export function useEarlyChoice(name: string, ready: boolean, choose: (value: string) => number | null) {
   const { hash, pathname, search } = useLocation();
   const navigate = useNavigate();
-  const chosenAt = useRef(-Infinity);
+  const openedByLink = useNavigationType() === 'PUSH';
+  const chosenAt = useRef(openedByLink ? performance.now() : -Infinity);
   const chooseRef = useRef(choose);
   chooseRef.current = choose;
 
@@ -84,14 +90,15 @@ export function useEarlyChoice(name: string, ready: boolean, choose: (value: str
  * Schutz vor Doppelklick und Doppeltipp: Der erste Klick wechselt den Schritt,
  * der zweite träfe sonst eine Auswahl des nächsten Schritts, die niemand wollte.
  * Ignoriert wird nur ein Klick an derselben Stelle kurz nach einem Wechsel.
- * Als onClickCapture am Rahmen des Formulars verwenden.
+ * Als onClickCapture am Rahmen verwenden, im Formular wie in der Verwaltung (dort zählt
+ * als „Schritt“, welcher Eintrag offen ist).
  *
  * Nach einer nachgeholten Auswahl (useEarlyChoice) wechselt der Schritt erst
  * verzögert. Wer währenddessen ungeduldig noch einmal tippt, meint die alte
  * Ansicht: Bis kurz nach dem Wechsel zählt dann kein Klick.
  */
-export function useDoubleTapGuard(step: number, earlyChoiceAt?: RefObject<number>) {
-  const last = useRef<{ x: number; y: number; time: number; step: number } | null>(null);
+export function useDoubleTapGuard(step: number | string | null, earlyChoiceAt?: RefObject<number>) {
+  const last = useRef<{ x: number; y: number; time: number; step: number | string | null } | null>(null);
   return useCallback(
     (event: MouseEvent) => {
       const previous = last.current;
@@ -108,4 +115,22 @@ export function useDoubleTapGuard(step: number, earlyChoiceAt?: RefObject<number
     },
     [earlyChoiceAt, step],
   );
+}
+
+/**
+ * Räumt die Dankeseite auf, sobald der Besucher weitergeht. Wer nach dem Absenden die
+ * Zurück-Taste nutzt oder das Formular neu aufruft, bekommt ein leeres Formular statt
+ * derselben Bestätigung.
+ */
+export function useSuccessReset(isSuccess: boolean, reset: () => void) {
+  const { key } = useLocation();
+  const shownFor = useRef<string | null>(null);
+  const resetRef = useRef(reset);
+  resetRef.current = reset;
+
+  useEffect(() => {
+    if (!isSuccess) shownFor.current = null;
+    else if (shownFor.current === null) shownFor.current = key;
+    else if (shownFor.current !== key) resetRef.current();
+  }, [isSuccess, key]);
 }

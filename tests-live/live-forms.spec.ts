@@ -45,10 +45,10 @@ test('Website zeigt den aktuellen Stand', async ({ page }) => {
 
 test('Kontaktformular', async ({ page }) => {
   await page.goto('/kontakt');
-  await page.getByLabel('Ihr Name *').fill(MARK);
+  await page.getByLabel('Ihr Name').fill(MARK);
   await page.getByLabel('Unternehmen (optional)').fill('AHAD Website-Test');
   await page.getByLabel('E-Mail').fill('info@ahad-cleaning.de');
-  await page.getByLabel('Ihre Nachricht *').fill(`${MARK}. Automatischer Funktionstest des Kontaktformulars.`);
+  await page.getByLabel('Ihre Nachricht').fill(`${MARK}. Automatischer Funktionstest des Kontaktformulars.`);
   const res = await submitAndReport(page, 'Kontakt', () => page.getByRole('button', { name: 'Nachricht senden' }).click());
   expect.soft(res.status(), 'Kontakt: Serverantwort').toBeLessThan(300);
   await expect.soft(page.getByRole('heading', { name: 'Nachricht übermittelt' })).toBeVisible();
@@ -71,7 +71,7 @@ test('Angebots-Funnel', async ({ page }) => {
   await page.getByRole('button', { name: 'Täglich' }).click();
   await page.getByRole('button', { name: /^Weiter/ }).click();
   await afterStepChange(page);
-  await page.getByLabel('Ihr Name *').fill(MARK);
+  await page.getByLabel('Ihr Name').fill(MARK);
   await page.getByLabel('E-Mail').fill('info@ahad-cleaning.de');
   const res = await submitAndReport(page, 'Angebot', () => page.getByRole('button', { name: 'Besichtigung anfragen' }).click());
   expect.soft(res.status(), 'Angebot: Serverantwort').toBeLessThan(300);
