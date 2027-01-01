@@ -147,10 +147,16 @@ export default function Unternehmen() {
               lead="Wir sind vor allem durch Empfehlungen unserer Kunden gewachsen."
             />
             <FactList items={milestones} className="mt-6" />
-            <Link to="/aktuelles/guentzel-objekt-service-fortfuehrung" className="text-link mt-6">
-              Meldung zu Güntzel Objekt-Service
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            <div className="mt-6 flex flex-wrap gap-x-8 gap-y-5">
+              <Link to="/guentzel" className="text-link">
+                Leistungen von Güntzel Objekt-Service
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <Link to="/aktuelles/guentzel-objekt-service-fortfuehrung" className="text-link">
+                Meldung zu Güntzel Objekt-Service
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
             <p className="mt-3 text-body-sm leading-relaxed text-slate">
               Berichte dazu:{' '}
               {PRESS_REPORTS.map((report, i) => (
