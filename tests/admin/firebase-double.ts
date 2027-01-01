@@ -24,8 +24,16 @@ interface Setup {
   cached?: string[];
   /** So lange braucht der Server für die erste Antwort. */
   readDelay?: number;
+  /** Das Konto ist freigeschaltet, aber seine Adresse noch nicht bestätigt. */
+  unconfirmed?: boolean;
+  /** Der Link in der Bestätigungs-Mail wurde geöffnet. */
+  linkOpened?: boolean;
+  /** So lehnt Firebase den Versand der Bestätigungs-Mail ab, z. B. 'auth/too-many-requests'. */
+  mailError?: string;
   /** Alles, was geschrieben wurde. */
   writes: { type: 'set' | 'delete'; path: string; data?: Data }[];
+  /** Verschickte Bestätigungs-Mails. */
+  mails?: { to: string; url: string; language?: string }[];
 }
 
 const setup = (): Setup => {
@@ -86,10 +94,17 @@ const docSnapshot = (collection: string, id: string, data: Data | undefined, fro
 type DocSnapshot = ReturnType<typeof docSnapshot>;
 export type QueryDocumentSnapshot = DocSnapshot;
 
-export const auth = {};
+export const auth: { languageCode?: string } = {};
 export const db = {};
 export const googleProvider = {};
-export type FirebaseUser = { uid: string; email: string };
+export interface FirebaseUser {
+  uid: string;
+  email: string;
+  emailVerified: boolean;
+  reload(): Promise<void>;
+  getIdToken(forceRefresh?: boolean): Promise<string>;
+  getIdTokenResult(): Promise<{ claims: { email_verified: boolean } }>;
+}
 
 export const collection = (_db: unknown, name: string): Query => ({ collection: name, limit: Infinity, after: null });
 export const orderBy = () => (query: Query) => query;
@@ -116,7 +131,7 @@ const cursors = new Map<string, number>();
 
 export function onSnapshot(target: Query | Ref, ...rest: unknown[]) {
   const [next, fail] = rest.filter((item) => typeof item === 'function') as [(snapshot: unknown) => void, (error: unknown) => void];
-  const mode = setup().modes?.[target.collection] ?? setup().mode ?? 'ready';
+  const mode = tokenConfirmed() ? (setup().modes?.[target.collection] ?? setup().mode ?? 'ready') : 'denied';
   if (mode === 'loading') return () => {};
   if (mode === 'denied' || mode === 'error') {
     const code = mode === 'denied' ? 'permission-denied' : 'unavailable';
@@ -192,7 +207,30 @@ export function writeBatch() {
   };
 }
 
-const user: FirebaseUser = { uid: 'test', email: 'verwaltung@example.com' };
+/**
+ * Wie im echten SDK zählt für die Datenbank, was im Anmelde-Token steht. Dort kommt eine Bestätigung
+ * erst mit dem nächsten Token an, auch wenn das Konto selbst schon als bestätigt gilt.
+ */
+const TOKEN = 'token-bestaetigt';
+const tokenConfirmed = () => !setup().unconfirmed || sessionStorage.getItem(TOKEN) !== null;
+const user: FirebaseUser = {
+  uid: 'test',
+  email: 'verwaltung@example.com',
+  emailVerified: tokenConfirmed(),
+  reload: async () => {
+    user.emailVerified = tokenConfirmed() || Boolean(setup().linkOpened);
+  },
+  getIdToken: async () => {
+    if (user.emailVerified) sessionStorage.setItem(TOKEN, 'ja');
+    return 'token';
+  },
+  getIdTokenResult: async () => ({ claims: { email_verified: tokenConfirmed() } }),
+};
+export async function sendEmailVerification(_user: FirebaseUser, { url }: { url: string }) {
+  const code = setup().mailError;
+  if (code) throw Object.assign(new Error(code), { code });
+  setup().mails = [...(setup().mails ?? []), { to: user.email, url, language: auth.languageCode }];
+}
 /** Die Anmeldung übersteht wie im echten SDK ein Neuladen, die Abmeldung auch. */
 const SIGNED_OUT = 'abgemeldet';
 const currentUser = () => (setup().mode === 'signedOut' || sessionStorage.getItem(SIGNED_OUT) ? null : user);

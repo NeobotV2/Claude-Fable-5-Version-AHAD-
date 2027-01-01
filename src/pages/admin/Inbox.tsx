@@ -12,6 +12,7 @@ import ExportMenu from './ExportMenu';
 import type { LoadState } from './feed';
 import { focusRow, LIST_ID, useFocusKeeper } from './focus';
 import { matches, newestFirst } from './listing';
+import NoAccess from './NoAccess';
 import RecordDetail from './RecordDetail';
 import RecordRow from './RecordRow';
 import { AREA, AREAS, isClosed, recordKey, rowId, type AdminRecord, type Area } from './records';
@@ -383,12 +384,7 @@ export default function Inbox({ user }: { user: FirebaseUser }) {
       </div>
 
       {denied ? (
-        <div role="alert" className="px-gutter py-10 sm:px-gutter-sm lg:px-5">
-          <p className="font-semibold text-danger">Dieses Konto ({user.email}) hat keinen Zugriff auf die Anfragen.</p>
-          <Button variant="outline" className="mt-4" onClick={() => void signOutHere()}>
-            Mit anderem Konto anmelden
-          </Button>
-        </div>
+        <NoAccess user={user} onSignOut={() => void signOutHere()} />
       ) : (
         <div className="flex-1 lg:grid lg:min-h-0 lg:grid-cols-[27rem_minmax(0,1fr)] print:block">
           <section aria-label="Liste der Anfragen" className={cn('lg:flex lg:min-h-0 lg:flex-col lg:border-e lg:border-line', opened && 'max-lg:hidden print:hidden')}>
