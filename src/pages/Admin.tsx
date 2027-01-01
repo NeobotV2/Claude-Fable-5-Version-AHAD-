@@ -61,7 +61,8 @@ function Login() {
             ? 'Anmeldung abgebrochen.'
             : code === 'auth/popup-blocked'
               ? 'Der Browser hat das Anmeldefenster blockiert. Bitte Pop-ups für diese Seite erlauben und erneut anmelden.'
-              : 'Anmeldung fehlgeschlagen. Bitte Verbindung prüfen und erneut versuchen.',
+              : // Der Code sagt, woran es liegt, z. B. eine nicht freigegebene Adresse oder ein gesperrtes Konto.
+                `Anmeldung fehlgeschlagen. Bitte Verbindung prüfen und erneut versuchen.${code && ` (${code})`}`,
       });
     }
   };
