@@ -111,7 +111,7 @@ export const EDITORIAL_ARTICLES = {
     related: ['leistungsverzeichnis-gebaeudereinigung-erstellen', 'checkliste-reinigungsangebot'],
     image: '/images/ahad/meeting.webp',
     datePublished: '2026-06-12',
-    dateModified: '2026-07-13',
+    dateModified: '2027-01-01',
     sources: [
       official(
         '§ 613a BGB – Rechte und Pflichten bei Betriebsübergang',
@@ -259,8 +259,14 @@ export const EDITORIAL_ARTICLES = {
     related: ['unterhaltsreinigung-unternehmen-reinigungsintervalle', 'checkliste-reinigungsangebot'],
     image: '/images/ahad/unterhalt-detail.webp',
     datePublished: '2026-07-02',
-    dateModified: '2026-07-13',
+    dateModified: '2027-01-01',
     sources: [
+      official(
+        '§ 1 MiLoV5 – Höhe des Mindestlohns ab 1. Januar 2026 und 1. Januar 2027',
+        'Bundesministerium der Justiz / Bundesamt für Justiz',
+        'https://www.gesetze-im-internet.de/milov5/__1.html',
+        '2026-12-31',
+      ),
       official(
         'Branchenmindestlohn',
         'Bundesministerium für Arbeit und Soziales',

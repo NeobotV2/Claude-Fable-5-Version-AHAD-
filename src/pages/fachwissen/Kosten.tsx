@@ -18,12 +18,12 @@ const faqs: FAQItem[] = [
   {
     question: 'Was kostet Gebäudereinigung pro Stunde?',
     answer:
-      'Einen allgemein gültigen Stundensatz gibt es nicht. Er hängt unter anderem von Leistungsumfang, Arbeitsbedingungen, Zeiten, Material, Maschinen und Betreuung ab. Die 34 € in diesem Leitfaden sind eine reine Rechenannahme, weder Marktangabe noch Preisversprechen.',
+      'Der Stundensatz einer Reinigungsfirma liegt über dem Lohn der Reinigungskraft. Er deckt auch Sozialabgaben, bezahlte Ausfallzeiten, Material, Maschinen, Objektleitung, Versicherung und Gewinn. Die Untergrenze für den Lohn ist seit dem 1. Januar 2027 der gesetzliche Mindestlohn von 14,60 € brutto. Dieser Leitfaden rechnet mit angenommenen 34 € je Stunde. Das ist ein Rechenwert und kein Angebot von AHAD Cleaning. Einen verbindlichen Festpreis erhalten Sie nach der kostenlosen Besichtigung.',
   },
   {
     question: 'Was kostet Büroreinigung pro Quadratmeter?',
     answer:
-      'Der m²-Preis lässt sich als Stundensatz geteilt durch den objektbezogenen Leistungswert modellieren. Die Zahlen im Leitfaden sind illustrative Rechenwerte mit einer angenommenen Stunde zu 34 € und ersetzen keine Kalkulation für ein konkretes Objekt.',
+      'Im Rechenbeispiel kosten Büro- und Verkehrsflächen 0,14 € je m² und Durchgang, Sanitär- und Küchenflächen 0,45 €. Grundlage sind angenommene 34 € je Stunde und 250 m² beziehungsweise 75 m² pro Stunde. Die Formel lautet: Stundensatz geteilt durch Fläche pro Stunde. Für Ihr Objekt gelten andere Werte, denn Möblierung, Bodenbelag und Sanitäranteil verändern die Leistung pro Stunde.',
   },
   {
     question: 'Wie setzt sich der Stundensatz in der Gebäudereinigung zusammen?',
@@ -61,7 +61,7 @@ export default function FachwissenKosten() {
       <PageHero
         compact
         title="Was kostet Gebäudereinigung? Stundensatz, m²-Preise und Beispiele"
-        lead="Einen allgemein gültigen Stundensatz gibt es nicht. Den m²-Preis bestimmen Stundensatz und Leistungswert, die laufenden Kosten auch das Reinigungsintervall. Die Beispiele rechnen mit angenommenen 34 € je Stunde."
+        lead="Eine Büroetage mit 500 m² zu reinigen dauert im Rechenbeispiel rund 2,75 Stunden. Bei angenommenen 34 € je Stunde sind das 93,50 € pro Durchgang, also rund 0,19 € je m². Den tatsächlichen Preis bestimmen Stundensatz, Fläche pro Stunde und Reinigungsintervall."
         image={IMG.unterhaltDetail}
         crumbs={[{ label: 'Fachwissen', href: '/fachwissen' }, { label: 'Reinigungskosten kalkulieren' }]}
       />

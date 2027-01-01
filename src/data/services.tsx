@@ -32,10 +32,10 @@ export const SERVICES: ServiceData[] = [
     short: 'Büros, Flure und Sanitärräume nach festem Plan',
     path: '/leistungen/unterhaltsreinigung',
     name: 'Unterhaltsreinigung',
-    heroTitle: 'Unterhaltsreinigung für Büros, Verwaltung und Gewerbe',
+    heroTitle: 'Büroreinigung und Unterhaltsreinigung in Villingen-Schwenningen',
     heroLead:
       'Unterhaltsreinigung ist die regelmäßige Reinigung von Büros, Verwaltungs- und Gewerbeflächen in festen Intervallen, zum Beispiel täglich oder zweimal pro Woche. AHAD Cleaning übernimmt sie für Unternehmen in Villingen-Schwenningen, am Bodensee und im Raum Stuttgart: mit festem Team, eigener Objektleitung und dokumentierten Kontrollen.',
-    seoTitle: 'Unterhaltsreinigung & Büroreinigung für Firmen | AHAD',
+    seoTitle: 'Büroreinigung Villingen-Schwenningen für Firmen | AHAD',
     seoDescription:
       'Unterhaltsreinigung und Büroreinigung für Unternehmen in Villingen-Schwenningen und Region: feste Teams, eigene Objektleitung, dokumentierte Kontrollen.',
     keywords: 'Unterhaltsreinigung Unternehmen, Büroreinigung, Gebäudereinigung Villingen-Schwenningen, Reinigungsfirma Büro',
