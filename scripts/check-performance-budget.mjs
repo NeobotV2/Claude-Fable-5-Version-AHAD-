@@ -109,6 +109,7 @@ for (const route of manifest.pages) {
   if (!/<title\b[^>]*>[^<]+<\/title>/i.test(html)) fail(`Title fehlt: ${route.path}`);
   if (route.requireH1 !== false && !/<h1\b/i.test(html)) fail(`Prerender-H1 fehlt: ${route.path}`);
   if (!/<div id="root">\s*\S[\s\S]*<\/div>\s*<\/body>/i.test(html)) fail(`SSR-Inhalt fehlt: ${route.path}`);
+  if (html.includes('\0')) fail(`Nullzeichen im HTML (siehe src/entry-server.tsx): ${route.path}`);
 
   // Inline opacity:0 on server-rendered body content makes essential content
   // disappear when JavaScript or hydration fails. CSS utility opacity is fine.

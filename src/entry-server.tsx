@@ -67,7 +67,9 @@ export function render(url: string): Promise<RenderResult> {
           writable.on('finish', () => {
             clearTimeout(safetyTimer);
             if (didError) return;
-            const html = Buffer.concat(chunks).toString('utf8');
+            // React 18 schreibt in festen Blöcken und füllt einen Block mit Nullzeichen auf, wenn der
+            // nächste Umlaut nicht mehr ganz hineinpasst. Im HTML stünde dann „F\0ür“ statt „Für“.
+            const html = Buffer.concat(chunks).toString('utf8').split('\0').join('');
             const { helmet } = helmetContext;
             const head = helmet
               ? [
