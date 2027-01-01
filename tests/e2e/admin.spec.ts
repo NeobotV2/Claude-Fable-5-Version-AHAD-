@@ -542,6 +542,48 @@ test('waiting, failing and being empty are never mixed up', async ({ page }) => 
   await expect(page.getByText('Noch keine Anfragen.')).toBeVisible();
 });
 
+test.describe('an address that is not confirmed yet', () => {
+  const send = (page: Page) => page.getByRole('button', { name: 'Bestätigungs-Mail senden' });
+  const proceed = (page: Page) => page.getByRole('button', { name: 'Link geöffnet, weiter' });
+
+  test('is confirmed by mail and then gets in', async ({ page }) => {
+    await openInbox(page, { unconfirmed: true });
+    await expect(page.getByText(/noch nicht bestätigt/)).toBeVisible();
+    await send(page).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Mail an verwaltung@example.com gesendet' })).toBeVisible();
+    const mails = await page.evaluate(() => (window as unknown as { __admin: { mails: unknown } }).__admin.mails);
+    expect(mails).toEqual([{ to: 'verwaltung@example.com', url: `${new URL(page.url()).origin}/admin`, language: 'de' }]);
+    // Zu früh: Der Link ist noch nicht geöffnet.
+    await proceed(page).click();
+    await expect(page.getByText('Bitte zuerst den Link in der Mail öffnen.')).toBeVisible();
+    await setUp(page, { linkOpened: true });
+    await proceed(page).click();
+    await expect(list(page).getByRole('link', { name: /Muster Präzisionstechnik GmbH/ })).toBeVisible();
+  });
+
+  test('gets in without another click when the link in the mail leads back here', async ({ page }) => {
+    await openInbox(page, { unconfirmed: true, linkOpened: true });
+    await expect(list(page).getByRole('link', { name: /Muster Präzisionstechnik GmbH/ })).toBeVisible();
+  });
+
+  test('says so when the mail cannot be sent, and can be tried again', async ({ page }) => {
+    await openInbox(page, { unconfirmed: true, mailError: 'auth/too-many-requests' });
+    await send(page).click();
+    await expect(alerts(page).filter({ hasText: 'in einigen Minuten erneut' })).toBeVisible();
+    await setUp(page, { mailError: undefined });
+    await send(page).click();
+    await expect(proceed(page)).toBeVisible();
+    await expect(alerts(page)).toHaveCount(1);
+  });
+
+  test('is not asked for when the account simply has no access', async ({ page }) => {
+    await openInbox(page, { mode: 'denied' });
+    await expect(page.getByText(/hat keinen Zugriff/)).toBeVisible();
+    await expect(send(page)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Mit anderem Konto anmelden' })).toBeVisible();
+  });
+});
+
 test('what lies in the cache is not taken for the answer of the server', async ({ page }) => {
   await openInbox(page, { cached: ['offer_leads/o1', 'leads/c1'], readDelay: 700 });
   await expect(page.getByText('Anfragen werden geladen …')).toBeVisible();

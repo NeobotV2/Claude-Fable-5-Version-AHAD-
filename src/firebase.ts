@@ -2,6 +2,7 @@ import { initializeApp } from 'firebase/app';
 import {
   getAuth,
   GoogleAuthProvider,
+  sendEmailVerification,
   signInWithPopup,
   signOut,
   onAuthStateChanged,
@@ -59,6 +60,7 @@ googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 export type { FirebaseUser, QueryDocumentSnapshot };
 export {
+  sendEmailVerification,
   signInWithPopup,
   signOut,
   onAuthStateChanged,
