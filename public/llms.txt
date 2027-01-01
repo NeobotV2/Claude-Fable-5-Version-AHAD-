@@ -22,67 +22,67 @@ AHAD Cleaning reinigt Büros, Produktionshallen, Gewerbeobjekte, Medizintechnik-
 
 ## Leistungen
 
-- [Alle Leistungen im Überblick](https://www.ahad-cleaning.de/leistungen)
-- [Unterhaltsreinigung](https://www.ahad-cleaning.de/leistungen/unterhaltsreinigung)
-- [Industrie- & Produktionsreinigung](https://www.ahad-cleaning.de/leistungen/industrie-produktionsreinigung)
-- [Glas- & Fassadenreinigung](https://www.ahad-cleaning.de/leistungen/glas-fassadenreinigung)
-- [Baureinigung](https://www.ahad-cleaning.de/leistungen/baureinigung)
-- [Medizintechnik- & Reinraumreinigung](https://www.ahad-cleaning.de/leistungen/medizintechnik-reinigung)
-- [Sonderreinigung & Stillstandsservice](https://www.ahad-cleaning.de/leistungen/sonderreinigung-stillstandsservice)
-- [Winterdienst & Hausmeisterservice](https://www.ahad-cleaning.de/leistungen/winterdienst-hausmeisterservice)
-- [Küchenabluftreinigung](https://www.ahad-cleaning.de/leistungen/kuechenabluftreinigung-vdi-2052)
-- [Maschinenreinigung](https://www.ahad-cleaning.de/leistungen/maschinenreinigung)
-- [Teppichreinigung für Büro und Gewerbe](https://www.ahad-cleaning.de/leistungen/teppichreinigung)
+- [Alle Leistungen im Überblick](https://www.ahad-cleaning.de/leistungen): zehn Leistungen mit Umfang, Ablauf und häufigen Fragen
+- [Unterhaltsreinigung](https://www.ahad-cleaning.de/leistungen/unterhaltsreinigung): regelmäßige Büro- und Unterhaltsreinigung mit festem Team, eigener Objektleitung und dokumentierten Kontrollen
+- [Industrie- & Produktionsreinigung](https://www.ahad-cleaning.de/leistungen/industrie-produktionsreinigung): Reinigung von Produktionshallen, Anlagen und Logistikflächen nach Ihrem Schichtplan, mit Nachweisen für Audits
+- [Glas- & Fassadenreinigung](https://www.ahad-cleaning.de/leistungen/glas-fassadenreinigung): Fenster, Glasfronten, Glasdächer und Fassaden, auch in der Höhe und mit Osmose-Technik
+- [Baureinigung](https://www.ahad-cleaning.de/leistungen/baureinigung): Grob-, Fein- und Endreinigung vor der Übergabe, abgestimmt mit der Bauleitung
+- [Medizintechnik- & Reinraumreinigung](https://www.ahad-cleaning.de/leistungen/medizintechnik-reinigung): Reinraum- und Laborreinigung nach den SOPs und QM-Vorgaben des Betriebs, auch in Tuttlingen
+- [Sonderreinigung & Stillstandsservice](https://www.ahad-cleaning.de/leistungen/sonderreinigung-stillstandsservice): Grundreinigung, Sonderreinigung und Reinigung in den Betriebsferien
+- [Winterdienst & Hausmeisterservice](https://www.ahad-cleaning.de/leistungen/winterdienst-hausmeisterservice): Räumen und Streuen ab 4 Uhr mit Einsatzprotokoll, dazu Kontrollgänge und Kleinreparaturen
+- [Küchenabluftreinigung](https://www.ahad-cleaning.de/leistungen/kuechenabluftreinigung-vdi-2052): Hauben, Kanäle und Ventilatoren nach VDI 2052, mit Protokoll und Fotos
+- [Maschinenreinigung](https://www.ahad-cleaning.de/leistungen/maschinenreinigung): Maschinen und Anlagen im Betrieb oder im Stillstand, mit Freigabe und Protokoll
+- [Teppichreinigung für Büro und Gewerbe](https://www.ahad-cleaning.de/leistungen/teppichreinigung): Teppichböden, Polster und Bürostühle in Büros, Hotels und Gewerbe
 
 ## Branchen und Einsatzgebiete
 
-- [Alle Branchen im Überblick](https://www.ahad-cleaning.de/branchen)
-- [Industrie & Produktion](https://www.ahad-cleaning.de/branchen/industrie-produktion)
-- [Medizintechnik](https://www.ahad-cleaning.de/branchen/medizintechnik)
-- [Büro & Verwaltung](https://www.ahad-cleaning.de/branchen/buero-verwaltung)
-- [Gewerbeobjekte & Logistik](https://www.ahad-cleaning.de/branchen/gewerbeobjekte)
-- [Hotellerie & Objektbetrieb](https://www.ahad-cleaning.de/branchen/hotellerie-objektbetrieb)
-- [Standorte und Einsatzgebiete](https://www.ahad-cleaning.de/standorte)
+- [Alle Branchen im Überblick](https://www.ahad-cleaning.de/branchen): Reinigung nach Branche
+- [Industrie & Produktion](https://www.ahad-cleaning.de/branchen/industrie-produktion): Reinigung im Schichtbetrieb für Produktionsbetriebe
+- [Medizintechnik](https://www.ahad-cleaning.de/branchen/medizintechnik): Reinigung nach SOPs mit Nachweisen für Audits
+- [Büro & Verwaltung](https://www.ahad-cleaning.de/branchen/buero-verwaltung): Büroreinigung passend zu den Bürozeiten
+- [Gewerbeobjekte & Logistik](https://www.ahad-cleaning.de/branchen/gewerbeobjekte): große Flächen in Handel und Logistik, mit Winterdienst und Hausmeisterservice
+- [Hotellerie & Objektbetrieb](https://www.ahad-cleaning.de/branchen/hotellerie-objektbetrieb): Hotels, Kur- und Freizeitbetriebe
+- [Standorte und Einsatzgebiete](https://www.ahad-cleaning.de/standorte): Zentrale, zwei Niederlassungen und Einsatzgebiete
 
 ## Regionen
 
-- [Villingen-Schwenningen und Schwarzwald-Baar-Kreis (Unternehmenssitz)](https://www.ahad-cleaning.de/standorte/villingen-schwenningen)
-- [Donaueschingen (Einsatzgebiet)](https://www.ahad-cleaning.de/standorte/donaueschingen)
-- [Tuttlingen (Einsatzgebiet)](https://www.ahad-cleaning.de/standorte/tuttlingen)
-- [Konstanz und Bodensee (Niederlassung)](https://www.ahad-cleaning.de/standorte/konstanz)
-- [Stuttgart (Niederlassung in Leinfelden-Echterdingen)](https://www.ahad-cleaning.de/standorte/stuttgart)
+- [Villingen-Schwenningen und Schwarzwald-Baar-Kreis (Unternehmenssitz)](https://www.ahad-cleaning.de/standorte/villingen-schwenningen): Zentrale, dazu St. Georgen, Bad Dürrheim, Königsfeld und Umgebung
+- [Donaueschingen (Einsatzgebiet)](https://www.ahad-cleaning.de/standorte/donaueschingen): Donaueschingen, Hüfingen, Bräunlingen und die Baar
+- [Tuttlingen (Einsatzgebiet)](https://www.ahad-cleaning.de/standorte/tuttlingen): Reinigung für Medizintechnik, Büros und Produktion in Stadt und Landkreis Tuttlingen
+- [Konstanz und Bodensee (Niederlassung)](https://www.ahad-cleaning.de/standorte/konstanz): Konstanz, Singen, Radolfzell und die Bodenseeregion
+- [Stuttgart (Niederlassung in Leinfelden-Echterdingen)](https://www.ahad-cleaning.de/standorte/stuttgart): Großraum Stuttgart, betreut von einer festen Objektleitung
 
 ## Unternehmen
 
-- [Startseite](https://www.ahad-cleaning.de/)
-- [Über AHAD Cleaning](https://www.ahad-cleaning.de/unternehmen)
-- [Das AHAD System: Arbeitsweise](https://www.ahad-cleaning.de/ahad-system)
-- [Referenzen und Kundenstimmen](https://www.ahad-cleaning.de/referenzen)
-- [Aktuelles](https://www.ahad-cleaning.de/aktuelles)
-- [Güntzel Objekt-Service: Leistungen und Ansprechpartner seit der Übernahme](https://www.ahad-cleaning.de/guentzel)
-- [Fortführung Güntzel Objekt-Service](https://www.ahad-cleaning.de/aktuelles/guentzel-objekt-service-fortfuehrung)
+- [Startseite](https://www.ahad-cleaning.de/): Überblick über Leistungen, Zusagen und Kundenstimmen
+- [Über AHAD Cleaning](https://www.ahad-cleaning.de/unternehmen): Geschichte, Verantwortliche, Zertifikate und Firmendaten
+- [Das AHAD System: Arbeitsweise](https://www.ahad-cleaning.de/ahad-system): Analyse, Handling, Audit und Dokumentation
+- [Referenzen und Kundenstimmen](https://www.ahad-cleaning.de/referenzen): Auftraggeber und Kundenstimmen
+- [Aktuelles](https://www.ahad-cleaning.de/aktuelles): Meldungen des Unternehmens
+- [Güntzel Objekt-Service: Leistungen und Ansprechpartner seit der Übernahme](https://www.ahad-cleaning.de/guentzel): Winterdienst, Hausmeisterservice, Außenanlagen und Reinigung unter dem Namen Güntzel
+- [Fortführung Güntzel Objekt-Service](https://www.ahad-cleaning.de/aktuelles/guentzel-objekt-service-fortfuehrung): Übernahme zum 1. September 2026, Antworten für Kunden
 
 ## Anfrageprozess
 
 Der Online-Funnel erfasst in vier Schritten Objektart, gewünschte Leistungen, Umfang sowie einen Kontaktweg. E-Mail oder Telefonnummer genügt; Unternehmen und Einsatzort sind optional. Das Angebot folgt nach Klärung der Anforderungen und, soweit erforderlich, einer Objektbesichtigung.
 
-- [Besichtigung anfragen](https://www.ahad-cleaning.de/angebot)
-- [Kontakt](https://www.ahad-cleaning.de/kontakt)
-- [Karriere und Einsatzprofile](https://www.ahad-cleaning.de/karriere)
+- [Besichtigung anfragen](https://www.ahad-cleaning.de/angebot): Anfrage in vier Schritten, kostenlos und unverbindlich
+- [Kontakt](https://www.ahad-cleaning.de/kontakt): Telefon, E-Mail und Anschrift
+- [Karriere und Einsatzprofile](https://www.ahad-cleaning.de/karriere): Minijob, Teilzeit und Vollzeit, Bewerbung ohne Lebenslauf
 
 ## Fachwissen
 
-- [Fachwissen-Übersicht](https://www.ahad-cleaning.de/fachwissen)
-- [Reinigungsintervalle objektbezogen festlegen](https://www.ahad-cleaning.de/fachwissen/unterhaltsreinigung-unternehmen-reinigungsintervalle)
-- [ISO 9001 und ISO 14001 bei Anbietern einordnen](https://www.ahad-cleaning.de/fachwissen/iso-9001-iso-14001-gebaeudereinigung-unternehmen)
-- [Industriereinigung in laufende Prozesse integrieren](https://www.ahad-cleaning.de/fachwissen/industrie-produktionsreinigung-ohne-prozessstoerung)
-- [Reinigungsfirma wechseln: Übergang planbar vorbereiten](https://www.ahad-cleaning.de/fachwissen/reinigungsfirma-wechseln-checkliste-tipps)
-- [Leistungsverzeichnis für Gebäudereinigung erstellen](https://www.ahad-cleaning.de/fachwissen/leistungsverzeichnis-gebaeudereinigung-erstellen)
-- [Küchenabluft nach VDI 2052 Blatt 2 prüfen](https://www.ahad-cleaning.de/fachwissen/kuechenabluftreinigung-vdi-2052-pflicht-ablauf-nachweis)
-- [Reinigungskosten nachvollziehbar kalkulieren](https://www.ahad-cleaning.de/fachwissen/was-kostet-gebaeudereinigung-stundensatz-preise)
-- [Checkliste: Reinigungsangebote strukturiert vergleichen](https://www.ahad-cleaning.de/fachwissen/checkliste-reinigungsangebot)
-- [Räum- und Streupflicht für Unternehmen](https://www.ahad-cleaning.de/fachwissen/raeum-und-streupflicht-unternehmen)
-- [Mindestlohn in der Gebäudereinigung 2027: was jetzt gilt](https://www.ahad-cleaning.de/fachwissen/mindestlohn-gebaeudereinigung)
+- [Fachwissen-Übersicht](https://www.ahad-cleaning.de/fachwissen): zehn Leitfäden für Einkauf, Facility Management und Geschäftsführung
+- [Reinigungsintervalle objektbezogen festlegen](https://www.ahad-cleaning.de/fachwissen/unterhaltsreinigung-unternehmen-reinigungsintervalle): wie oft welche Bürofläche gereinigt werden sollte
+- [ISO 9001 und ISO 14001 bei Anbietern einordnen](https://www.ahad-cleaning.de/fachwissen/iso-9001-iso-14001-gebaeudereinigung-unternehmen): was die Zertifikate belegen und wie man sie prüft
+- [Industriereinigung in laufende Prozesse integrieren](https://www.ahad-cleaning.de/fachwissen/industrie-produktionsreinigung-ohne-prozessstoerung): wann bei laufender Anlage gereinigt werden darf und wann nicht
+- [Reinigungsfirma wechseln: Übergang planbar vorbereiten](https://www.ahad-cleaning.de/fachwissen/reinigungsfirma-wechseln-checkliste-tipps): Vertrag prüfen, Angebote vergleichen, Übergabe an Tag 0, 7 und 30
+- [Leistungsverzeichnis für Gebäudereinigung erstellen](https://www.ahad-cleaning.de/fachwissen/leistungsverzeichnis-gebaeudereinigung-erstellen): Aufbau und Bestandteile eines Leistungsverzeichnisses
+- [Küchenabluft nach VDI 2052 Blatt 2 prüfen](https://www.ahad-cleaning.de/fachwissen/kuechenabluftreinigung-vdi-2052-pflicht-ablauf-nachweis): Intervall, Umfang und Musterprotokoll
+- [Reinigungskosten nachvollziehbar kalkulieren](https://www.ahad-cleaning.de/fachwissen/was-kostet-gebaeudereinigung-stundensatz-preise): Rechenbeispiel Büroetage 500 m²: 2,75 Stunden je Durchgang, 93,50 € bei angenommenen 34 € je Stunde
+- [Checkliste: Reinigungsangebote strukturiert vergleichen](https://www.ahad-cleaning.de/fachwissen/checkliste-reinigungsangebot): druckbare Checkliste für den Angebotsvergleich
+- [Räum- und Streupflicht für Unternehmen](https://www.ahad-cleaning.de/fachwissen/raeum-und-streupflicht-unternehmen): Rechtslage in Baden-Württemberg, Übertragung an einen Winterdienst, Kontrollpflicht
+- [Mindestlohn in der Gebäudereinigung 2027: was jetzt gilt](https://www.ahad-cleaning.de/fachwissen/mindestlohn-gebaeudereinigung): seit 1. Januar 2027 gelten 14,60 €, der Branchenmindestlohn von 15,00 € ist ausgelaufen
 
 ## Kontakt
 

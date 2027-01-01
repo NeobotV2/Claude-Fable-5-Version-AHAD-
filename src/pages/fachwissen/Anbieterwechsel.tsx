@@ -71,7 +71,7 @@ export default function FachwissenAnbieterwechsel() {
       <PageHero
         compact
         title="Reinigungsfirma wechseln: den Übergang vorbereiten"
-        lead="Ein Wechsel ist nicht immer die erste oder einzige Lösung. Er setzt dokumentierte Abweichungen, einen geprüften Vertrag, vergleichbare Angebote und eine Übergabe mit klaren Zuständigkeiten voraus."
+        lead="Eine Reinigungsfirma wechseln Sie in fünf Schritten: Mängel dokumentieren, Vertrag und Kündigungsfrist prüfen, Leistungsverzeichnis aktualisieren, Angebote auf gleicher Grundlage vergleichen und die Übergabe mit Kontrollen an Tag 0, 7 und 30 planen. Wie lange das dauert, bestimmt vor allem der Kündigungstermin im bestehenden Vertrag."
         image="/images/ahad/meeting.webp"
         crumbs={[{ label: 'Fachwissen', href: '/fachwissen' }, { label: 'Anbieterwechsel' }]}
       />
