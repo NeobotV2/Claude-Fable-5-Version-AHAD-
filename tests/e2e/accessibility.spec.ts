@@ -73,6 +73,18 @@ test('desktop navigation disclosure supports Enter and Escape', async ({ page })
   await expect(disclosure).toBeFocused();
 });
 
+test('desktop submenu buttons are large enough to hit on a small laptop', async ({ page }) => {
+  // Bei 1024 px sind die Abstände im Menü am kleinsten. WCAG 2.5.8 verlangt 24 × 24 px.
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto('/');
+  const toggles = page.locator('button[aria-controls^="desktop-submenu-"]');
+  await expect(toggles).toHaveCount(3);
+  for (const toggle of await toggles.all()) {
+    const box = (await toggle.boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
+  }
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 

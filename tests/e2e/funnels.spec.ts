@@ -477,6 +477,8 @@ test('once loaded, the tiles on step 1 behave like buttons', async ({ page }) =>
     expect(await page.evaluate(() => window.history.length)).toBe(entriesBefore + 1);
     await page.goBack();
     await expect(tile).toBeVisible();
+    // Kurz nach dem Wechsel setzt das Formular den Fokus auf seinen Rahmen. Eine Taste davor ginge daneben.
+    await expect(page.locator('main div[tabindex="-1"]').filter({ has: tile })).toBeFocused();
   }
   await expectSameDocument(page);
   expect((await trackedEvents(page)).filter((name) => name.endsWith('CTA Click'))).toEqual([]);

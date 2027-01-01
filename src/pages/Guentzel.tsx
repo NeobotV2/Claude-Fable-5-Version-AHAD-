@@ -80,7 +80,7 @@ export default function Guentzel() {
             <span className="whitespace-nowrap">Objekt-Service</span> ist jetzt Teil von AHAD Cleaning.
           </>
         }
-        lead={`Wir haben den Betrieb zum 1.\u00a0September 2026 übernommen. Winterdienst, Hausmeisterservice, Außenanlagen und Reinigung bekommen Sie jetzt aus einer Hand. Ihr Ansprechpartner ist ${SALES_CONTACT.name}, ${SALES_CONTACT.role}.`}
+        lead={`Zum 1.\u00a0September 2026 haben wir den Betrieb mit allen rund 25\u00a0Mitarbeitenden übernommen. Winterdienst, Hausmeisterservice, Außenanlagen und Reinigung bekommen Sie jetzt aus einer Hand. Ihr Ansprechpartner ist ${SALES_CONTACT.name}, ${SALES_CONTACT.role}.`}
         image={IMG.heroMain}
         imageAlt="Fahrzeuge von AHAD Cleaning vor der Zentrale in Villingen-Schwenningen"
         crumbs={[{ label: 'Güntzel Objekt-Service' }]}
@@ -90,7 +90,11 @@ export default function Guentzel() {
 
       <section className="section-y bg-white">
         <div className="container-page">
-          <SectionHeading title="Das übernehmen wir rund um Ihr Gebäude" className="mb-8" />
+          <SectionHeading
+            title="Das übernehmen wir rund um Ihr Gebäude"
+            lead={'Güntzel betreut seit über 20\u00a0Jahren Kunden in Villingen-Schwenningen, Bad\u00a0Dürrheim, Donaueschingen, Rottweil, Tuttlingen, Tübingen, Albstadt, Konstanz und Umgebung.'}
+            className="mb-8"
+          />
           <RuleColumns cols={2} items={AUS_DEM_BETRIEB} />
           <LinkList heading="Dazu die Gebäudereinigung von AHAD" cols={2} items={REINIGUNG} className="mt-12" />
         </div>
@@ -99,17 +103,10 @@ export default function Guentzel() {
       <section className="section-y border-t border-line bg-paper">
         <div className="container-page grid grid-cols-1 gap-x-14 gap-y-5 lg:grid-cols-12">
           <SectionHeading title="Ein Betrieb aus derselben Straße" className="lg:col-span-4" />
-          <div className="max-w-2xl space-y-4 text-lg leading-relaxed text-slate lg:col-span-8">
-            <p>
-              Güntzel Objekt-Service hat über 20 Jahre lang Immobilien in der Region betreut, nur ein paar
-              hundert Meter von unserer Zentrale in der Max-Planck-Straße entfernt.
-            </p>
-            <p>
-              Seit dem 1. September 2026 ist Güntzel ein Geschäftsbereich der AHAD Cleaning Company GmbH.
-              Alle rund 25 Mitarbeiterinnen und Mitarbeiter haben wir übernommen. Heute arbeiten bei AHAD
-              rund {EMPLOYEE_COUNT} Menschen.
-            </p>
-          </div>
+          <p className="max-w-2xl text-lg leading-relaxed text-slate lg:col-span-8">
+            Der Betrieb lag nur ein paar hundert Meter von unserer Zentrale in der Max-Planck-Straße entfernt. Heute ist
+            Güntzel ein Geschäftsbereich der AHAD Cleaning Company GmbH. Zusammen sind wir rund {EMPLOYEE_COUNT} Menschen.
+          </p>
         </div>
       </section>
 
